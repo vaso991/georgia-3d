@@ -9,6 +9,17 @@ export async function unpack(text) {
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
+// Local coordinates along the straight section of Rustaveli at Parliament.
+// The original 30 m elevation cells span both carriageways and the hillside.
+function avenue(x,z) {
+  const dx=x+1736.4, dz=z-3650;
+  return [(dx*.515+dz)/1.12482, (dx-.515*dz)/1.12482];
+}
+function nearAvenue(x,z) {
+  return Math.abs(x+1736)<125 && Math.abs(z-3650)<165;
+}
+const fade = t => t<=0 ? 0 : t>=1 ? 1 : t*t*(3-2*t);
+
 export class Terrain {
   constructor(meta, buf) {
     Object.assign(this, { x0: meta.x0, z0: meta.z0, g: meta.g, nx: meta.nx, nz: meta.nz });
@@ -16,7 +27,18 @@ export class Terrain {
     for (let j = 0, k = 0; j < this.nz; j++) { let v = 0; for (let i = 0; i < this.nx; i++, k++) { v = (v + d[k]) << 16 >> 16; h[k] = v / 10; } }
     this.x1 = this.x0 + (this.nx - 1) * this.g; this.z1 = this.z0 + (this.nz - 1) * this.g;
   }
-  at(x, z) {
+  at(x,z) {
+    const ground=this.base(x,z);
+    if (!nearAvenue(x,z)) return ground;
+    const [along,across]=avenue(x,z);
+    const weight=fade((145-Math.abs(along))/40)*fade((24-Math.abs(across))/14);
+    if(!weight) return ground;
+    // Smooth longitudinal grade, with a gentle crown descending to both kerbs.
+    const level = s => this.base(-1736.4+s*.515/1.12482,3650+s/1.12482);
+    const y=(level(along-16)+2*level(along)+level(along+16))/4;
+    return ground+weight*(y-.015*Math.abs(across)-ground);
+  }
+  base(x, z) {
     const { nx, nz, h } = this;
     const fx = Math.min(Math.max((x - this.x0) / this.g, 0), nx - 1.001), fz = Math.min(Math.max((z - this.z0) / this.g, 0), nz - 1.001);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i, a = h[k], b = h[k + 1], c = h[k + nx], e = h[k + nx + 1];
@@ -33,11 +55,34 @@ export class Terrain {
       const dx = (H(I - 1, J) - H(I + 1, J)) / (2 * this.g), dz = (H(I, J - 1) - H(I, J + 1)) / (2 * this.g), l = Math.hypot(dx, 1, dz);
       nor[k] = dx / l; nor[k + 1] = 1 / l; nor[k + 2] = dz / l;
     }
+    // Refine only cells intersecting the regraded strip. The outer boundary
+    // samples the original triangles so the neighbouring cells still meet it.
+    const extra=[], normals=[], faces=[];
     const idx = new Uint16Array((w - 1) * (d - 1) * 6);
-    for (let j = 0, q = 0; j < d - 1; j++) for (let i = 0; i < w - 1; i++) {
+    let count=0;
+    for (let j = 0; j < d - 1; j++) for (let i = 0; i < w - 1; i++) {
       const a = j * w + i, b = a + 1, c = a + w, e = c + 1;
-      idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = e;
+      const x=pos[3*a], z=pos[3*a+2];
+      if (Math.abs(x+1736)<160 && Math.abs(z-3650)<200) {
+        const [along,across]=avenue(x+this.g/2,z+this.g/2);
+        if(Math.abs(along)<168 && Math.abs(across)<47) {
+          const start=w*d+extra.length/3;
+          for(let v=0;v<=10;v++) for(let u=0;u<=10;u++) {
+            const X=x+u*this.g/10, Z=z+v*this.g/10;
+            extra.push(X,this.at(X,Z),Z);
+            const dx=this.at(X-1,Z)-this.at(X+1,Z), dz=this.at(X,Z-1)-this.at(X,Z+1);
+            const length=Math.hypot(dx,2,dz);
+            normals.push(dx/length,2/length,dz/length);
+            const m=start+v*11+u;
+            if(u && v) faces.push(m-12,m-1,m-11,m-11,m-1,m);
+          }
+          continue;
+        }
+      }
+      idx[count++] = a; idx[count++] = c; idx[count++] = b; idx[count++] = b; idx[count++] = c; idx[count++] = e;
     }
+    if(extra.length) return {pos:new Float32Array([...pos,...extra]),nor:new Float32Array([...nor,...normals]),
+      idx:new Uint32Array([...idx.subarray(0,count),...faces])};
     return { pos, nor, idx };
   }
 }
@@ -174,23 +219,86 @@ export function readRoads(buf) {
   return out;
 }
 
+// Split only where a straight triangle edge would cut through a hill or
+// float over it. Adjacent faces test the same midpoint and agree on height.
+function drape(T, P, I, S, indices, ox, oz) {
+  function error(a,b,lift) {
+    const i=a*3, j=b*3;
+    const x=(P[i]+P[j])*.5+ox, z=(P[i+2]+P[j+2])*.5+oz;
+    const gap=T.at(x,z)+lift-(P[i+1]+P[j+1])*.5;
+    return Math.abs(gap)/(nearAvenue(x,z) ? .035 : .15);
+  }
+  function face(a,b,c,lift,depth=0) {
+    if(depth<9) {
+      const ab=error(a,b,lift), bc=error(b,c,lift), ca=error(c,a,lift);
+      if(Math.max(ab,bc,ca)>1) {
+        if(bc>ab && bc>=ca) [a,b,c]=[b,c,a];
+        else if(ca>ab && ca>bc) [a,b,c]=[c,a,b];
+        const m=P.length/3, x=(P[a*3]+P[b*3])*.5, z=(P[a*3+2]+P[b*3+2])*.5;
+        P.push(x,T.at(x+ox,z+oz)+lift,z);
+        for(let i=0;i<4;i++) I.push((I[a*4+i]+I[b*4+i])*.5);
+        for(let i=0;i<2;i++) S.push((S[a*2+i]+S[b*2+i])*.5);
+        face(a,m,c,lift,depth+1);
+        face(m,b,c,lift,depth+1);
+        return;
+      }
+      // A terrain peak can fall inside a long triangle without touching an edge.
+      const x=(P[a*3]+P[b*3]+P[c*3])/3, z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
+      const y=T.at(x+ox,z+oz)+lift;
+      if(Math.abs(y-(P[a*3+1]+P[b*3+1]+P[c*3+1])/3)>.18) {
+        const m=P.length/3;
+        P.push(x,y,z);
+        for(let i=0;i<4;i++) I.push((I[a*4+i]+I[b*4+i]+I[c*4+i])/3);
+        for(let i=0;i<2;i++) S.push((S[a*2+i]+S[b*2+i]+S[c*2+i])/3);
+        face(a,b,m,lift,depth+1);
+        face(b,c,m,lift,depth+1);
+        face(c,a,m,lift,depth+1);
+        return;
+      }
+    }
+    indices.push(a,b,c);
+  }
+  return face;
+}
+
 // Ribbons that follow the ground, round ends that close every junction, and slabs, parapets and piers on bridges.
 // inf: across (-1..1), kind, metres along, metres to the nearer end; siz: width (negative = one way), darkness of an underpass mouth
 export function buildRoads(list, T, ox, oz) {
   const P = [], I = [], S = [], X = []; let nv = 0; const LIFT = [.44, .4, .34, .27, .3, .33], v = (x, y, z, e, k, s, r, w, d) => { P.push(x - ox, y, z - oz); I.push(e, k, s, r); S.push(w, d); return nv++; };
+  const surface=drape(T,P,I,S,X,ox,oz);
   for (const [r, a, b] of list) {
-    const c = r.c, L = r.s[r.m - 1], lift = LIFT[r.k] + (r.id * 7 + r.m) % 5 * .008, rows = [];
+    const c = r.c, L = r.s[r.m - 1], lift = LIFT[r.k], rows = [];
     for (let i = a; i <= b; i++) {
       const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2;
       const i0 = Math.max(i - 1, 0), i1 = Math.min(i + 1, r.m - 1); let dx = c[i1 * 3] - c[i0 * 3], dz = c[i1 * 3 + 2] - c[i0 * 3 + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       let mi = 1; if (i > 0 && i < r.m - 1) { const ex = c[i1 * 3] - c[i * 3], ez = c[i1 * 3 + 2] - c[i * 3 + 2], el = Math.hypot(ex, ez) || 1; mi = 1 / Math.max(w < r.w / 2 - .2 ? .9 : .6, (ex * dx + ez * dz) / el); }
       const s = r.s[i], end = Math.min(s, L - s), dk = Math.max(r.t0 ? 1 - s / 26 : 0, r.t1 ? 1 - (L - s) / 26 : 0, 0), row = [];
-      for (const e of [-1, 1]) { const x = c[i * 3] - dz * w * mi * e, z = c[i * 3 + 2] + dx * w * mi * e, g = T.at(x, z), cy = c[i * 3 + 1], y = r.br[i] ? Math.max(cy, g) : Math.max(g, cy - .1); row.push(v(x, y + lift, z, e, r.k, s, end, W, dk)); }
+      const local=nearAvenue(c[i*3],c[i*3+2]);
+      const divided=local && r.one && r.k===0 && Math.abs(avenue(c[i*3],c[i*3+2])[1])<7;
+      for (const e of [-1, 1]) {
+        // Overlap the inner kerbs by the sub-metre mapping tolerance.
+        const offset=w*mi+(divided && e<0 ? .18 : 0);
+        const x=c[i*3]-dz*offset*e, z=c[i*3+2]+dx*offset*e;
+        const g=T.at(x,z), y=r.br[i] ? Math.max(c[i*3+1],g) : g;
+        row.push(v(x,y+lift,z,e,r.k,s,end,W,dk));
+      }
       rows.push(row);
     }
-    for (let i = 1; i < rows.length; i++) { const [A, B] = rows[i - 1], [C, D] = rows[i]; X.push(A, B, C, B, D, C); }
+    for (let i = 1; i < rows.length; i++) {
+      const [A,B]=rows[i-1], [C,D]=rows[i];
+      if(r.br[a+i-1] || r.br[a+i]) X.push(A,B,C,B,D,C);
+      else {
+        surface(A,B,C,lift);
+        surface(B,D,C,lift);
+        nv=P.length/3;
+      }
+    }
     if (r.k < 4) for (const [i, on, cut] of [[a, a === 0, r.t0], [b, b === r.m - 1, r.t1]]) if (on && !cut) { // junction cap
-      const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2, x = c[i * 3], z = c[i * 3 + 2], y = c[i * 3 + 1], n = r.k < 3 ? 14 : 8, o = v(x, Math.max(y, r.br[i] ? -1e9 : T.at(x, z)) + .24, z, 0, 7, 0, 0, W, 0), f = nv; for (let j = 0; j < n; j++) { const t = j / n * 6.28319, X1 = x + Math.cos(t) * w, Z1 = z + Math.sin(t) * w; v(X1, (r.br[i] ? y : Math.max(T.at(X1, Z1), y - .1)) + .24, Z1, 0, 7, 0, 0, W, 0); } for (let j = 0; j < n; j++) X.push(o, f + (j + 1) % n, f + j);
+      const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2, x = c[i * 3], z = c[i * 3 + 2], y = c[i * 3 + 1], n = r.k < 3 ? 14 : 8, o = v(x, (r.br[i] ? y : T.at(x,z)) + lift - .025, z, 0, 7, 0, 0, W, 0), f = nv; for (let j = 0; j < n; j++) { const t = j / n * 6.28319, X1 = x + Math.cos(t) * w, Z1 = z + Math.sin(t) * w; v(X1, (r.br[i] ? y : T.at(X1,Z1)) + lift - .025, Z1, 0, 7, 0, 0, W, 0); } for (let j = 0; j < n; j++) {
+        if (r.br[i]) X.push(o, f + (j + 1) % n, f + j);
+        else surface(o, f + (j + 1) % n, f + j, lift-.025);
+      }
+      nv=P.length/3;
     }
     for (let i = a; i < b; i++) if (r.br[i] || r.br[i + 1]) {
       const [A, B] = rows[i - a], [C, D] = rows[i - a + 1], W = r.wv[i] / 8, dep = r.k < 3 ? 1.5 : .7, q = (n, d) => v(P[n * 3] + ox, P[n * 3 + 1] + d, P[n * 3 + 2] + oz, 0, 6, 0, 0, W, 0), free = r.k < 6 && Math.min(r.s[i], L - r.s[i + 1]) > 22 ? (r.k === 4 ? 1 : .95) : 0;
@@ -235,7 +343,28 @@ export function buildFlat(T, X) {
   const P = [], I = [], S = [], Q = []; let nv = 0; const v = (x, z, up, e, k) => { P.push(x, T.at(x, z) + up, z); I.push(e, k, 0, 0); S.push(8, 0); return nv++; };
   for (const [x, z, a, w] of X.cross) { const tx = Math.cos(a), tz = Math.sin(a), h = Math.max(1.6, w / 2 - .7), n = 4; for (let i = 0; i <= n; i++) { const u = (i / n * 2 - 1) * h; for (const l of [-1.8, 1.8]) v(x + tx * l - tz * u, z + tz * l + tx * u, .5, u, 10); if (i) { const b = nv; Q.push(b - 4, b - 2, b - 3, b - 3, b - 2, b - 1); } } }
   for (const [n, p] of X.pitch.entries()) { const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
-  for (const a of X.pave || []) { const r = []; for (let i = 1; i < a.length; i += 2) r.push(new Vector2(a[i], a[i + 1])); let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; for (const q of r) v(q.x, q.y, .24, 0, a[0]); for (const [i, j, k] of t) { const w = (r[j].x - r[i].x) * (r[k].y - r[i].y) - (r[j].y - r[i].y) * (r[k].x - r[i].x); w > 0 ? Q.push(f + i, f + k, f + j) : Q.push(f + i, f + j, f + k); } }
+  const pavement=drape(T,P,I,S,Q,0,0);
+  // The plaza was tiled into narrow slivers. Use one continuous paving grid
+  // between the two side streets, stopping at the western kerb of Rustaveli.
+  if (X.pave?.length) {
+    const point=(s,t)=>[-1784.1+49.1*s+22.3*t,3631.8+93.2*s-10.3*t];
+    const start=nv;
+    for(let i=0;i<=52;i++) for(let j=0;j<=12;j++) {
+      const [x,z]=point(i/52,j/12);
+      v(x,z,.21,0,9);
+      const m=start+i*13+j;
+      if(i && j) Q.push(m-14,m-1,m-13,m-13,m-1,m);
+    }
+  }
+  for (const a of X.pave || []) {
+    if(a[0]===9 && nearAvenue(a[1],a[2])) {
+      let x=0,z=0;
+      for(let i=1;i<a.length;i+=2) { x+=a[i]; z+=a[i+1]; }
+      const n=(a.length-1)/2;
+      const [along,across]=avenue(x/n,z/n);
+      if(along>-45 && along<59 && across>-36 && across<-8) continue;
+    }
+    const r = []; for (let i = 1; i < a.length; i += 2) r.push(new Vector2(a[i], a[i + 1])); let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; for (const q of r) v(q.x, q.y, .24, 0, a[0]); for (const [i, j, k] of t) { const w = (r[j].x - r[i].x) * (r[k].y - r[i].y) - (r[j].y - r[i].y) * (r[k].x - r[i].x); w > 0 ? pavement(f+i,f+k,f+j,.24) : pavement(f+i,f+j,f+k,.24); } nv=P.length/3; }
   return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(Q) };
 }
 export function buildUpright(T, X) {
