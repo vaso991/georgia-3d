@@ -1,7 +1,51 @@
+import {links, plazas, stations} from './data/metro.js';
+import {yards} from './data/stationareas.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
+
+// Paving in the station yards needs a closer fit than open ground, because
+// several nearly level surfaces lie on top of one another there.
+const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
+const yardArea=yardBoxes.reduce((s,b)=>[Math.min(s[0],b[0]),Math.max(s[1],b[1]),Math.min(s[2],b[2]),Math.max(s[3],b[3])]);
+function inYard(x,z,margin=0) {
+  if(x<yardArea[0]-margin || x>yardArea[1]+margin || z<yardArea[2]-margin || z>yardArea[3]+margin) return false;
+  return yardBoxes.some(([x0,x1,z0,z1,ring])=>{
+    if(x<x0-margin || x>x1+margin || z<z0-margin || z>z1+margin) return false;
+    if(margin) return true;
+    let odd=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+      const [a,b]=ring[i], [c,d]=ring[j];
+      if((b>z)!==(d>z) && x<a+(c-a)*(z-b)/(d-b)) odd=!odd;
+    }
+    return odd;
+  });
+}
+
+// Cut a triangle along the elevation cells so that paving lies exactly on them.
+function clipToTerrain(T,triangle,emit) {
+  const cut=(poly,side)=>{
+    const out=[];
+    poly.forEach((p,i)=>{
+      const q=poly[(i+1)%poly.length], a=side(p), b=side(q);
+      if(a>=0) out.push(p);
+      if(a*b<0) { const t=a/(a-b); out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]); }
+    });
+    return out;
+  };
+  const xs=triangle.map(p=>(p[0]-T.x0)/T.g), zs=triangle.map(p=>(p[1]-T.z0)/T.g);
+  for(let i=Math.floor(Math.min(...xs));i<Math.max(...xs);i++) for(let j=Math.floor(Math.min(...zs));j<Math.max(...zs);j++) {
+    const x=T.x0+i*T.g, z=T.z0+j*T.g;
+    let cell=triangle;
+    for(const side of [p=>p[0]-x,p=>x+T.g-p[0],p=>p[1]-z,p=>z+T.g-p[1]]) if(cell.length) cell=cut(cell,side);
+    if(cell.length<3) continue;
+    for(const s of [1,-1]) {
+      const part=cut(cell,p=>s*(p[0]-x+p[1]-z-T.g));
+      if(part.length>2) emit(part);
+    }
+  }
+}
 
 export async function unpack(text) {
   const bin = atob(text.trim()), b = new Uint8Array(bin.length);
@@ -216,6 +260,17 @@ export function readRoads(buf) {
     const wv = new Uint8Array(m); for (let i = 0; i < m; i++) wv[i] = (i ? wv[i - 1] : 0) + dv.getUint8(p++);
     out.push({ k, w, wv, one: f & 1, t0: f & 2, t1: f & 4, id, c, br, pier, s, m });
   }
+  // Mapped surface approaches missing from the packed network. Use the
+  // same draping, junction, occupancy and clearance logic as other streets.
+  for(const [osm,k,w,points] of links) {
+    const m=points.length, c=new Float32Array(m*3), s=new Float32Array(m);
+    for(const [i,[x,z]] of points.entries()) {
+      c[3*i]=x; c[3*i+2]=z;
+      if(i) s[i]=s[i-1]+Math.hypot(x-points[i-1][0],z-points[i-1][1]);
+    }
+    out.push({osm,k,w,m,c,s,wv:new Uint8Array(m).fill(w*8),br:new Uint8Array(m),
+      pier:new Uint8Array(m),one:0,t0:0,t1:0,id:65535});
+  }
   return out;
 }
 
@@ -226,7 +281,7 @@ function drape(T, P, I, S, indices, ox, oz) {
     const i=a*3, j=b*3;
     const x=(P[i]+P[j])*.5+ox, z=(P[i+2]+P[j+2])*.5+oz;
     const gap=T.at(x,z)+lift-(P[i+1]+P[j+1])*.5;
-    return Math.abs(gap)/(nearAvenue(x,z) ? .035 : .15);
+    return Math.abs(gap)/(nearAvenue(x,z) ? .035 : inYard(x,z,4) ? .009 : .15);
   }
   function face(a,b,c,lift,depth=0) {
     if(depth<9) {
@@ -265,7 +320,13 @@ function drape(T, P, I, S, indices, ox, oz) {
 // inf: across (-1..1), kind, metres along, metres to the nearer end; siz: width (negative = one way), darkness of an underpass mouth
 export function buildRoads(list, T, ox, oz, record) {
   const P = [], I = [], S = [], X = []; let nv = 0; const LIFT = [.44, .4, .34, .27, .3, .33], v = (x, y, z, e, k, s, r, w, d) => { P.push(x - ox, y, z - oz); I.push(e, k, s, r); S.push(w, d); return nv++; };
-  const surface=drape(T,P,I,S,X,ox,oz);
+  const lay=drape(T,P,I,S,X,ox,oz);
+  // On a tight bend the inner edge of a wide lane runs backwards. Turn those
+  // faces over so that their underside never shows.
+  const surface=(a,b,c,lift)=>{
+    const turn=(P[b*3]-P[a*3])*(P[c*3+2]-P[a*3+2])-(P[b*3+2]-P[a*3+2])*(P[c*3]-P[a*3]);
+    if(turn>0) lay(a,c,b,lift); else lay(a,b,c,lift);
+  };
   for (const [r, a, b] of list) {
     const c = r.c, L = r.s[r.m - 1], lift = LIFT[r.k], rows = [];
     for (let i = a; i <= b; i++) {
@@ -286,7 +347,10 @@ export function buildRoads(list, T, ox, oz, record) {
     }
     for (let i = 1; i < rows.length; i++) {
       const [A,B]=rows[i-1], [C,D]=rows[i], start=X.length;
-      if(r.br[a+i-1] || r.br[a+i]) X.push(A,B,C,B,D,C);
+      // Lanes and footways are part of the paving inside a yard.
+      const p=3*(a+i), foot=(r.k===3 || r.k===4) && inYard((c[p]+c[p-3])/2,(c[p+2]+c[p-1])/2);
+      if(foot) ;
+      else if(r.br[a+i-1] || r.br[a+i]) X.push(A,B,C,B,D,C);
       else {
         surface(A,B,C,lift);
         surface(B,D,C,lift);
@@ -294,7 +358,7 @@ export function buildRoads(list, T, ox, oz, record) {
       }
       record?.(r,a+i-1,P,X,start,ox,oz);
     }
-    if (r.k < 4) for (const [i, on, cut] of [[a, a === 0, r.t0], [b, b === r.m - 1, r.t1]]) if (on && !cut) { // junction cap
+    if (r.k < 4) for (const [i, on, cut] of [[a, a === 0, r.t0], [b, b === r.m - 1, r.t1]]) if (on && !cut && !(r.k===3 && inYard(c[i*3],c[i*3+2]))) { // junction cap
       const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2, x = c[i * 3], z = c[i * 3 + 2], y = c[i * 3 + 1], n = r.k < 3 ? 14 : 8, o = v(x, (r.br[i] ? y : T.at(x,z)) + lift - .025, z, 0, 7, 0, 0, W, 0), f = nv; for (let j = 0; j < n; j++) { const t = j / n * 6.28319, X1 = x + Math.cos(t) * w, Z1 = z + Math.sin(t) * w; v(X1, (r.br[i] ? y : T.at(X1,Z1)) + lift - .025, Z1, 0, 7, 0, 0, W, 0); } for (let j = 0; j < n; j++) {
         if (r.br[i]) X.push(o, f + (j + 1) % n, f + j);
         else surface(o, f + (j + 1) % n, f + j, lift-.025);
@@ -356,6 +420,24 @@ export function buildFlat(T, X, crossingHeight) {
   }
   for (const [n, p] of X.pitch.entries()) { const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
   const pavement=drape(T,P,I,S,Q,0,0);
+  // Paved station approaches sit between the base paving and footways.
+  if(X.pave) for(const [kind,ring] of yards) for(const face of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(...p)),[])) {
+    clipToTerrain(T,face.map(i=>ring[i]),part=>{
+      const first=nv, up=kind===9?.28:.255;
+      for(const [x,z] of part) v(x,z,up,0,kind);
+      for(let i=2;i<part.length;i++) {
+        const [a,b,c]=[part[0],part[i-1],part[i]], turn=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+        if(turn>0) Q.push(first,first+i,first+i-1); else Q.push(first,first+i-1,first+i);
+      }
+    });
+  }
+  if(X.pave) for(const [kind,ring,up] of [...plazas.map(p=>[9,p,.285])]) {
+    const outline=ring.map(([x,z])=>new Vector2(x,z)), first=nv;
+    for(const [x,z] of ring) v(x,z,up,0,kind);
+    for(const [a,b,c] of ShapeUtils.triangulateShape(outline,[]))
+      pavement(first+a,first+c,first+b,up);
+    nv=P.length/3;
+  }
   // The plaza was tiled into narrow slivers. Use one continuous paving grid
   // between the two side streets, stopping at the western kerb of Rustaveli.
   if (X.pave?.length) {
@@ -376,13 +458,32 @@ export function buildFlat(T, X, crossingHeight) {
       const [along,across]=avenue(x/n,z/n);
       if(along>-45 && along<59 && across>-36 && across<-8) continue;
     }
-    const r = []; for (let i = 1; i < a.length; i += 2) r.push(new Vector2(a[i], a[i + 1])); let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; for (const q of r) v(q.x, q.y, .24, 0, a[0]); for (const [i, j, k] of t) { const w = (r[j].x - r[i].x) * (r[k].y - r[i].y) - (r[j].y - r[i].y) * (r[k].x - r[i].x); w > 0 ? pavement(f+i,f+k,f+j,.24) : pavement(f+i,f+j,f+k,.24); } nv=P.length/3; }
+    const r = []; let covered = true; for (let i = 1; i < a.length; i += 2) { r.push(new Vector2(a[i], a[i + 1])); covered &&= inYard(a[i], a[i + 1]); } if (covered) continue; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; for (const q of r) v(q.x, q.y, .24, 0, a[0]); for (const [i, j, k] of t) { const w = (r[j].x - r[i].x) * (r[k].y - r[i].y) - (r[j].y - r[i].y) * (r[k].x - r[i].x); w > 0 ? pavement(f+i,f+k,f+j,.24) : pavement(f+i,f+j,f+k,.24); } nv=P.length/3; }
   return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(Q) };
+}
+// Reserve the first metres of each entrance for pedestrian access. Partition
+// by neighbourhood so the citywide wall pass only checks nearby entrances.
+const openings=new Map();
+const cell=(x,z)=>Math.floor(x/32)*65536+Math.floor(z/32);
+for(const st of stations) for(const [,x,z,a,kind,w] of st.entries) {
+  for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
+    const id=cell(x+32*i,z+32*j);
+    if(!openings.has(id)) openings.set(id,[]);
+    openings.get(id).push([x,z,Math.sin(a),Math.cos(a),w/2+(kind==='ramp'?6:0),kind==='ramp'?20:4]);
+  }
+}
+function acrossEntrance(x,z) {
+  return openings.get(cell(x,z))?.some(([cx,cz,s,c,w,front])=>{
+    const u=(x-cx)*c-(z-cz)*s, v=(x-cx)*s+(z-cz)*c;
+    return Math.abs(u)<w+.5 && v>-1.5 && v<front;
+  });
 }
 export function buildUpright(T, X) {
   const P = [], C = [], M = []; const quad = (a, b, c, d, col, mat, l) => { for (const [p, u, h] of [[a, 0, 0], [b, l, 0], [c, l, 2], [a, 0, 0], [c, l, 2], [d, 0, 2]]) { P.push(...p); C.push(...col); M.push(mat, u, h); } };
   const K = [[2.1, .13, [.52, .47, .4], 1], [1.6, .03, [.16, .19, .17], 0], [1.7, .2, [.5, .47, .42], 1], [1.3, .35, [.09, .16, .05], 0], [7, .9, [.5, .4, .28], 1]];
-  for (const [k, hh, p] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = 2; i < p.length; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 5), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B); for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
+  for (const [k, hh, p] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = 2; i < p.length; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 5), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B);
+      if(acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
+      for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
   const g = [.42, .44, .45], bar = (a, b, w) => { quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], g, 0, 1); quad([a[0], a[1], a[2] - w], [a[0], a[1], a[2] + w], [b[0], b[1], b[2] + w], [b[0], b[1], b[2] - w], g, 0, 1); };
   for (const [x, z] of X.towers) { const y = T.at(x, z), c = (e, f, r, h) => [x + e * r, y + h, z + f * r]; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { bar(c(e, f, 3, T.at(x+3*e,z+3*f)-y-.5), c(e, f, .7, 22), .11); bar(c(e, f, .7, 22), c(0, 0, 0, 30), .09); bar(c(e, f, 3, 0), c(-f, e, 1.7, 12), .06); bar(c(e, f, 1.7, 12), c(-f, e, .7, 22), .05); } for (const h of [18, 22.5, 26]) bar(c(-5, 0, 1, h), c(5, 0, 1, h + .01), .12); }
   return { pos: new Float32Array(P), col: new Float32Array(C), mat: new Float32Array(M) };

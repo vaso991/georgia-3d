@@ -57,11 +57,15 @@ const forward=new THREE.Vector3(), side=new THREE.Vector3(), up=new THREE.Vector
 
 // Fit a plane through four tyre contacts, retaining a right-handed basis
 // when travelling in reverse. Local +Z is the front of the car.
-export function fitCar(matrix,r,i,x,z,dx,dz,width=1,height=1,length=1) {
+export function fitCar(matrix,r,i,x,z,dx,dz,width,height,length) {
+  return seatCar(matrix,(X,Z)=>surfaceHeight(r,i,X,Z),x,z,dx,dz,width,height,length);
+}
+// Rest four wheels on any surface, given as a height at each position.
+export function seatCar(matrix,surface,x,z,dx,dz,width=1,height=1,length=1) {
   const a=1.34*length, b=.78*width;
   const fx=dx*a, fz=dz*a, sx=dz*b, sz=-dx*b;
-  const fl=surfaceHeight(r,i,x+fx-sx,z+fz-sz), fr=surfaceHeight(r,i,x+fx+sx,z+fz+sz);
-  const bl=surfaceHeight(r,i,x-fx-sx,z-fz-sz), br=surfaceHeight(r,i,x-fx+sx,z-fz+sz);
+  const fl=surface(x+fx-sx,z+fz-sz), fr=surface(x+fx+sx,z+fz+sz);
+  const bl=surface(x-fx-sx,z-fz-sz), br=surface(x-fx+sx,z-fz+sz);
   const y=(fl+fr+bl+br)*.25;
   if (!Number.isFinite(y) || Math.abs(fl+br-fr-bl)>.48) return false;
   forward.set(dx,(fl+fr-bl-br)/(4*a),dz).normalize();

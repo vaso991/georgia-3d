@@ -11,6 +11,10 @@ const resolve = `export function resolve(s,c,next) {
 register('data:text/javascript,'+encodeURIComponent(resolve));
 const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk} = await import('../site/geo.js');
 const {buildLandmarks,HIDE,PLACES} = await import('../site/landmarks.js');
+const {metroWall,metroStep,cuts,nearestCuts,buildMetro}=await import('../site/metro.js');
+const {stations,links,replace}=await import('../site/data/metro.js');
+const {parkedCars,areaWalls}=await import('../site/areas.js');
+const {replaced,rows}=await import('../site/data/stationareas.js');
 const {attributes} = await import('../site/data/mapped.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
@@ -21,12 +25,19 @@ const output = process.argv[2];
 const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
 let count=0, matches=0;
+const replacements=new Set(), swaps=[...replace,...replaced.map(p=>[...p,.12])];
 for(const [i,n] of meta.files.entries()){
   const before=count;
   for(const c of readChunks(await unpack(read('b'+i+'.txt')),meta)){
     count+=c.b.length;
     for(const b of c.b){
       if(b.color || b.shape) matches++;
+      for(const spot of swaps) {
+        if(Math.abs(spot[0]-b.cx)<spot[2] && Math.hypot(spot[0]-b.cx,spot[1]-b.cz)<spot[2]) {
+          assert(hidden(b) && !replacements.has(spot));
+          replacements.add(spot);
+        }
+      }
       if(output && !hidden(b)) buildings.push([b.gd+b.h,b.mh,...b.rings.map(r =>
         Array.from(r,(v,j) => (j%2?c.oz:c.ox)+v/10))]);
     }
@@ -37,10 +48,66 @@ for(const [i,n] of meta.files.entries()){
   }
   assert.equal(count-before,n);
 }
+assert.equal(replacements.size,swaps.length);
 assert.equal(count,meta.buildings);
 assert.equal(matches,Object.values(attributes).reduce((n,a)=>n+Object.keys(a).length,0));
 const roads=readRoads(await unpack(read('roads.txt')));
-assert.equal(roads.length,meta.roads);
+assert.equal(roads.length,meta.roads+links.length);
+assert.equal(stations.length,23);
+assert.deepEqual([1,2].map(line=>stations.filter(st=>st.line===line).length),[16,7]);
+const approaches=buildFlat(T,{cross:[],pitch:[],pave:[]});
+assert(approaches.idx.length>0 && approaches.idx.every(i=>i<approaches.pos.length/3));
+assert(approaches.pos.every(Number.isFinite));
+assert.equal(new Set(stations.flatMap(s=>s.entries.map(e=>e[0]))).size,52);
+for(const station of stations){
+  assert(station.entries.length && PLACES.some(p=>p[9]===station));
+  for(const [,x,z,a,kind,w,turn,distance] of station.entries) {
+    assert(w>0 && distance>=5 && Number.isFinite(turn));
+    const d=Math.min(10,distance);
+    assert(!metroWall(x+Math.sin(a+turn)*d,z+Math.cos(a+turn)*d),station.name);
+    assert(['hall','portal','covered','stairs','gate','court','ramp','bridge'].includes(kind));
+    assert(Number.isFinite(a) && Number.isFinite(T.at(x,z)));
+    assert(x>T.x0 && x<T.x1 && z>T.z0 && z<T.z1);
+    if(kind!=='stairs' && kind!=='covered') continue;
+    // Each open stair has a ground opening, steps that descend, solid sides,
+    // and no carriageway running across the opening.
+    const at=(u,v)=>[x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v];
+    assert(nearestCuts(x,z,8).some(c=>c[0]===x && c[1]===z),station.name);
+    assert(metroStep(...at(0,-5))[2]>metroStep(...at(0,-1))[2] && !metroStep(...at(0,1)));
+    assert(metroWall(...at(w/2-.15,-3)) && !metroWall(...at(0,-3)),station.name);
+    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) for(const v of [0,-3,-6]) {
+      const [X,Z]=at(0,v), ax=r.c[3*i-3], az=r.c[3*i-1], dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az;
+      if(Math.abs(ax-X)>200 || Math.abs(az-Z)>200) continue;
+      const t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
+      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>r.w/2,station.name+' stair under a road');
+    }
+  }
+}
+assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stairs'||e[4]==='covered').length);
+{
+  const {Kit}=await import('../site/landmarks.js'), kit=new Kit(T);
+  buildMetro(kit,T);
+  for(const values of [kit.pos,kit.col,kit.mat,kit.gpos]) assert(values.length && values.every(Number.isFinite));
+}
+// Vehicles in the station yards stay clear of carriageways and walls.
+{
+  assert(parkedCars.length>100 && areaWalls.every(w=>w.length>3 && w.flat().every(Number.isFinite)));
+  const parked=parkedCars.map(([x,z,a])=>[x,z,a,2]);
+  for(const [kind,x0,z0,x1,z1,a,n] of rows) if(kind!=='car') for(let i=0;i<n;i++) {
+    const t=n>1?i/(n-1):0; parked.push([x0+(x1-x0)*t,z0+(z1-z0)*t,a,kind==='coach'?5.5:kind==='bus'?6:2.6]);
+  }
+  const near=roads.filter(r=>r.k<3);
+  for(const [x,z,a,half] of parked) for(const d of [-half,0,half]) {
+    const X=x+Math.sin(a)*d, Z=z+Math.cos(a)*d;
+    assert(!metroWall(X,Z),`vehicle in a wall at ${X},${Z}`);
+    for(const r of near) for(let i=1;i<r.m;i++) {
+      const ax=r.c[3*i-3], az=r.c[3*i-1];
+      if(Math.abs(ax-X)>300 || Math.abs(az-Z)>300) continue;
+      const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
+      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>r.w/2,`vehicle on a road at ${X},${Z}`);
+    }
+  }
+}
 // Rustaveli's two directions should share the same elevation at each
 // cross-section. Check the terrain, then the actual road mesh at the median.
 for(let s=-80;s<=80;s+=5){

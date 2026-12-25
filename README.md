@@ -12,6 +12,14 @@ It opens http://localhost:8080. Opening `site/index.html` directly does not work
 To put it online, upload the contents of `site` to any static web host.
 
 ## Exploring the update
+Search for **metro** or **მეტრო** to list all 23 stations by line. Pick a station, cycle through its entrances and choose **Street view** to walk nearby. Station Square has one entry per line.
+
+The metro layer models 52 surface entrances. Street stairs descend through real openings in the ground, and **Street view** lets you walk down to the passage. Rustaveli, Isani, Avlabari, 300 Aragveli, Liberty Square, Station Square, Marjanishvili, Tsereteli, Didube, Ghrmaghele, Gotsiridze and State University follow photographs or aerial views of the real stations. The other stations use the standard Tbilisi stair or a plain pavilion. Passages, tunnels and moving trains are outside this layer.
+
+The surroundings of all 23 stations are modelled in more detail: forecourts, markets, shop rows, bus and car parks, street trees, and the main buildings beside each station. Parked vehicles, stalls and small shop signs are representative, not a record of a particular day.
+
+Station buildings are in `site/stations.js`, entrances and signs in `site/metro.js`. The detailed surroundings are in `site/areas.js`, with outlines and parking rows in `site/data/stationareas.js`; yards and small shops there were traced against aerial views and compared with street panoramas. Mapped data in `site/data/metro.js` uses OpenStreetMap contributors’ Georgia extract via Geofabrik (ODbL). Entrance positions and nearby buildings were compared with Yandex Maps and Google satellite views, which added four entrances and three small buildings. Shapes follow photographs on Wikimedia Commons. No map tiles or photographs are included. Coordinates are local metres; heights, paving and artwork are approximate. The 300 Aragveli pavilion also uses the [Tbilisi Architecture Archive description](https://taa.net.ge/en/archive-geo/metro-station-300-aragveli/).
+
 Search for **Tbilisi Reservoir Memorial** to visit the Chronicle of Georgia. Search for **Museum of Ethnography** or **Tropical Greenhouse** and select **Walk inside**. Press Escape to return to flight.
 
 The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**. Try the time slider after sunset. **Mtatsminda Park** includes five additional rides. **Lilo Mall** includes a new eastern terrain strip and market aisles.
@@ -26,7 +34,7 @@ The GLB model for Blender and other 3D programs is a separate download, `Tbilisi
 ## Checking the packed city
 Run `node source/verify-city.mjs` with Node 22 or later. It uses the bundled Three.js module. Run `python3 source/check-clearance.py` with NumPy and Shapely 2 to also check street, path and rail triangles against ordinary building footprints. It uses a temporary directory and needs about 200 MB of free disk space.
 
-The clearance check excludes custom landmark meshes, raised passages, decorative overhangs and bridge sides. It reports surface intersections above 0.001 m² per footprint and category. It does not measure street network connectivity.
+The clearance check reports ordinary footprint intersections above 0.001 m² per category and checks custom landmark faces within 4.5 m above car roads. It excludes intentional bridge geometry and allows raised passages. It does not measure street network connectivity.
 
 ## Rebuilding the data
 The original build scripts below predate the packed corrections. Keep a copy of `site/data` before rebuilding. The styles in `site/data/mapped.js` use the chunk and building order of this release. Regenerate their associations if you change that order. The eastern terrain strip extends beyond the original 32,310 m land-cover raster. The viewer uses a dry ground material there.
