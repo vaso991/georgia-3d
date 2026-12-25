@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tbilisi in 3D</title>
-<meta name="claude:search" content="A navigable 3D map of Tbilisi, Georgia, built from open map data: 198,149 buildings with heights, streets, bridges, hills, river, lakes, trees and modelled landmarks. Fly over it or walk at street level, search streets and addresses, click a building for its height, and move the sun from dawn to night. A digital twin or city model viewer.">
+<meta name="claude:search" content="A navigable 3D map of Tbilisi, Georgia, built from open map data: 198,239 buildings with heights, streets, bridges, hills, river, lakes, trees and modelled landmarks. Fly over it or walk at street level, search streets and addresses, click a building for its height, and move the sun from dawn to night. A digital twin or city model viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700&display=swap">
 <style>
@@ -25,7 +25,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #res button:hover,#res .on{background:light-dark(#f6eef0,#34292d)}#res small,.dim{color:var(--dim);font-size:13px}
 #info{position:fixed;right:16px;top:16px;width:min(270px,calc(100vw - 32px));padding:14px}
 #info h2{font-size:17px;line-height:1.25;margin:0 32px 4px 0}#info p{margin:4px 0 0;font-size:14px}
-#info button{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px}
+#info div button{margin-top:10px;padding:7px 14px;border:0;border-radius:7px;background:var(--acc);color:var(--accink)}
+#info #x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px}
 #bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;max-width:calc(100vw - 16px)}
 #bar button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none;white-space:nowrap}
 #bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
@@ -47,7 +48,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 <aside id="info" class="card" hidden><button id="x" aria-label="Close">×</button><h2></h2><div></div></aside>
 <nav id="bar" class="card" aria-label="View controls"><button id="fly" aria-pressed="true">Fly</button><button id="walk" aria-pressed="false">Walk</button><button id="lab" aria-pressed="true">Names</button><button id="hd" aria-pressed="true" title="Sharper picture, soft shading. Needs a strong graphics card.">HD</button><label><span class="w">Time</span><input id="sun" type="range" min="0" max="24" step="0.1" value="16.6" aria-label="Time of day"><output id="clock">16:36</output></label></nav>
 <div id="hint" class="card" hidden></div><button id="pad" class="card" aria-label="Walk forward">Go</button>
-<div id="src">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture, GlobalBuildingAtlas, ESA WorldCover, Mapterhorn, Tbilisi building records (ms.gov.ge)</div>
+<div id="src">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture, GlobalBuildingAtlas, ESA WorldCover, Mapterhorn, <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Tbilisi building records (ms.gov.ge)</div>
 <div id="load"><b>Tbilisi in 3D</b><span id="msg">Loading the hills and the river</span><i><u></u></i></div>
 <script type="module" src="./app.js"></script>
 </body></html>

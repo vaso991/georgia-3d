@@ -1,6 +1,7 @@
 // Landmarks modelled from photo references, on their mapped outlines.
 import * as THREE from 'three';
 import { chronicle, heroes, freedom } from './monuments.js';
+import { places, replacements, clearings } from './places.js';
 import { motherOfGeorgia } from './mother.js';
 import { FOOT } from './foot.js';
 import { more, PLACES2 } from './more.js';
@@ -63,7 +64,7 @@ function church(k, o) {
 }
 
 // Replace the sixteen mapped Chronicle piers and the two Aragvians footprints.
-export const HIDE = [[-791.6, -4508, 23.5], [39, 4824, 3], [39, 4838, 3], [-1539.5, 4065.5, 2], [-288, 3605, 45], [-733, 4433, 24], [-1038, 4294, 16], [-2918, 3803, 42], [-2512, 768, 100], [-2898, 1745, 40], [-4086, -640, 45], [-1722, 3557, 15], [-1092, 3830, 8], [-907, 4679, 12], [-866, 3932, 40], [-994, 4112, 3], [-3122, 1869, 34], [-2081, 2404, 9], [-4071, -570, 5], [-4071, -537, 10], [-4080.5, -590, 2.5]];
+export const HIDE = [...replacements, [-463.6,3559.5,3], [-791.6, -4508, 23.5], [39, 4824, 3], [39, 4838, 3], [-1539.5, 4065.5, 2], [-288, 3605, 45], [-733, 4433, 24], [-1038, 4294, 16], [-2918, 3803, 42], [-2512, 768, 100], [-2898, 1745, 40], [-4086, -640, 45], [-1722, 3557, 15], [-1092, 3830, 8], [-907, 4679, 12], [-866, 3932, 40], [-994, 4112, 3], [-3122, 1869, 34], [-2081, 2404, 9], [-4071, -570, 5], [-4071, -537, 10], [-4080.5, -590, 2.5]];
 HIDE.push(...[[-1059.7,4445.9,4],[-1367,4133.1,4],[-636.4,4265.8,4],[-608,4255,4],[-1124.2,4369,4],[-1120.6,4335.4,4],[-1007.5,4324.9,4],[-1113.1,3831.3,4],[-1122.3,3797.8,4],[-1243.8,4562.4,4],[-1198.5,4569.3,4],[-1283.7,4568,4],[-1333.7,4528.5,4],[-873,4570.1,4],[-1806.2,3424.8,4],[-1763.3,3520.2,4],[-1861.5,3370.6,4],[-2071.2,3401.8,4],[-2066.8,3154.2,4],[-1690.8,4415.1,4],[-1620.5,3759.2,4],[-1563,3714.7,4],[-1785.6,2413.4,4],[-1512.7,2226.4,4],[-2119.2,2348.3,4],[-1438.4,2274.6,4],[-824.4,4754.3,4],[-579,4926.6,4],[-2575.9,3805.2,4],[-2590.2,3795.3,4],[-2580.8,2452.6,4],[-2877.3,2487.7,4],[-1723.6,1006.2,4],[651.7,4996.4,4],[-3362.1,1156.7,4],[-2645.3,901.4,4],[-3552.3,2199.8,4]]);
 for (const f of Object.values(FOOT)) { const x = f[0].map(p => p[0]), z = f[0].map(p => p[1]); HIDE.push([(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2, 5]); }
 
@@ -77,7 +78,33 @@ export function buildLandmarks(T, meta) {
     for (const ax of [0, PI / 2]) { tier(ax ? 31.5 : 33.5, 34, 12.5, 9, ax, 1); tier(ax ? 24 : 25.5, 25, 24, 7.5, ax, 0); tier(ax ? 16.5 : 17.5, 18, 35, 6, ax, 0); }
     k.sub(0, y, 0, 0, q => { q.cyl(8, 8, 27, 26, 0, 0, HONEY, 8, S).cyl(.3, 8.8, 5, 26, 27, 0, SLATE, 8, R); for (let i = -1; i <= 1; i++) q.sub(26, 0, 0, PI / 2 + i * PI / 4, p => p.win(1.4, 13, 0, 9, 7.42, HONEY2, S)); });
     for (const [x, z, e] of [[-35, 0, -PI / 2], [0, 33, 0], [0, -33, PI]]) k.sub(x, y, z, e, q => q.arcade(3, 15, 8, 3.6, 6.3, 1, 0, 0, 2.4, HONEY2, S).box(15, 8, 3.4, 0, 0, .6, HONEY, S).add(new THREE.BoxGeometry(16, .35, 5).rotateX(.28).translate(0, 8.8, 1.4), SLATE, R).arch(3, 5.6, 0, 0, 2.36, WOOD));
-    k.box(21, 6, 21, 0, y + 36, 0, HONEY, S).drum(9.6, 19, y + 41, 16, HONEY, S, .72); k.lathe([[10.8, 0], [10.6, 1.2], [9.4, 4.4], [6.4, 8.6], [3, 11.4], [1.3, 12.4], [1.2, 14], [0, 14.8]], 0, y + 60, 0, GOLD, 16); for (let i = 0; i < 16; i++) k.sub(0, y + 60, 0, i / 16 * TAU, q => { let a = [0, 0, 10.9]; for (const [r, h] of [[10.7, 1.2], [9.5, 4.4], [6.5, 8.6], [3.1, 11.4]]) { q.beam(a, [0, h, r], .22, 0xe8bd52, 4); a = [0, h, r]; } }); k.cross(y + 74.4, 7.5); }
+    k.box(21, 6, 21, 0, y + 36, 0, HONEY, S).drum(9.6, 19, y + 41, 16, HONEY, S, .72); k.lathe([[10.8, 0], [10.75, .6], [1.1, 13.8], [0, 14.8]], 0, y + 60, 0, GOLD, 16); for (let i = 0; i < 16; i++) k.sub(0, y + 60, 0, i / 16 * TAU, q => { let a = [0, 0, 10.9]; for (const [r, h] of [[10.86, .6], [1.2, 13.8]]) { q.beam(a, [0, h, r], .22, 0xe8bd52, 4); a = [0, h, r]; } }); k.cross(y + 74.4, 7.5); }
+
+  // Sameba entrance stairs, carved gable crosses and the upper drum cornices.
+  k.at(-289,3605);
+  for(const a of [-PI/2,0,PI]) k.sub(0,2.6,0,a,q=>{
+    const d=a===-PI/2?35:33;
+    for(let j=0;j<14;j++) q.box(16+j*.32,4,.58,0,-4-j*.19,d+3.68+j*.54,0xd3c6ac,1);
+    for(const x of [-5,0,5]) q.arch(3.3,5.8,x,0,d+2.43,WOOD).frame(3.3,5.8,.2,.19,x,0,d+2.44,HONEY2,1);
+    for(const [depth,base] of [[a===-PI/2?25.5:24,24.6],[a===-PI/2?17.5:16.5,34.7]]) {
+      for(const x of [-1.46,0,1.46]) q.win(.84,3.95-Math.abs(x)*.52,x,base,depth+.13,0xb49366,1);
+      for(const side of [-1,1]) q.beam([side*4.1,base-.6,depth+.28],[side*4.1,base+3.2,depth+.28],.19,HONEY2,6);
+    }
+    const z=d-1.36;
+    q.box(.54,4.85,.48,0,14,z,HONEY2).box(3.18,.55,.48,0,16.97,z,HONEY2);
+    for(const s of [-1,1]) q.beam([0,21.23,z],[s*16.7,12.4,z],.24,HONEY2,6);
+  });
+  for(const h of [43.7,44.4,60.6,61.5]) k.cyl(10.24,10.07,.27,0,h,0,HONEY2,32);
+  k.cyl(.56,.68,2.7,0,84.25,0,GOLD,12);
+  // Detached belfry on the west side of the cathedral precinct.
+  k.at(-463.6,3559.5,PI/2).box(21.5,6.2,6,0,-3,0,HONEY,1)
+    .box(9.4,10,9.4,0,3.2,0,HONEY,1).box(10.2,.65,10.2,0,13.2,0,HONEY2);
+  for(let j=0;j<4;j++) k.sub(0,0,0,j*PI/2,q=>{
+    q.frame(3.6,7,.56,.38,0,4.3,4.74,HONEY2,1).arch(2.35,5,0,5,4.8,WOOD);
+    q.arcade(3,9,6,2.35,5.3,.5,0,13.85,4,HONEY,1);
+  });
+  k.box(10,.6,10,0,19.85,0,HONEY2).cyl(3.82,4.4,3.3,0,20.45,0,HONEY,8,1)
+    .cyl(.18,4.36,6,0,23.75,0,SLATE,8,2).cross(29.6,2.75);
 
   // ---- churches
   k.at(-729, 4427, .1); church(k, { L: 21, W: 19, h: 15, rise: 4.8, r: 3.7, dh: 8, ch: 7, c: 0xbfa582, rc: 0x9b8371, rm: S, apse: 3, n: 12, porch: PI, base: 4 });
@@ -104,8 +131,18 @@ export function buildLandmarks(T, meta) {
   { const A = [-1034, 4114.5], E = [-919.5, 4108.5], y0 = Math.max(T.at(-1045, 4113), T.at(-915, 4108)) + 1.5, n = 44, m = 10, F = 0xdfeae8; k.at(0, 0, 0, 0); const len = Math.hypot(E[0] - A[0], E[1] - A[1]), dx = (E[0] - A[0]) / len, dz = (E[1] - A[1]) / len, deck = t => y0 + 3.2 * Math.sin(PI * t), rows = [];
     for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(PI * t), cx = A[0] + dx * len * t, cz = A[1] + dz * len * t, w = .5 + 7.6 * s ** .75, edge = deck(t) + .3 + 3.4 * s ** 1.3, crown = 1.2 + 4.6 * s, r = []; for (let j = 0; j <= m; j++) { const u = j / m * 2 - 1; r.push([cx - dz * w * u, edge + crown * (1 - u * u) ** .8, cz + dx * w * u]); } rows.push(r); }
     k.quads(rows, 0, 0, true); for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) { const a = rows[i - 1][j - 1], b = rows[i][j - 1], c = rows[i][j], d = rows[i - 1][j]; (i + j) % 2 ? k.beam(a, c, .09, F, 4) : k.beam(d, b, .09, F, 4); if (j === 1) k.beam(a, b, .34, F, 7); if (j === m) k.beam(d, c, .34, F, 7); }
+    // Lattice ribs, illuminated handrails and transverse deck ties.
+    for(let i=1;i<=n;i++) {
+      for(const j of [2,5,8]) k.beam(rows[i-1][j],rows[i][j],.086,F,5);
+      if(i%4===0) for(let j=1;j<=m;j++) k.beam(rows[i][j-1],rows[i][j],.105,F,5);
+      for(const j of [0,m]) k.cyl(.14,.14,.13,rows[i][j][0],rows[i][j][1]+.25,rows[i][j][2],0xb8efff,6,9);
+    }
     const dk = []; for (let i = -4; i <= n; i++) { const t = Math.max(0, i / n), o = Math.min(0, i) * 3, cx = A[0] + dx * (len * t + o), cz = A[1] + dz * (len * t + o); dk.push([deck(t), 0, cx, cz]); } for (let i = 1; i <= 20; i++) { const t = i / 20, x = E[0] + (-848 - E[0]) * t, z = E[1] + (4105 - E[1]) * t; dk.push([y0 + (Math.max(T.at(x, z), T.at(-848, 4105)) + .4 - y0) * t, 0, x, z]); }
-    const row = (o, y) => dk.map(d => [d[2] - dz * o, d[0] + y, d[3] + dx * o]); for (const [a, b, ya, yb, c, mt] of [[-2.6, 2.6, 0, 0, 0xb7b2a6, 0], [-2.6, -1.8, 0, -1.1, F, 0], [2.6, 1.8, 0, -1.1, F, 0], [-1.8, 1.8, -1.1, -1.1, F, 0]]) { const p = row(a, ya), q = row(b, yb); k.quads(p.map((v, i) => [v, q[i]]), c, mt); } for (const e of [-2.5, 2.5]) { const p = row(e, 0), q = row(e, 1.1); k.quads(p.map((v, i) => [v, q[i]]), 0, 0, true); }
+    const row = (o, y) => dk.map(d => [d[2] - dz * o, d[0] + y, d[3] + dx * o]); for (const [a, b, ya, yb, c, mt] of [[-2.6, 2.6, 0, 0, 0xb7b2a6, 0], [-2.6, -1.8, 0, -1.1, F, 0], [2.6, 1.8, 0, -1.1, F, 0], [-1.8, 1.8, -1.1, -1.1, F, 0]]) { const p = row(a, ya), q = row(b, yb); k.quads(p.map((v, i) => [v, q[i]]), c, mt); } for (const e of [-2.5, 2.5]) { const p = row(e, 0), q = row(e, 1.1), opposite = row(-2.5,-.45); k.quads(p.map((v, i) => [v, q[i]]), 0, 0, true);
+      for(let i=1;i<q.length;i++){
+        k.beam(q[i-1],q[i],.079,F,5).beam(p[i],q[i],.051,F,5);
+        if(e>0 && i%2===0) k.beam([p[i][0],p[i][1]-.45,p[i][2]],opposite[i],.13,F,5);
+      } }
     for (const t of [.17, .83]) { const i = Math.round(t * n), c = [A[0] + dx * len * t, T.at(A[0] + dx * len * t, A[1] + dz * len * t) - 2, A[1] + dz * len * t]; k.at(c[0], c[2], 0, c[1]).cyl(1.2, 1.6, 2.6, 0, 0, 0, 0xb5b2aa, 12); k.at(0, 0, 0, 0); for (const j of [0, m]) k.beam([c[0], c[1] + 2, c[2]], rows[i][j], .32, F, 7); for (const o of [-5, 5]) k.beam([c[0], c[1] + 2, c[2]], [c[0] + dx * o, deck(t) - 1, c[2] + dz * o], .32, F, 7); } }
 
   // ---- Rike concert hall: two steel tubes that flare open side by side
@@ -224,7 +261,11 @@ export function buildLandmarks(T, meta) {
     k.box(8, 62, 9, -3, -16, -4, 0xb5ae9f, S).box(7.4, 50, 7.4, 17, -16, 6, 0xb5ae9f, S).box(7, 38, 7, -26, -16, -5, 0xb5ae9f, S).box(6.4, 30, 6.4, 0, -16, 24, 0xb5ae9f, S); bar(12, 44, 16, 2, 8); bar(50, 12, -8, 9.4, 18); bar(12, 50, -2, 16.8, 6); bar(58, 12, -14, 24.2, -5); bar(12, 40, 14, 31.6, 0); bar(34, 12, 4, 39, -4); k.box(9, 3, 9, -3, 46.4, -4, 0xb5ae9f, S); k.box(16, 9, 12, 20, -4, 34, 0x9cc2b4, GL); }
 
   // ---- Sulphur baths: brick walls and tall brick domes, each with a windowed lantern
-  { const y = Math.min(T.at(-745, 4660), T.at(-735, 4680)), D = [[-746,4645,5.2],[-737,4655,3.4],[-751,4655,3.4],[-741,4663,3],[-752,4663,3],[-750,4676,4.2],[-743,4685,3.4],[-752,4689,3.4],[-722,4675,5.4],[-733,4684,4],[-718,4687,3.4],[-706,4672,4.2],[-712,4661,3.4],[-727,4688,3]]; for (const n of ['b1', 'b2', 'b3']) { const b = low(FOOT[n][0]) - 1; k.at(FOOT[n][0][0][0], FOOT[n][0][0][1], 0, b).poly(FOOT[n], 5, b, 0x977257, B, 0xb08a6c, B).band(FOOT[n][0], b + 4.7, .7, .35, 0x86604c, B); k.facade(FOOT[n][0], b, [{ bay: 4.5, w: 1.3, h: 2.3, y: 1.6, c: 0x86604c, arch: 1, m: B }], 6); } for (const [x, z, r] of D) { const g = T.at(x, z); k.at(x, z, 0, g + 3.6).cyl(r * 1.12, r * 1.2, 1.3, 0, -.6, 0, BRICK, 20, B); const p = []; for (let i = 0; i <= 7; i++) { const a = i / 7 * PI / 2; p.push([Math.cos(a) * r + .02, .6 + Math.sin(a) * r * .74]); } k.lathe(p, 0, 0, 0, 0xb07a57, 20, B); const h = .5 + r * .72; k.cyl(r * .2, r * .24, r * .36, 0, h, 0, BRICK, 8, B); for (let i = 0; i < 4; i++) k.sub(0, h, 0, i * PI / 2 + PI / 8, q => q.arch(r * .13, r * .26, 0, r * .04, r * .225, DARK)); k.lathe([[r * .25, 0], [r * .2, r * .13], [0, r * .22]], 0, h + r * .35, 0, 0xb07a57, 8, B); } }
+  { const y = Math.min(T.at(-745, 4660), T.at(-735, 4680)), D = [[-746,4645,5.2],[-737,4655,3.4],[-751,4655,3.4],[-741,4663,3],[-752,4663,3],[-750,4676,4.2],[-743,4685,3.4],[-752,4689,3.4],[-722,4675,5.4],[-733,4684,4],[-718,4687,3.4],[-706,4672,4.2],[-712,4661,3.4],[-727,4688,3]]; for (const n of ['b1', 'b2', 'b3']) { const b = low(FOOT[n][0]) - 1; k.at(FOOT[n][0][0][0], FOOT[n][0][0][1], 0, b).poly(FOOT[n], 5, b, 0x977257, B, 0xb08a6c, B).band(FOOT[n][0], b + 4.7, .7, .35, 0x86604c, B); k.facade(FOOT[n][0], b, [{ bay: 4.5, w: 1.3, h: 2.3, y: 1.6, c: 0x86604c, arch: 1, m: B }], 6); } for (const [x, z, r] of D) { const g = T.at(x, z); k.at(x, z, 0, g + 3.6).cyl(r * 1.12, r * 1.2, 1.3, 0, -.6, 0, BRICK, 20, B); const p = []; for (let i = 0; i <= 7; i++) { const a = i / 7 * PI / 2; p.push([Math.cos(a) * r + .02, .6 + Math.sin(a) * r * .74]); } k.lathe(p, 0, 0, 0, 0xb07a57, 20, B); for(const a of [.22,.54,.86,1.16]) {
+      const radius=r*Math.cos(a), rise=.6+r*.74*Math.sin(a);
+      k.add(new THREE.TorusGeometry(radius,.066,4,24).rotateX(PI/2).translate(0,rise,0),0x87492e);
+    }
+    const h = .5 + r * .72; k.cyl(r * .2, r * .24, r * .36, 0, h, 0, BRICK, 8, B); for (let i = 0; i < 4; i++) k.sub(0, h, 0, i * PI / 2 + PI / 8, q => q.arch(r * .13, r * .26, 0, r * .04, r * .225, DARK)); k.lathe([[r * .25, 0], [r * .2, r * .13], [0, r * .22]], 0, h + r * .35, 0, 0xb07a57, 8, B); } }
   // Orbeliani (Blue) baths: tiled portal with pointed arch and two slim turrets
   { const f = FOOT.orb, y = low(f[0]) - 1; k.at(-767, 4735, 0, y).poly(f, 8.5, y, 0xd9d3c6, 0, 0x8a6250); k.at(-771.5, 4709.6, PI - .12, T.at(-771, 4706) - .4); const c = 0x3f7fb0, t = 0xd7a77e; k.box(12.6, 13.4, 2.6, 0, 0, -1, t, B).arcade(1, 9.4, 11.4, 6.8, 9.6, .7, 0, 0, .3, c, TILE, true).frame(6.8, 9.6, .4, .25, 0, 0, 1, 0x58b0a6, 0, true).arch(7, 9.7, 0, 0, .34, 0x4b8fc0, TILE, true); for (const u of [-2.1, 0, 2.1]) k.win(1.15, 2.9, u, .4, .42, t, 0, true).arch(1, 2.7, u, .4, .52, WOOD, 0, true).win(1.15, 3, u, 4.8, .42, t, 0, true).arch(1, 2.8, u, 4.8, .52, WOOD, 0, true); k.box(6.4, .3, 1.5, 0, 4.4, .9, 0x7fb4d6).box(6.4, .1, .1, 0, 5.4, 1.6, 0x3a5a70); for (let i = 0; i < 22; i++) k.box(.05, .9, .05, (i - 10.5) * .3, 4.6, 1.6, 0x3a5a70);
     for (const s of [-1, 1]) { k.box(1.6, 13.6, .9, s * 5.5, 0, .3, t, B); for (let i = 0; i < 6; i++) k.arch(.75, 1.7, s * 5.5, .6 + i * 2.1, .78, c, TILE, true); k.cyl(.8, .8, 2.2, s * 5.9, 13.4, -.3, t, 12, B).cyl(1, 1, .25, s * 5.9, 15.6, -.3, t, 12).lathe([[.75, 0], [.86, .4], [.5, 1], [0, 1.5]], s * 5.9, 15.8, -.3, 0x2f9c9c, 12); } for (let i = 0; i < 9; i++) k.arch(.8, 1.5, (i - 4) * 1.04, 11.6, .38, c, TILE, true); k.box(13, .4, 3, 0, 13.4, -1, 0xe3c39c); }
@@ -241,12 +282,17 @@ export function buildLandmarks(T, meta) {
     const p = (i, r, z) => { const a = i / n * TAU; return [Math.cos(a) * r, cy + Math.sin(a) * r, z]; }; for (let i = 0; i < n; i++) { for (const z of [-1.7, 1.7]) { k.beam(p(i, R0, z), p(i + 1, R0, z), .24, Y, 4); if (i % 2 === 0) { k.beam([0, cy, z], p(i, R0, z), .12, Y, 3); for (const r of [10, 18, 25]) k.beam(p(i, r, z), p(i + 2, r, z), .1, Y, 3); k.beam(p(i, 18, z), p(i + 2, 25, z), .08, Y, 3).beam(p(i, 25, z), p(i + 1, R0, z), .08, Y, 3); } } k.beam(p(i, R0, -1.7), p(i, R0, 1.7), .14, Y, 3); const c = p(i, R0 + .3, 0); k.box(1.7, 2, 1.9, c[0], c[1] - 2.7, 0, i % 2 ? 0xe9ecec : 0x2f62a8).box(1.75, .9, 1.95, c[0], c[1] - 1.9, 0, 0x37454d); } k.at(-3233, 3822, .3).box(26, 2.4, 16, 0, -1.6, 0, WHITE); }
 
   motherOfGeorgia(k.at(-1271, 4651, 2.9));
+  places(k,T);
   more(k, T, church);
   return { pos: new Float32Array(k.pos), col: new Float32Array(k.col), mat: new Float32Array(k.mat), glass: new Float32Array(k.gpos) };
 }
 
 export const PLACES = [
-  ['Holy Trinity Cathedral', 'სამება|Holy Trinity Cathedral (Sameba)', -288, 3605, 230, 'Sameba. Honey sandstone, stepped gables and a gold dome, 87 m high.', 88],
+  ['Lilo Mall', 'ლილო მოლი|Lilo Market Lilo Bazaar ლილოს ბაზრობა', 15126, 4054, 930, 'Mapped warehouses and footpaths with illustrative market canopies between the aisles.', 15, .27],
+  ['Narikala Cable Car Station', 'ნარიყალას საბაგირო|Rike Sololaki Cableway', -1063, 4665, 67, 'Upper terminal and the ridge walk to Kartlis Deda.', 14, 2.55],
+  ['Tropical Greenhouse', 'ტროპიკული მცენარეების სათბური|Botanical Garden Greenhouse', -1167, 4870, 82, 'A glasshouse with a planted interior and central aisle.', 16, -.43],
+  ['Mtatsminda Drop Tower', 'მთაწმინდა|Mega Drop Ride', -3112,3936,95,'Drop tower on the amusement park plateau.',51,.6],
+  ['Holy Trinity Cathedral', 'სამება|Holy Trinity Cathedral (Sameba)', -288, 3605, 230, 'Sameba. Honey sandstone, stepped gables and a gold dome, 87 m high.', 88, -1.25],
   ['Narikala Fortress', 'ნარიყალა|Narikala Fortress', -950, 4680, 190, 'Ruined walls and keep on the ridge above the baths, with St Nicholas Church inside.', 34, 0.35],
   ['Peace Bridge', 'მშვიდობის ხიდი|Bridge of Peace', -977, 4111, 170, 'Glass canopy over a footbridge from the Old Town to Rike Park.', 16],
   ['Rike Concert Hall', 'რიყის საკონცერტო დარბაზი', -860, 3938, 150, 'Twin steel tubes in Rike Park.', 26],
@@ -271,10 +317,10 @@ export const PLACES = [
   ['Tbilisi Circus', 'ცირკი|Tbilisi Circus', -2906, 1749, 200, 'Colonnaded rotunda above Heroes Square.', 42, -1.1],
   ['Heroes Square', 'გმირთა მოედანი|Heroes Square Heroes Memorial Heroes Monument გმირთა მემორიალი', -3122, 1869, 96, 'A twisting memorial tower rises from the circular lawn between the flyovers.', 54, .5],
   ['TBC Bank HQ', 'თიბისი ბანკის სათავო ოფისი, მარჯანიშვილის 7|TBC head office', -2077, 2391, 62, 'Kote Marjanishvili 7, corner of Uznadze Street. Built in 1912 by Alexander Rogoisky for the Caucasian Officers\' Economic Society.', 30, 2.75],
-  ['TBC Bank new HQ, Lisi', 'თიბისის ახალი სათავო ოფისი ლისი|TBC', -5037, -1458, 260, 'UNStudio design near Lisi Lake, not completed yet. Modelled from design pictures.', 72],
+  ['TBC Forum, Lisi', 'თიბისის ახალი სათავო ოფისი ლისი|TBC Bank new HQ Lisi UNStudio', -5037, -1458, 260, 'TBC Forum near Lisi Lake. This model shows the proposed design by UNStudio.', 72],
   ['ITower', 'აითაუერი|Shartava შარტავას 77-79 office', -4066, -570, 105, 'Office building at 77-79 Zhiuli Shartava Street, beside the Bank of Georgia.', 30, 1.35],
   ['Bank of Georgia HQ', 'საქართველოს ბანკი|Bank of Georgia Headquarters', -4086, -640, 170, 'Crossed concrete bars, the former Ministry of Highways.', 50, 1.9],
-  ['Chronicle of Georgia', 'საქართველოს მატიანე|Chronicle of Georgia Chronicles of Georgia History of Georgia', -791.6, -4508, 112, 'Sixteen relief-covered pillars overlook the Tbilisi Sea.', 38, .74],
+  ['Chronicle of Georgia', 'საქართველოს მატიანე|Chronicle of Georgia Chronicles of Georgia History of Georgia Tbilisi Reservoir Memorial Tbilisi Sea Memorial თბილისის ზღვის მემორიალი', -791.6, -4508, 112, 'Sixteen relief-covered pillars overlook the Tbilisi Sea.', 38, .74],
   ['Rustaveli Avenue', 'რუსთაველის გამზირი|Rustaveli Avenue', -2050, 3230, 420, 'Opera, theatre and museums on one street.', 60],
   ['Turtle Lake', 'კუს ტბა|Turtle Lake', -5700, 3300, 650, 'Lake above Vake, reached by cable car.', 20],
   ['Lisi Lake', 'ლისის ტბა|Lisi Lake', -7114, -1545, 1100, 'Lake on the north-west plateau.', 20],
@@ -284,4 +330,4 @@ for (const p of PLACES2) { p[8] = p[0] === 'Mother of Georgia' ? 9000 : 2300; PL
 // most important first
 const TOP = 'Narikala Fortress;Holy Trinity Cathedral;Mother of Georgia;Peace Bridge;Chronicle of Georgia;Sulphur baths;Mtatsminda Park;Metekhi Church;Freedom Square and City Hall;Old Tbilisi;Rustaveli Avenue;Opera and Ballet Theatre;Gabriadze Clock Tower;National Botanical Garden;Funicular station;Vakhtang Gorgasali Statue;Rike Park;Orbeliani Baths;Leghvtakhevi Waterfall;Mtatsminda and TV tower;Sioni Cathedral;Anchiskhati Basilica;Mtatsminda Pantheon;Georgian National Museum;Dry Bridge Market;Shardeni Street;Meidan Square;Orbeliani Square;David Agmashenebeli Avenue;Fabrika;Parliament;Rustaveli Theatre;Kashveti Church;Presidential Palace;National Gallery;Turtle Lake;Lisi Lake;Tbilisi Sea;Vake Park;Museum of Ethnography;Tbilisi State University;Tbilisi Circus;Tbilisi Concert Hall'.split(';'), rank = p => { const i = TOP.indexOf(p[0]); return i < 0 ? 99 : i; }; PLACES.sort((a, b) => rank(a) - rank(b));
 // ground kept free of trees so ruins and terraces stay visible
-export const CLEAR = [[[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];
+export const CLEAR = [...clearings, [[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];

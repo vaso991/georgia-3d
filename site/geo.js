@@ -1,4 +1,6 @@
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
+import { marketBoundary } from './data/aisles.js';
+import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
 
 export async function unpack(text) {
@@ -52,6 +54,7 @@ export function readChunks(buf, meta) {
   while (p < buf.byteLength) {
     const ci = dv.getUint8(p), cj = dv.getUint8(p + 1), n = dv.getUint32(p + 2, true); p += 6;
     const c = { ci, cj, ox: meta.x0 + ci * meta.chunk + 500, oz: meta.z0 + cj * meta.chunk + 500, b: [] };
+    const mapped = attributes[ci + "," + cj];
     for (let q = 0; q < n; q++) {
       const b = { e: dv.getUint8(p), lo: dv.getInt16(p + 2, true) / 10, gd: dv.getInt16(p + 4, true) / 10, h: dv.getUint16(p + 6, true) / 10, mh: dv.getUint16(p + 8, true) / 10, rings: [] };
       const nr = dv.getUint8(p + 1); p += 10;
@@ -63,6 +66,7 @@ export function readChunks(buf, meta) {
       const o = b.rings[0]; let A = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { A += o[j] * o[i + 1] - o[i] * o[j + 1]; x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
       b.area = Math.abs(A) / 200; b.sgn = Math.sign(A); b.box = [x0, z0, x1, z1]; b.cx = c.ox + (x0 + x1) / 20; b.cz = c.oz + (z0 + z1) / 20;
+      if (mapped?.[q]) Object.assign(b, mapped[q]);
       c.b.push(b);
     }
     out.push(c);
@@ -98,9 +102,9 @@ export function buildChunk(c, skip, churches, lite) {
     let s = Math.abs(Math.imul(b.box[0] * 73 + b.box[1] * 31 + b.rings[0].length + c.ci * 911, 2654435761) ^ c.cj * 7919) >>> 0; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; rnd();
     const old = inOld(b.cx, b.cz), central = Math.hypot(b.cx + 1700, b.cz - 3200) < 2300, ch = churches && churches.find(q => Math.abs(q[0] - b.cx) < 60 && Math.abs(q[1] - b.cz) < 60 && inside(b.rings[0], (q[0] - c.ox) * 10, (q[1] - c.oz) * 10) && b.area < 1500 && b.h < 30);
     const t = ch ? 6 : b.area < 45 ? 4 : b.h >= 38 ? 2 : b.h < 14 && b.area > 1400 && !central ? 3 : b.h >= 14 && !(old && b.h < 19) && !(central && b.h < 30) ? 1 : old || central ? 5 : 0;
-    const pal = t === 2 ? TOWER : t === 3 || t === 4 ? SHEDS : t === 1 ? BLOCK : HOUSE, k = .86 + rnd() * .2, col = t === 6 ? [216, 192, 146] : pal[rnd() * pal.length | 0].map(q => Math.min(255, q * k | 0));
-    const seed = rnd() * 65535 | 0, rn = rnd(), low = t === 0 || t === 5 || t === 4, roof = t === 6 ? 5 : t === 3 ? (rn < .82 ? 1 : rn < .9 ? 7 : rn < .96 ? 6 : 8) : low ? b.area > 500 ? (rn < .45 ? 1 : rn < .8 ? 4 : rn < .9 ? 2 : 0) : ROOFS.find(q => rn < q[0])[1] : t === 2 ? 3 : rn < .16 ? 1 : 4;
-    const bottom = b.mh > 0 ? b.gd + b.mh : b.lo - 1, top = Math.max(b.gd + b.h, b.lo + 2.2), H = top - b.gd, o = b.rings[0], sg = b.sgn || 1, n = o.length / 2, one = b.rings.length === 1 && !b.mh, pitched = one && (low || t === 6 || t === 3 && n === 4 && b.area < 4000);
+    const pal = t === 2 ? TOWER : t === 3 || t === 4 ? SHEDS : t === 1 ? BLOCK : HOUSE, k = .86 + rnd() * .2, col = b.color || (t === 6 ? [216, 192, 146] : pal[rnd() * pal.length | 0].map(q => Math.min(255, q * k | 0)));
+    const seed = rnd() * 65535 | 0, rn = rnd(), low = t === 0 || t === 5 || t === 4, roof = b.shape === 'flat' ? 4 : t === 6 ? 5 : t === 3 ? (rn < .82 ? 1 : rn < .9 ? 7 : rn < .96 ? 6 : 8) : low ? b.area > 500 ? (rn < .45 ? 1 : rn < .8 ? 4 : rn < .9 ? 2 : 0) : ROOFS.find(q => rn < q[0])[1] : t === 2 ? 3 : rn < .16 ? 1 : 4;
+    const bottom = b.mh > 0 ? b.gd + b.mh : b.lo - 1, top = Math.max(b.gd + b.h, b.lo + 2.2), H = top - b.gd, o = b.rings[0], sg = b.sgn || 1, n = o.length / 2, one = b.rings.length === 1 && !b.mh, pitched = one && b.shape !== 'flat' && (b.shape || low || t === 6 || t === 3 && n === 4 && b.area < 4000);
     const hip = pitched && n === 4, L4 = hip && (i => Math.hypot(o[(i * 2 + 2) % 8] - o[i * 2], o[(i * 2 + 3) % 8] - o[i * 2 + 1])); let e0 = 0, rise = 0, inn = null;
     if (hip) { e0 = L4(0) + L4(2) >= L4(1) + L4(3) ? 0 : 1; rise = Math.min(2.8, Math.min(L4(1 - e0), L4(3 - e0)) / 10 * (t === 4 ? .12 : t === 3 ? .1 : .21)); }
     else if (pitched && n < 24 && b.area > 30) for (const d of [.2, .13, .08]) { const w = Math.min(32, Math.sqrt(b.area) * 10 * d); inn = offset(o, sg, -w); if (inn) { rise = w / 10 * .38; break; } }
@@ -116,7 +120,7 @@ export function buildChunk(c, skip, churches, lite) {
       if (out) { for (let i = 0; i < n; i++) v(er[i * 2], ey, er[i * 2 + 1], col, t, H, H, seed, roof); for (let i = 0; i < n; i++) { const j = (i + 1) % n; X.push(f + i * 2 + 1, g + i, f + j * 2 + 1, f + j * 2 + 1, g + i, g + j); } }
       const T = i => out ? g + i : f + i * 2 + 1;
       if (hip) {
-        const q = i => (i + e0) % 4, mid = (a, b2) => [(er[a * 2] + er[b2 * 2]) / 2, (er[a * 2 + 1] + er[b2 * 2 + 1]) / 2], m1 = mid(q(1), q(2)), m0 = mid(q(3), q(0)), k1 = t === 3 || t === 4 || rnd() < .35 ? 0 : .2, a = v(m0[0] + (m1[0] - m0[0]) * k1, eave + rise, m0[1] + (m1[1] - m0[1]) * k1, col, t, H, H, seed, roof), z = v(m1[0] + (m0[0] - m1[0]) * k1, eave + rise, m1[1] + (m0[1] - m1[1]) * k1, col, t, H, H, seed, roof);
+        const q = i => (i + e0) % 4, mid = (a, b2) => [(er[a * 2] + er[b2 * 2]) / 2, (er[a * 2 + 1] + er[b2 * 2 + 1]) / 2], m1 = mid(q(1), q(2)), m0 = mid(q(3), q(0)), k1 = b.shape === 'hipped' ? .22 : b.shape === 'gabled' || t === 3 || t === 4 || rnd() < .35 ? 0 : .2, a = v(m0[0] + (m1[0] - m0[0]) * k1, eave + rise, m0[1] + (m1[1] - m0[1]) * k1, col, t, H, H, seed, roof), z = v(m1[0] + (m0[0] - m1[0]) * k1, eave + rise, m1[1] + (m0[1] - m1[1]) * k1, col, t, H, H, seed, roof);
         const F = sg > 0 ? (x, y, w) => X.push(x, w, y) : (x, y, w) => X.push(x, y, w); F(T(q(0)), T(q(1)), z); F(T(q(0)), z, a); F(T(q(1)), T(q(2)), z); F(T(q(2)), T(q(3)), a); F(T(q(2)), a, z); F(T(q(3)), T(q(0)), a);
       } else { const h = nv; for (let i = 0; i < n; i++) v(inn[i * 2], eave + rise, inn[i * 2 + 1], col, t, H, H, seed, roof); for (let i = 0; i < n; i++) { const j = (i + 1) % n; X.push(T(i), h + i, T(j), T(j), h + i, h + j); } cap(vec(inn), h); }
       if (!lite && low && t !== 4 && b.area > 70 && rnd() < .5) { const x = cx + (rnd() - .5) * 20, z = cz + (rnd() - .5) * 20; if (inside(o, x, z)) box(x, z, 1, 0, 3, 3, eave, eave + rise + .9, b.gd, [150, 96, 74], 9, seed); }
@@ -129,6 +133,18 @@ export function buildChunk(c, skip, churches, lite) {
         if (b.area > 110) { let bl = 0, tx = 1, tz = 0; for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { const l = Math.hypot(o[i] - o[j], o[i + 1] - o[j + 1]); if (l > bl) { bl = l; tx = (o[i] - o[j]) / l; tz = (o[i + 1] - o[j + 1]) / l; } }
           const want = Math.min(7, 1 + b.area / 170 | 0); for (let k = 0, got = 0; k < want * 3 && got < want; k++) { const u = want < 2 ? 0 : (k / (want * 3 - 1) - .5) * bl * .86, w = (rnd() - .5) * 30, x = cx + tx * u - tz * w, z = cz + tz * u + tx * w, big = got % 2 === 0, hl = big ? 26 : 10, hd = big ? 17 : 8; if ([[-1, -1], [1, -1], [1, 1], [-1, 1]].every(q => inside(wall, x + tx * hl * q[0] - tz * hd * q[1], z + tz * hl * q[0] + tx * hd * q[1]))) { box(x, z, tx, tz, hl, hd, dy, dy + (big ? 2.7 : 1.3), b.gd, big ? col : [150, 156, 160], 9, seed); got++; } } }
       } else { const all = b.rings.flatMap(vec); let tri = []; try { const vs = b.rings.map(vec); tri = ShapeUtils.triangulateShape(vs[0], vs.slice(1)); } catch (e) { /* unusable outline: walls only */ } for (const [a, d, g] of tri) { const A = all[a], B = all[d], D = all[g], w = (B.x - A.x) * (D.y - A.y) - (B.y - A.y) * (D.x - A.x), p = f + a * 2 + 1, q = f + d * 2 + 1, r = f + g * 2 + 1; w > 0 ? X.push(p, r, q) : X.push(p, q, r); } }
+    }
+    // Raised cornices and a stone string course on historic Rustaveli frontages.
+    if (!lite && one && t===5 && H>8 && b.cz>2600 && b.cz<4020 &&
+        Math.abs(b.cx+1540-(b.cz-4030)*.62)<95) {
+      const trim=col.map(v=>Math.min(255,v+23));
+      for(let j=0;j<n;j++) {
+        const z=(j+1)%n, dx=o[z*2]-o[j*2], dz=o[z*2+1]-o[j*2+1], l=Math.hypot(dx,dz);
+        if(l<50) continue;
+        const x=o[j*2]+dx/2, y=o[j*2+1]+dz/2;
+        for(const [h,d] of [[eave-.5,4],[eave-.92,2],[b.gd+3.21,2.6]])
+          box(x,y,dx/l,dz/l,l/2+1,d,h,h+.22,b.gd,trim,9,seed);
+      }
     }
     if (!lite && one && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
       const j = (i + 1) % n, dx = o[j * 2] - o[i * 2], dz = o[j * 2 + 1] - o[i * 2 + 1], l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = tz * sg, nz = -tx * sg;
@@ -188,6 +204,8 @@ export function buildRoads(list, T, ox, oz) {
 // Squares drawn from aerial photos: paving, lawns and islands laid over the ground. kind 7 asphalt, 8 lawn, 9 stone.
 const F = [-1539.5, 4065.5], H = [-3122, 1869], ring = (c, r) => Array.from({ length: 40 }, (_, i) => [c[0] + Math.cos(i / 40 * 6.28319) * r, c[1] + Math.sin(i / 40 * 6.28319) * r]);
 export const SQUARES = [
+  [9,.09,marketBoundary],
+  [9,.1,[[-441,3589],[-437,3620],[-344,3625],[-339,3585]]],
   [7, .05, [[-38, -46], [-19, -62], [12, -62], [40, -62], [50, -50], [47, 31], [40, 42], [15, 36], [-34, 39], [-41, 22], [-41, -20]].map(p => [F[0] + p[0], F[1] + p[1]])],
   [9, .5, ring(F, 16.6)], [8, .54, ring(F, 15.4)], [9, .58, ring(F, 10.6)],
   [8, .2, ring(H, 37.5)], [9, .26, ring(H, 14)], [9, .24, [[-9, 9], [-28, 23], [-26, 26], [-7, 12]].map(p => [H[0] + p[0], H[1] + p[1]])],
@@ -196,7 +214,7 @@ export function buildSquares(T) {
   const P = [], I = [], S = [], X = []; let nv = 0;
   for (const [k, up, ring] of SQUARES) {
     const tris = ShapeUtils.triangulateShape(ring.map(p => new Vector2(...p)), []).map(t => t.map(i => ring[i])), out = [];
-    while (tris.length) { const t = tris.pop(), d = [0, 1, 2].map(i => Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1])), m = d.indexOf(Math.max(...d)); if (d[m] < 7) { out.push(t); continue; } const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; tris.push([a, q, c], [q, b, c]); }
+    while (tris.length) { const t = tris.pop(), d = [0, 1, 2].map(i => Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1])), m = d.indexOf(Math.max(...d)); if (d[m] < (ring === marketBoundary ? 15 : 7)) { out.push(t); continue; } const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; tris.push([a, q, c], [q, b, c]); }
     for (const t of out) { const w = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]); for (const p of w > 0 ? [t[0], t[2], t[1]] : t) { P.push(p[0], T.at(...p) + up, p[1]); I.push(0, k, 0, 0); S.push(8, 0); X.push(nv++); } }
   }
   return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(X) };

@@ -1,6 +1,7 @@
 // Second set of landmarks, modelled from photo references on their mapped outlines.
 import * as THREE from 'three';
 import { gorgasali, victory, aragvians } from './monuments.js';
+import { clockArt } from './places.js';
 import { FOOT2 as F } from './foot2.js';
 const S = 1, R = 2, B = 3, BAND = 4, GL = 5, PI = Math.PI, TAU = PI * 2, W = 0xece8de, DK = 0x2a3138, GREY = 0xb9b8b2, LEAD = 0x7f8d92, TEAL = 0x5f9a92;
 
@@ -93,8 +94,8 @@ export function more(k, T, church) {
   { const y = low(F.ate[0]) - 2; k.at(-1199, 4569, 0, y).poly(F.ate, 12, y, 0x9a6b52, B, 0x8a6250, B); k.at(-1199, 4569, .035, y + 12); for (const e of [-1, 1]) for (const f of [-1, 1]) k.beam([e * 5, -.4, f * 4.4], [e * 5, 2, f * 4.4], .1, 0x666666); k.add(new THREE.BoxGeometry(12, .1, 10.4).rotateX(.08).translate(0, 2.1, 0), 0xa9b6ba, R); k.at(-1199, 4569, .035, y); for (const t of [0, PI / 2, PI, -PI / 2]) k.sub(0, 0, 0, t, q => q.arch(3.4, 5, 0, 3, (t % PI ? 6 : 5) + .1, 0x7d543f, B)); }
   // Juma Mosque: brick prayer hall on the real outline, pointed windows
   { const f = F.juma, y = (low(f[0]) + high(f[0])) / 2, b = low(f[0]) - 1; k.at(-820, 4754, 0, y).poly(f, y + 8 - b, b, 0xa06a4d, B, 0x7a4334, R).band(f[0], y + 7.2, .8, .4, 0xc77a58, B); k.facade(f[0], y, [{ bay: 3.6, w: 1.3, h: 3.4, y: 2.6, c: 0xd9b08c, m: B, arch: 1, pt: true }], 5); }
-  // Gabriadze theatre tower: only the leaning stacked outline and the clock, without its tiles and figures
-  { k.at(-1122, 3798, .7); const c = 0xb59a78; k.box(4.4, 5, 4.4, 0, -1, 0, c, S).box(3.8, 3.4, 3.8, .25, 4, 0, 0xa88663, B).box(4.2, 3, 4.2, -.1, 7.4, .1, c, S).box(3.4, 2.4, 3.4, .3, 10.4, 0, 0xc2a987, S).box(4, .4, 4, .3, 12.8, 0, 0x8a5a44).cyl(.3, 2.6, 1.8, .3, 13.2, 0, 0x9c5a44, 4, R); k.sub(0, 0, 0, 0, q => q.add(new THREE.CylinderGeometry(1.1, 1.1, .2, 24).rotateX(PI / 2).translate(-.1, 8.9, 2.3), W)); k.beam([3.2, -.5, 1], [1.8, 9, .6], .16, 0x6b4a36, 6); }
+  // Gabriadze theatre tower: leaning masonry, clock, ceramic panels and bell figure
+  { k.at(-1122, 3798, -.81); clockArt(k); const c = 0xb59a78; k.box(4.4, 5, 4.4, 0, -1, 0, c, S).box(3.8, 3.4, 3.8, .25, 4, 0, 0xa88663, B).box(4.2, 3, 4.2, -.1, 7.4, .1, c, S).box(3.4, 2.4, 3.4, .3, 10.4, 0, 0xc2a987, S).box(4, .4, 4, .3, 12.8, 0, 0x8a5a44).cyl(.3, 2.6, 1.8, .3, 13.2, 0, 0x9c5a44, 4, R); k.sub(0, 0, 0, 0, q => q.add(new THREE.CylinderGeometry(1.1, 1.1, .2, 24).rotateX(PI / 2).translate(-.1, 8.9, 2.3), W)); k.beam([3.2, -.5, 1], [1.8, 9, .6], .16, 0x6b4a36, 6); }
 
   // ---- bridges: the deck comes from the street model; these are the arches, piers and railings
   const bridge = (x0, z0, x1, z1, w, y0, y1, n, o = {}) => { const L = Math.hypot(x1 - x0, z1 - z0); k.at((x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0), (y0 + y1) / 2); const c = o.c ?? 0xbdb8ac, drop = o.drop ?? 9, a = L / n; for (const e of [-1, 1]) k.sub(0, 0, e * w / 2, e > 0 ? 0 : PI, q => { const s = new THREE.Shape(); s.moveTo(-L / 2, -drop); s.lineTo(-L / 2, -.2); s.lineTo(L / 2, -.2); s.lineTo(L / 2, -drop); for (let i = n - 1; i >= 0; i--) { const m = (i + .5) * a - L / 2, r = a * .44; s.lineTo(m + r, -drop); s.absellipse(m, -drop, r, drop - 1.5, 0, PI, false); } q.add(new THREE.ExtrudeGeometry(s, { depth: .8, bevelEnabled: false, curveSegments: 14 }).translate(0, 0, -.8), c, S).box(L, .4, 1, 0, -.4, 0, W); for (let i = 0, m = Math.round(L / 2.4); i <= m; i++) q.box(.22, 1.1, .22, (i / m - .5) * L, 0, .1, o.r ?? 0x3f4548); q.box(L, .12, .16, 0, 1.05, .1, o.r ?? 0x3f4548).box(L, .08, .1, 0, .55, .1, o.r ?? 0x3f4548); for (let i = 0; i <= n; i++) q.box(.9, 1.4, .9, (i / n - .5) * L, 0, .1, W).cyl(.07, .1, 5.2, (i / n - .5) * L, 1.4, .1, 0x33383b, 6).add(new THREE.IcosahedronGeometry(.32, 1).translate((i / n - .5) * L, 6.8, .1), 0xf4efdc); }); for (let i = 1; i < n; i++) k.box(a * .13, drop + 3, w, (i / n - .5) * L, -drop - 3, 0, c, S); };
@@ -127,9 +128,9 @@ export function more(k, T, church) {
 // name, Georgian and extra search words, x, z, distance, note, label height, view angle
 export const PLACES2 = [
   ['Mother of Georgia', 'ქართლის დედა|Kartlis Deda Mother of Georgia (Kartlis Deda)', -1271, 4651, 42, 'Kartlis Deda stands 20 m tall above Sololaki, holding a bowl of wine in her left hand and a sword in her right.', 25, 3.05],
-  ['Mtatsminda Park', 'მთაწმინდის პარკი|Mtatsminda Park', -3120, 3960, 420, 'Amusement park on the plateau, 770 m above sea level.', 20],
+  ['Mtatsminda Park', 'მთაწმინდის პარკი|Mtatsminda Park', -3120, 3960, 420, 'The drop tower, carousels, Octopus ride, water flume and Ferris wheel stand on the plateau.', 20],
   ['Old Tbilisi', 'ძველი თბილისი|Old Town Old Tbilisi', -1060, 4260, 330, 'Lanes, wooden balconies and churches between Baratashvili Street and the baths.', 30],
-  ['Gabriadze Clock Tower', 'გაბრიაძის საათი|Gabriadze Clock Tower', -1122, 3798, 45, 'Leaning theatre tower. Only its outline and clock are modelled.', 15, .7],
+  ['Gabriadze Clock Tower', 'გაბრიაძის საათი|Gabriadze Clock Tower', -1122, 3798, 26, 'Leaning theatre tower. A tiled panel and a bell-striking figure flank the clock.', 17, -.42],
   ['National Botanical Garden', 'ბოტანიკური ბაღი|National Botanical Garden', -1433, 4955, 520, 'Garden in the Leghvtakhevi gorge behind Narikala.', 20],
   ['Vakhtang Gorgasali Statue', 'ვახტანგ გორგასლის ძეგლი|Vakhtang Gorgasali Statue', -770, 4414, 29, 'King Vakhtang Gorgasali on horseback above the Metekhi cliff.', 17, -1.04],
   ['Rike Park', 'რიყის პარკი|Rike Park', -825, 4095, 260, 'Riverside park opposite the Old Town.', 14],
@@ -147,7 +148,7 @@ export const PLACES2 = [
   ['Rustaveli Theatre', 'რუსთაველის თეატრი|Rustaveli Theatre', -1876, 3385, 85, 'National theatre, built in 1901.', 22, -.84],
   ['National Gallery', 'ეროვნული გალერეა|Blue Gallery ცისფერი გალერეა National Gallery of Georgia', -1770, 3520, 75, 'Classical gallery with a deep arched portal.', 15, -1.09],
   ['Vake Park', 'ვაკის პარკი|Vake Park Victory Monument Victory Memorial დიდების მემორიალი', -5687, 2594, 55, 'The Victory figure holds a branch above the park’s long cascade of stairs.', 27, 2.48],
-  ['Museum of Ethnography', 'ეთნოგრაფიული მუზეუმი|Open Air Open Air Museum of Ethnography', -6251, 2874, 330, 'Open-air museum of regional houses above Vake.', 14],
+  ['Museum of Ethnography', 'ეთნოგრაფიული მუზეუმი|Open Air Open Air Museum of Ethnography', -6251, 2874, 330, 'Timber houses with open galleries and illustrative furnished rooms above Vake.', 14],
   ['Tbilisi State University', 'თბილისის სახელმწიფო უნივერსიტეტი|TSU Tbilisi State University', -3555, 2225, 150, 'The first university building, at the start of Vake.', 24, -.05],
   ['Tbilisi Concert Hall', 'ფილარმონია|Philharmonic Tbilisi Concert Hall (Philharmonic)', -2851, 2490, 160, 'Round glass hall of 1971.', 32, 2.6],
   ['Queen Darejan Palace', 'დარეჯანის სასახლე საჩინო|Sachino Queen Darejan Palace (Sachino)', -639, 4263, 65, 'Round balcony on a fortress bastion in Avlabari.', 14, -.9],
@@ -184,7 +185,7 @@ export const PLACES2 = [
   ['State Silk Museum', 'აბრეშუმის მუზეუმი|State Silk Museum', -2650, 903, 75, 'Red-brick museum beside Dinamo Arena.', 16, -1.06],
   ['Tbilisi Central Station', 'რკინიგზის სადგური|Railway Tbilisi Railway Station', -1705, 1000, 240, 'Late Soviet station with a hotel on its roof.', 42, 1.4],
   ['Sports Palace', 'სპორტის სასახლე|Tbilisi Sports Palace', -3350, 1160, 190, 'Arcaded hall under a shallow dome.', 34, 1.5],
-  ['Tbilisi Zoo', 'ზოოპარკი|Tbilisi Zoo', -3574, 1882, 330, 'In the valley beside Heroes Square.', 14],
+  ['Tbilisi Zoo', 'ზოოპარკი|Tbilisi Zoo', -3574, 1882, 330, 'Small Ferris wheel and ponds in the valley beside Heroes Square.', 14],
   ['Mziuri Park', 'მზიური|Mziuri Park', -4250, 2030, 320, 'Park in the Vere valley.', 14],
   ['Dedaena Park', 'დედაენა|Dedaena Park', -1330, 3290, 180, 'Riverside park by the Dry Bridge.', 14],
   ['9 April Park', '9 აპრილის პარკი|9 April Park', -1720, 3500, 170, 'Behind the National Gallery and Kashveti.', 16],
