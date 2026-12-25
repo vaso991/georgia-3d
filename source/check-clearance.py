@@ -7,6 +7,57 @@ import tempfile
 import numpy as np
 import shapely as shp
 
+
+def clip(vertices, distances):
+    """Clip a polygon to a half-space using signed distances at its vertices."""
+    result = []
+    for i, d in enumerate(distances):
+        prev = distances[i - 1]
+        if (d >= 0) != (prev >= 0):
+            t = d / (d - prev)
+            result.append(vertices[i] + t * (vertices[i - 1] - vertices[i]))
+        if d >= 0:
+            result.append(vertices[i])
+    return np.asarray(result)
+
+
+def obstruction(road, face):
+    """Intersect a landmark face with the 4.5 m clearance above a road triangle."""
+    a, b, c = road
+    normal = np.cross(b - a, c - a)
+    if abs(normal[1]) < 1e-6:
+        return None
+    normal /= normal[1]  # Plane distance measured vertically, including on slopes.
+    for start, end, inside in [(a, b, c), (b, c, a), (c, a, b)]:
+        edge = np.cross(end - start, [0., 1., 0.])
+        if (inside - start) @ edge < 0:
+            edge = -edge
+        face = clip(face, (face - start) @ edge)
+        if len(face) < 2:
+            return None
+    face = clip(face, (face - a) @ normal - .02)
+    if len(face) < 2:
+        return None
+    face = clip(face, 4.5 - (face - a) @ normal)
+    if len(face) >= 2 and np.ptp(face, axis=0).max() > .001:
+        return face.mean(axis=0)
+    return None
+
+
+def check_landmarks(batch, triangles, index, faces, hits):
+    # Include service streets. Vertical walls project to lines, so an area
+    # threshold alone would miss walls across the full width of a street.
+    cars = batch[:, 9] < 4
+    a, b = index.query(triangles[cars], predicate="intersects")
+    roads = batch[cars, :9].reshape(-1, 3, 3)
+    mask = ((faces[b, :, 1].max(1) > roads[a, :, 1].min(1) + .02) &
+            (faces[b, :, 1].min(1) < roads[a, :, 1].max(1) + 4.5))
+    for i, j in zip(a[mask], b[mask]):
+        point = obstruction(roads[i].astype(float), faces[j].astype(float))
+        if point is not None:
+            hits.add(tuple(np.round(point[[0, 2]], 1).tolist()))
+
+
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["node", str(Path(__file__).with_name("verify-city.mjs")), tmp], check=True)
     buildings = json.loads((Path(tmp) / "footprints.json").read_text())
@@ -18,6 +69,9 @@ with tempfile.TemporaryDirectory() as tmp:
     top = np.array([b[0] for b in buildings])
     base = np.array([b[1] for b in buildings])
     tree = shp.STRtree(footprints)
+    faces = np.fromfile(Path(tmp) / "landmarks.bin", dtype="=f4").reshape(-1, 3, 3)
+    index = shp.STRtree(shp.convex_hull(shp.multipoints(faces[:, :, [0, 2]])))
+    hits = set()
     area = np.zeros((3, len(buildings)))
     # Match the original audit's 2.5 m passage clearance and 30 cm height tolerance.
     with open(Path(tmp) / "surfaces.bin", "rb") as f:
@@ -26,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
             if not len(batch):
                 break
             tri = shp.polygons(batch[:, [0, 2, 3, 5, 6, 8]].reshape(-1, 3, 2))
+            check_landmarks(batch, tri, index, faces, hits)
             a, b = tree.query(tri, predicate="intersects")
             mask = (top[b] > batch[a][:, [1, 4, 7]].mean(1) - .3) & (base[b] < 2.5)
             a, b = a[mask], b[mask]
@@ -33,5 +88,8 @@ with tempfile.TemporaryDirectory() as tmp:
             np.add.at(area, (np.maximum(0, batch[a, 9].astype(int) - 3), b), overlap)
     for key, values in zip(["Car roads", "Paths", "Rail"], area):
         print(key, "buildings over 0.001 square metres:", np.count_nonzero(values > .001))
-    if np.any(area > .001):
+    print("Landmark obstructions on car roads:", len(hits))
+    if hits:
+        print("Sample (x, z) positions:", sorted(hits)[:10])
+    if hits or np.any(area > .001):
         raise SystemExit("Check the street and building geometry.")

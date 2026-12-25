@@ -9,7 +9,7 @@ const resolve = `export function resolve(s,c,next) {
   return s==='three' ? {url:${JSON.stringify(three.href)},shortCircuit:true} : next(s,c);
 }`;
 register('data:text/javascript,'+encodeURIComponent(resolve));
-const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildChunk} = await import('../site/geo.js');
+const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk} = await import('../site/geo.js');
 const {buildLandmarks,HIDE,PLACES} = await import('../site/landmarks.js');
 const {attributes} = await import('../site/data/mapped.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
@@ -48,10 +48,59 @@ for(let s=-80;s<=80;s+=5){
   const y=offset=>T.at(x+offset/1.12482,z-offset*.515/1.12482);
   assert(Math.abs(y(-4.75)-y(4.75))<.01);
 }
+const {Matrix4,Vector3}=await import('three');
+const {recordSurface,surfaceHeight,fitCar,carShape,crossingSampler}=await import('../site/vehicles.js');
+const pose=new Matrix4(), tyre=new Vector3();
+for(const detail of [false,true]){
+  const {position,part,normal}=carShape(detail).attributes;
+  assert.equal(position.count,part.count);
+  assert(position.array.every(Number.isFinite));
+  for(let j=0;j<normal.count;j++) assert(tyre.fromBufferAttribute(normal,j).length()>.99);
+}
+// A banked incline with a translated chunk origin. Both headings should
+// keep all four contacts on the same plane without mirroring the car.
+const incline={k:1,m:2};
+recordSurface(incline,0,[-5,8,-5,5,9,-5,5,12,5,-5,11,5],[0,1,2,0,2,3],0,400,-600);
+for(const dir of [-1,1]){
+  assert(fitCar(pose,incline,0,400,-600,0,dir));
+  assert(Math.abs(pose.determinant()-1)<1e-6);
+  for(const x of [-.78,.78]) for(const z of [-1.34,1.34]){
+    tyre.set(x,0,z).applyMatrix4(pose);
+    assert(Math.abs(tyre.y-.01-surfaceHeight(incline,0,tyre.x,tyre.z))<1e-5);
+  }
+}
+assert(!fitCar(pose,incline,0,405,-600,0,1));
+incline.c=[400,10,-600];
+const cross=[[400,-600,0,7]];
+const slope={at:(x,z)=>9.6+.1*(x-400)+.3*(z+600)};
+const stripes=buildFlat(slope,{cross,pitch:[]},crossingSampler([incline],cross));
+assert(stripes.idx.length>0 && stripes.idx.every(i=>i<stripes.pos.length/3));
+for(let i=0;i<stripes.pos.length;i+=3){
+  const [x,y,z]=stripes.pos.subarray(i,i+3);
+  assert(Math.abs(y-slope.at(x,z)-.435)<.0001);
+}
+let steep=0,bridges=0, maxGap=0;
 const median=[];
 const fd=output && openSync(join(output,'surfaces.bin'),'w');
 for(const r of roads){
-  const d=buildRoads([[r,0,r.m-1]],T,0,0);
+  const d=buildRoads([[r,0,r.m-1]],T,0,0,recordSurface);
+  if(r.deck){
+    for(let i=0;i<r.m-1;i++){
+      const a=i*3, dx=r.c[a+3]-r.c[a], dz=r.c[a+5]-r.c[a+2], len=Math.hypot(dx,dz);
+      const bridge=r.br[i] && r.br[i+1];
+      if(len<5 || (!bridge && Math.abs(r.c[a+4]-r.c[a+1])<.08*len)) continue;
+      if(!fitCar(pose,r,i,r.c[a]+dx/2,r.c[a+2]+dz/2,dx/len,dz/len)) continue;
+      assert(Math.abs(pose.determinant()-1)<1e-6);
+      for(const x of [-.78,.78]) for(const z of [-1.34,1.34]){
+        tyre.set(x,0,z).applyMatrix4(pose);
+        const gap=tyre.y-surfaceHeight(r,i,tyre.x,tyre.z);
+        maxGap=Math.max(maxGap,Math.abs(gap));
+        assert(Math.abs(gap)<.16,'Tyre clearance '+gap+' at '+tyre.toArray());
+      }
+      if(bridge) bridges++; else steep++;
+    }
+    delete r.deck;
+  }
   assert(d.pos.every(Number.isFinite));
   assert.equal(d.inf.length/4,d.pos.length/3);
   assert.equal(d.siz.length/2,d.pos.length/3);
@@ -76,6 +125,8 @@ for(const r of roads){
   }
   writeSync(fd,new Float32Array(rows));
 }
+console.log({steep,bridges,maxGap});
+assert(steep>0 && bridges>0);
 assert.equal(median.length,2);
 for(const [z,y] of median[0]) {
   const j=median[1].findIndex(p=>p[0]>=z);
@@ -90,6 +141,14 @@ if(output){
 }
 assert(buildSquares(T).pos.every(Number.isFinite));
 const L=buildLandmarks(T,meta);
+if(output){
+  // Bridge decks, parapets and piers intentionally share the road corridor.
+  const model=buildLandmarks(T,meta,{includeBridges:false});
+  const fd=openSync(join(output,'landmarks.bin'),'w');
+  writeSync(fd,model.pos);
+  writeSync(fd,model.glass);
+  closeSync(fd);
+}
 assert.equal(L.pos.length,L.mat.length);
 assert.equal(L.pos.length,L.col.length);
 for(const data of Object.values(L)) assert(data.every(Number.isFinite));
