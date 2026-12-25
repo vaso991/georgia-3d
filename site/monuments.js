@@ -1,0 +1,278 @@
+// Sculptural details are stylized for the city viewer. Dimensions are in metres.
+import * as THREE from 'three';
+
+const tau = 2 * Math.PI, stone = 0xc8bfb0, bronze = 0x465956, patina = 0x647872;
+const gold = 0xf1b937, ochre = 0xbc771b, glint = 0xffda68;
+
+function oval(k, color, x, y, z, w, h, d, angle = 0) {
+  k.add(new THREE.SphereGeometry(1, 10, 7).scale(w, h, d).rotateZ(angle).translate(x, y, z), color);
+}
+
+// Sweep elliptical sections, keeping the cross-section aligned through bends.
+// Each row is [x, y, z, radius in the profile plane, optional depth radius].
+function sweep(k, color, points, n = 10) {
+  const path = points.map(([x,y,z]) => new THREE.Vector3(x,y,z));
+  let depth = new THREE.Vector3(0,0,1);
+  const rows = points.map((p,i) => {
+    const axis = path[Math.min(i+1,path.length-1)].clone().sub(path[Math.max(0,i-1)]).normalize();
+    const side = depth.clone().cross(axis).normalize();
+    depth = axis.clone().cross(side);
+    return Array.from({length:n+1}, (_,j) => {
+      const a = -tau*j/n;
+      return path[i].clone().addScaledVector(side, p[3]*Math.cos(a))
+        .addScaledVector(depth, (p[4] ?? p[3])*Math.sin(a)).toArray();
+    });
+  });
+  const cap = i => rows[i].map(() => path[i].toArray());
+  k.quads([cap(0), ...rows, cap(rows.length-1)], color);
+}
+
+function slab(k, color, outline, thickness) {
+  const shape = new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x,y)));
+  k.add(new THREE.ExtrudeGeometry(shape, {depth:thickness, bevelEnabled:false}).translate(0,0,-thickness/2), color);
+}
+
+export function chronicle(k) {
+  const dark = 0x393d40, metal = 0x525858, edge = 0x767b76, trim = 0x987651;
+  k.box(53, 5, 53, 0,-4,0,stone,1).box(50, .35, 50, 0,1,0,0xb1a393,1);
+  for (let i=0; i<9; i++) k.box(18,.32,1.1,0,1.03-i*.28,25.5+i,stone,1);
+
+  // Only the front of each embossed detail is exposed.
+  const relief = new THREE.SphereGeometry(1, 5, 5, 0, Math.PI);
+  function emboss(color,x,y,z,w,h,d,angle=0) {
+    k.add(relief.clone().scale(w,h,d).rotateZ(angle).translate(x,y,z),color);
+  }
+  function panel(w, h, y, z) {
+    k.box(w,.15,.21,0,y,z,edge).box(w,.15,.21,0,y+h,z,edge);
+    for (const s of [-1,1]) k.box(.15,h,.21,s*w/2,y,z,edge);
+  }
+  // Four groups of three linked piers, with one free-standing pier behind each.
+  for (let side=0; side<4; side++) k.sub(0,1.35,0,side*tau/4, () => {
+    for (const x of [-10,0,10]) k.sub(x,0,20,0, () => pier(x===0,side));
+    k.sub(10,0,10,0, () => pier(false,side+1));
+    k.box(25.3,6.6,5.3,0,27,20,metal).box(25.6,.33,5.6,0,33.6,20,edge);
+    for (const s of [-1,1]) k.sub(0,0,20,s<0?Math.PI:0, () => {
+      for (let i=-2; i<=2; i++) k.sub(i*5,27,2.68,0, () => {
+        panel(4.55,5.9,.28,0);
+        emboss(dark,0,3.2,.02,1.9,2.35,.18);
+        emboss(edge,0,3.2,.15,1.6,1.9,.15);
+        emboss(metal,0,3.2,.24,1.44,1.73,.18);
+        if (i%2) k.box(.4,2.9,.24,0,1.75,.45,edge).box(2,.4,.24,0,3.4,.45,edge);
+        else {
+          emboss(edge,0,3.7,.43,.55,.78,.35);
+          emboss(edge,0,2.44,.39,1.16,.65,.33);
+        }
+      });
+    });
+  });
+
+  function pier(crowned, variant) {
+    k.box(5.9,5.6,5.9,0,0,0,stone,1).box(5.15,24.5,5.15,0,5.5,0,dark);
+    for (const y of [5.5,6,26.6]) k.box(5.6,.25,5.6,0,y,0,y===26.6?trim:metal);
+    if (!crowned) k.cyl(2.6,2.8,.36,0,30,0,edge,8).cyl(1,1,.35,0,30.36,0,trim,8);
+    for (let f=0; f<4; f++) k.sub(0,0,0,f*tau/4, () => {
+      panel(4.65,4.7,.36,2.96);
+      k.box(4.25,4.26,.14,0,.65,2.99,0x988675);
+      for (const s of [-1,1]) k.box(.34,20.4,.45,s*2.38,6.2,2.55,metal);
+      panel(4.2,6,6.5,2.6);
+      for (let j=-1;j<=1;j++) {
+        const y = j===0?10.9:10;
+        emboss(edge,j*1.18,y,2.78,.42,.55,.3);
+        emboss(metal,j*1.18,y-1.62,2.75,.67,1.28,.47,j*.18);
+      }
+      // Robed relief figures with alternating sceptres and halos.
+      const s = (variant+f)%2 ? 1 : -1;
+      k.sub(0,0,2.58,0, () => {
+        slab(k,metal,[[-1.65,13],[1.65,13],[1.13,19.6],[1.65,21.9],[0,22.7],[-1.65,21.9],[-1.13,19.6]],1.36);
+        emboss(trim,0,24,.08,1.46,1.6,.3);
+        emboss(edge,0,23.7,.56,.84,1.18,.7);
+        k.box(1.65,.45,1.25,0,24.54,.51,metal);
+        for (const j of [-1,0,1]) k.beam([j*1.12,13,.7],[j*.55,19.8,.7],.14,edge);
+        k.beam([-s*1.44,21.6,.57],[-s*1.36,19.8,.9],.41,edge)
+          .beam([-s*1.36,19.8,.9],[s*.58,20.8,1.05],.35,edge)
+          .beam([s*1.56,14,.87],[s*1.56,23,.87],.13,trim)
+          .beam([s*1.22,21.8,.55],[s*1.56,20,.92],.39,edge);
+      });
+    });
+  }
+}
+
+export function heroes(k) {
+  const frame = 0x687780;
+  k.cyl(12,12.5,2,0,-1,0,stone,48,1).cyl(7,8,.65,0,1,0,frame,32);
+  // The square glass core twists and narrows. Continuous ribs project beyond the crown.
+  const point = (i,j) => {
+    const t = i/16, a = t*1.24, w = 2.05+2.65*(1-t)**1.6;
+    const x = (j/3-1)*w;
+    return [x*Math.cos(a)+w*Math.sin(a),1.65+49*t,w*Math.cos(a)-x*Math.sin(a)];
+  };
+  for (let s=0;s<4;s++) k.sub(0,0,0,s*tau/4, () => {
+    for (let i=0;i<16;i++) {
+      for (let j=0;j<6;j++) {
+        const a=point(i,j), b=point(i+1,j), c=point(i,j+1), d=point(i+1,j+1);
+        k.quads([[c,a],[d,b]], [0xbacbd0,0xa7bac4,0xd1d7d6][(i+j+s)%3]);
+        k.beam(a,b,j%3 ? .046 : .093,frame,5).beam(a,c,.052,frame,5);
+        if (i===15) k.beam(b,d,.08,frame).beam(b,[b[0],b[1]+(j%2?1.3:2),b[2]],.076,frame);
+      }
+    }
+    for (let j=0;j<6;j++) {
+      const a=point(0,j);
+      k.beam([a[0]*1.42,1,7],point(2,j),.1,frame);
+    }
+  });
+  k.sub(0,50.58,0,1.24,()=>k.box(4.1,.08,4.1,0,0,0,frame));
+  k.cyl(.045,.09,4,0,50,0,frame,8);
+}
+
+export function aragvians(k) {
+  const marble=0xe0d7c7, cut=0xa99b86;
+  k.cyl(14,14.35,2.1,4.8,-1.48,4,stone,48,1);
+  slab(k,marble,[[-1.65,.61],[1.65,.61],[3.1,21.3],[-3.4,25.1]],2.08);
+  // Incised helmet and wing motifs on both faces.
+  for (const s of [-1,1]) k.sub(0,0,0,s<0?Math.PI:0, () => {
+    const line = p => p.slice(1).forEach(([x,y],i) => k.beam([...p[i],1.05],[x,y,1.05],.053,cut));
+    line([[-1.9,6],[-.8,9],[-1.44,10.5],[-1.7,12],[-1.1,13.6],[.5,14.5],[1.3,16.2],[1.65,19.8]]);
+    line([[-1.1,9.7],[.2,10.2],[.4,11.7],[1.5,10.2],[2,8.1]]);
+    for (let j=0;j<4;j++) line([[-.9+j*.32,11.3],[-.45+j*.3,12.9],[2.48,15.5-j*.58]]);
+  });
+  for (let i=0;i<25;i++) k.box(.16,.26,1.85,-1.71-i*.052,1.4+i*.88,0,cut);
+  k.sub(10.25,0,8.65,-1.52, () => {
+    slab(k,marble,[[-5.4,.6],[5.4,.6],[6.1,7.1],[1.3,5],[-3,4.3],[-6.15,4.5]],3);
+    for (const s of [-1,1]) k.sub(0,0,0,s<0?Math.PI:0, () => {
+      for (let j=-3;j<=3;j++) {
+        const x=j*1.41, h=3.56+.16*j;
+        oval(k,stone,x,h,1.54,.42,.47,.25);
+        k.beam([x,h-.34,1.53],[x-.48,1.08,1.57],.31,stone)
+          .beam([x-.48,1.08,1.57],[x+.52,.94,1.57],.2,stone)
+          .beam([x+.45,1.45,1.65],[x+.87,h+.64,1.65],.071,cut);
+      }
+    });
+  });
+  k.cyl(1.1,.48,.35,0,.61,5,bronze,20).cyl(.9,.95,.09,0,.96,5,0x302b27,20);
+}
+
+// Horses face local -X. The king's horse stands, Saint George's rears.
+function equestrian(k, saint) {
+  const metal=saint?gold:bronze, high=saint?glint:patina, low=saint?ochre:0x334442;
+  const body=(...args)=>oval(k,metal,...args);
+  const limb=points=>sweep(k,metal,points);
+  const rise=saint ? .54 : 0;
+  const chest=2.75+rise, rump=2.75-rise;
+  body(0,2.75,0,2.28,.89,.84,-rise*.6);
+  body(1.35,rump,0,1.06,1.05,.87);
+  body(-1.38,chest,0,.99,1.06,.86);
+  limb([[-1.23,chest,0,.85,.78],[-1.73,chest+.91,0,.87,.69],
+    [-2.23,chest+1.64,0,.66,.54],[-2.77,chest+1.85,0,.45,.42]]);
+  body(-2.75,chest+1.53,0,.54,.68,.46,-.41);
+  limb([[-2.8,chest+1.64,0,.44],[-3.17,chest+1.12,0,.34],[-3.45,chest+.84,0,.31]]);
+  body(-3.4,chest+.84,0,.37,.31,.34);
+  for (let i=0;i<10;i++) {
+    const t=i/9;
+    oval(k,low,-2.65+1.76*t,chest+2.23-1.21*t*t,0,.23,.25,.22,-t);
+  }
+  for (const s of [-1,1]) {
+    limb([[-2.7,chest+1.98,s*.24,.15],[-2.88,chest+2.53,s*.31,.018]]);
+    oval(k,low,-3.04,chest+1.65,s*.395,.094,.079,.048);
+    k.beam([-3.21,chest+.86,s*.32],[-2.57,chest+1.94,s*.45],.046,high)
+      .beam([-3.21,chest+.86,s*.32],[-1.92,chest+.19,s*.82],.042,low)
+      .beam([-1.92,chest+.19,s*.82],[-.64,4.18,.58],.045,low);
+    const z=s*.47, h=saint ? .52 : 0, x=2.15+s*.21;
+    limb([[1.36,rump,z,.61],[1.04,rump-.67,z,.43],[x-.38,1.05-h*.55,z,.24],
+      [x,.32,z,.15],[x-.07,.13,z,.22]]);
+    body(x-.13,.14,z,.31,.17,.24);
+    if (saint) {
+      limb([[-1.46,chest,z,.46],[-2.59,3.81+s*.15,z,.29],[-3.49,3.27+s*.35,z,.14],[-3.67,3.01+s*.35,z,.19]]);
+      body(-3.72,2.99+s*.35,z,.26,.16,.2,.72);
+    } else {
+      const u=-1.33+s*.23;
+      limb([[-1.5,2.74,z,.42],[u-.19,1.79,z,.31],[u,1.34,z,.23],[u+.23,.43,z,.14],[u+.14,.14,z,.21]]);
+      body(u+.08,.14,z,.29,.15,.24);
+    }
+    // Saddlecloth, bent knee and boot.
+    oval(k,low,.18,2.96,s*.76,.99,.78,.18);
+    limb([[.12,3.69,s*.41,.38],[-.88,3.15,s*.94,.31],[-.53,2.16,s*.99,.18]]);
+    body(-.7,2.13,s*.99,.39,.16,.2);
+  }
+  limb([[2.09,rump+.34,0,.25],[2.96,rump+.39,0,.23],[3.43,rump+.12,0,.19],
+    [3.56,rump-.98,0,.24],[3.93,rump-1.27,0,.07]]);
+  limb([[.07,3.28,0,.73,.72],[.06,4.06,0,.49,.58],[-.12,4.95,0,.58,.83],[-.22,5.26,0,.33]]);
+  body(-.28,5.68,0,.45,.57,.44);
+  body(-.67,5.63,0,.16,.13,.11);
+  oval(k,high,-.23,5.98,0,.51,.37,.49);
+  oval(k,low,-.51,5.42,0,.32,.33,.39);
+  k.cyl(.52,.55,.1,-.23,5.99,0,high,14);
+  if (saint) {
+    limb([[-.08,4.97,.65,.24],[-.22,4.39,.94,.21],[-.64,4.18,.73,.15]]);
+    limb([[-.12,4.98,-.65,.27],[.24,5.35,-.89,.21],[.16,5.89,-.94,.16]]);
+    k.beam([1.34,7.42,-.94],[-3.63,.84,-.94],.064,high,8)
+      .beam([.89,7.23,-.94],[1.28,6.93,-.94],.064,high);
+    // Wind-blown mantle and the dragon coiled under the horse.
+    sweep(k,high,[[.21,5.16,0,.1,.53],[1.22,5.78,0,.13,.62],[2.33,5.46,.22,.15,.76],
+      [2.87,4.67,.28,.21,.9],[3.87,4.91,.4,.04,1.08]]);
+    sweep(k,ochre,[[3.09,1.56,.3,.02],[3.43,.52,0,.13],[2.45,-.28,0,.32,.73],[1.18,-.12,0,.37,.86],
+      [-.6,.17,0,.54],[-2.43,-.15,-.35,.38],[-3.54,.17,-.85,.27],[-3.64,.85,-.94,.21]]);
+    body(-3.54,.94,-.94,.56,.25,.31,.32);
+    for (const s of [-1,1]) {
+      k.sub(0,0,s*.37,0,()=>slab(k,gold,[[-1.61,.22],[-2.11,1.75],[-.96,1.49],[.05,.39]],.17));
+      k.beam([-3.86,1,-.94+s*.16],[-4.15,1.46,-.94+s*.33],.07,gold);
+    }
+  } else {
+    limb([[-.1,4.96,-.6,.32],[-.31,5.94,-.84,.23],[-.47,6.88,-.84,.15]]);
+    body(-.5,7.08,-.84,.18,.34,.13,.19);
+    limb([[0,4.95,.65,.31],[.22,4.18,.89,.23],[.12,3.56,1.03,.16]]);
+    k.beam([.11,3.88,1.05],[.23,1.28,1.05],.095,high,8)
+      .beam([-.19,3.43,1.05],[.48,3.43,1.05],.075,high);
+    sweep(k,low,[[.22,5.16,0,.15,.62],[.76,3.82,0,.17,.95],[.82,2.1,0,.22,1.06]]);
+  }
+}
+
+export function gorgasali(k) {
+  k.box(9,6.2,5.7,0,-2,0,stone,1).box(8.5,1.98,5.25,0,4.2,0,0xd2cbbb,1)
+    .box(7.4,.45,3.6,0,6.18,0,0x655f58);
+  k.sub(0,6.63,0,0,()=>equestrian(k,false));
+}
+
+export function freedom(k) {
+  k.cyl(9.4,9.8,1.8,0,-.9,0,stone,40,1).cyl(7.6,7.9,.7,0,.9,0,0xc6bfb0,36,1)
+    .cyl(5.8,6,.7,0,1.6,0,stone,32,1).cyl(3.6,4.4,4.6,0,2.3,0,0xb7a58e,12,1)
+    .cyl(1.5,1.9,22,0,6.9,0,0xd7d0c6,32);
+  for (let i=0;i<11;i++) k.cyl(1.92-i*.036,1.92-i*.036,.045,0,6.9+i*2,0,0xaaa296,32);
+  k.lathe([[1.52,0],[1.93,.22],[2.15,1.56],[2.46,1.83],[2.46,2],[1.3,2]],0,28.9,0,gold,32)
+    .cyl(1.29,1.37,1.8,0,30.9,0,stone,32).cyl(1.55,1.48,.26,0,32.7,0,ochre,32);
+  for (let i=0;i<4;i++) k.sub(0,0,0,i*tau/4,()=>{
+    for (const s of [-1,1]) {
+      oval(k,ochre,s*1.51,29.84,1.56,.76,.76,.37);
+      k.add(new THREE.TorusGeometry(.59,.127,6,18).translate(s*1.51,29.84,1.86),glint);
+      oval(k,gold,s*1.51,29.84,1.93,.24,.24,.16);
+    }
+  });
+  k.sub(0,33.13,0,0,()=>equestrian(k,true));
+}
+
+export function victory(k) {
+  for (let i=0;i<5;i++) k.box(13-1.85*i, i?1:4,13-1.85*i,0,i?i:-3,0,stone,1);
+  const metal=0x56534e, edge=0x777169;
+  sweep(k,metal,[[.8,4.95,0,1.91,1.56],[.16,7.95,0,1.76,1.48],[-.56,11,0,1.42,1.21],
+    [-.42,13.6,0,1.68,1.24],[0,15.2,0,1.36,1.08],[0,18.4,0,1.99,1.29],[0,19.12,0,.74,.7]],16);
+  for (let i=-2;i<=2;i++) k.beam([.8+i*.58,5.09,1.27-Math.abs(i)*.13],[-.54+i*.46,11,1.08-Math.abs(i)*.1],.125,edge);
+  oval(k,metal,0,20.13,0,1.08,1.43,1.1);
+  oval(k,edge,0,20.08,.66,.84,1.14,.69);
+  oval(k,metal,0,20.97,.09,1.21,.71,1.19);
+  oval(k,metal,0,20,1.32,.13,.25,.16);
+  for (const s of [-1,1]) {
+    oval(k,metal,s*.35,20.29,1.27,.23,.065,.053);
+    oval(k,edge,s*.87,17.97,.81,.89,.74,.64);
+  }
+  sweep(k,metal,[[-1.33,18.36,0,.86],[-2.82,19.8,0,.69],[-3.52,21.56,.26,.58],
+    [-3.6,23.22,.6,.53],[-3.18,24.48,.84,.34]]);
+  oval(k,metal,-3.12,24.64,.85,.55,.54,.45);
+  k.beam([-4.43,25.26,.86],[-.58,23.69,.86],.092,bronze);
+  for (let i=0;i<5;i++) for (const s of [-1,1])
+    oval(k,patina,-2.33+i*.36,24.4-i*.145+s*.21,.87,.39,.105,.16,s*.62-.4);
+  sweep(k,metal,[[1.41,18.32,0,.83],[2.48,20.67,.18,.68],[2.67,23.04,.52,.54],[2.6,25.37,.84,.4]]);
+  oval(k,metal,2.6,25.56,.84,.57,.58,.5);
+  // Broad ribbon loops back from the raised hand, behind the shoulders.
+  sweep(k,metal,[[2.49,25.61,.6,.26,1.07],[4.91,25.42,-.13,.23,1.04],[6.4,23.73,-.89,.18,1.1],
+    [6.25,21.32,-1.73,.17,1.19],[4.21,19.42,-2.09,.2,1.25],[.13,18.67,-2.04,.23,1.15],
+    [-3.5,17.6,-1.74,.36,1.16],[-5,18.04,-1.61,.14,1.02]],12);
+}

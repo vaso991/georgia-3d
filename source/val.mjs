@@ -1,0 +1,1 @@
+import v from 'gltf-validator';import fs from 'fs';const r=await v.validateBytes(new Uint8Array(fs.readFileSync('Tbilisi city model.glb')),{maxIssues:30});console.log(r.issues.numErrors,r.issues.numWarnings,JSON.stringify(r.issues.messages.slice(0,4)),r.info.totalTriangleCount)

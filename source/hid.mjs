@@ -1,0 +1,4 @@
+import fs from 'fs';import {unpack,readChunks} from './site/geo.js';const R=f=>fs.readFileSync('site/data/'+f,'utf8'),meta=JSON.parse(R('meta.json')),F=JSON.parse(fs.readFileSync('fp.json')),o={};
+const ins=(r,x,z)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
+for(let i=0;i<meta.files.length;i++)for(const c of readChunks(await unpack(R(`b${i}.txt`)),meta))for(const b of c.b)for(const k in F){const g=F[k][0],r=b.rings[0];if(Math.hypot(b.cx-g[0][0],b.cz-g[0][1])>160)continue;let n=0,m=0;for(let j=0;j<r.length;j+=2){const x=c.ox+r[j]/10,z=c.oz+r[j+1]/10,X=x+(b.cx-x)*.12,Z=z+(b.cz-z)*.12;m++;if(ins(g,X,Z))n++;}if(n/m>.55)(o[k]??=[]).push([+b.cx.toFixed(1),+b.cz.toFixed(1),+b.h.toFixed(0)]);}
+fs.writeFileSync('hid.json',JSON.stringify(o));console.log(JSON.stringify(o));console.log('none',Object.keys(F).filter(k=>!o[k]));

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tbilisi in 3D</title>
+<meta name="claude:search" content="A navigable 3D map of Tbilisi, Georgia, built from open map data: 198,149 buildings with heights, streets, bridges, hills, river, lakes, trees and modelled landmarks. Fly over it or walk at street level, search streets and addresses, click a building for its height, and move the sun from dawn to night. A digital twin or city model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1a1c);--ink:light-dark(#1f1719,#f5efee);--dim:light-dark(#6a5d60,#b9abae);--line:light-dark(#e3dcdc,#3d3538);--acc:light-dark(#8e1537,#f08aa2);--accink:light-dark(#fff,#2a0a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#b9cbd6;color:var(--ink);font:16px/1.45 "Noto Sans Georgian",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.card{background:var(--bg);border-radius:10px;box-shadow:0 2px 14px #0003}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:500;color:#fff;text-shadow:0 0 3px #000c,0 1px 5px #0009;will-change:transform}
+#labels .big{font-weight:700;font-size:15px}#labels .st{font-weight:400}
+#top{position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));display:grid;gap:8px}
+#top header{padding:12px 14px}h1{font-size:22px;line-height:1.1;margin:0 0 8px;font-weight:700}
+#q{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 12px}
+#res{list-style:none;margin:0;padding:6px;max-height:min(46vh,420px);overflow:auto}
+#res button{width:100%;min-height:44px;text-align:left;background:none;border:0;border-radius:7px;padding:6px 10px;display:grid}
+#res button:hover,#res .on{background:light-dark(#f6eef0,#34292d)}#res small,.dim{color:var(--dim);font-size:13px}
+#info{position:fixed;right:16px;top:16px;width:min(270px,calc(100vw - 32px));padding:14px}
+#info h2{font-size:17px;line-height:1.25;margin:0 32px 4px 0}#info p{margin:4px 0 0;font-size:14px}
+#info button{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px}
+#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;max-width:calc(100vw - 16px)}
+#bar button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none;white-space:nowrap}
+#bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+#bar label{display:flex;align-items:center;gap:8px;font-size:14px;padding:0 6px}#sun{width:clamp(90px,16vw,200px);height:44px;accent-color:var(--acc)}#clock{font-variant-numeric:tabular-nums;width:3em}
+#hint{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);padding:8px 14px;font-size:14px;max-width:calc(100vw - 32px);text-align:center}
+#src{position:fixed;right:8px;bottom:4px;font-size:13px;color:#fff;text-shadow:0 0 4px #000c}#src a{color:inherit}
+#pad{position:fixed;right:18px;bottom:150px;width:72px;height:72px;border-radius:50%;border:0;font-weight:700;display:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:linear-gradient(#7fa3b8,#d9c8ac);color:#1f1719;text-align:center;padding:20px;transition:opacity .5s}
+#load b{font-size:clamp(34px,7vw,52px);line-height:1.05}#load i{display:block;width:min(320px,70vw);height:6px;background:#fff8;border-radius:3px;overflow:hidden}#load u{display:block;height:100%;width:0;background:#8e1537}
+@media(max-width:760px){#info{top:auto;bottom:132px;right:8px;left:8px;width:auto}#top{left:8px;top:8px;width:calc(100vw - 16px)}#top header{padding:8px 10px}h1{font-size:18px;margin-bottom:6px}#src{left:8px;font-size:13px;line-height:1.25}#bar{bottom:64px;gap:4px;padding:6px}#bar button{padding:0 10px;font-size:14px}#bar .w{display:none}#hint{bottom:134px}}
+@media(max-width:400px){#clock{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/controls/MapControls.js":"./lib/MapControls.js"}}</script>
+</head><body>
+<canvas id="view" aria-label="3D view of Tbilisi. Drag to move, right-drag to turn, scroll to zoom."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<section id="top"><header class="card"><h1>Tbilisi in 3D</h1><input id="q" type="search" autocomplete="off" placeholder="Street, address or landmark" aria-label="Search streets, addresses and landmarks"></header><ul id="res" class="card" hidden></ul></section>
+<aside id="info" class="card" hidden><button id="x" aria-label="Close">×</button><h2></h2><div></div></aside>
+<nav id="bar" class="card" aria-label="View controls"><button id="fly" aria-pressed="true">Fly</button><button id="walk" aria-pressed="false">Walk</button><button id="lab" aria-pressed="true">Names</button><button id="hd" aria-pressed="true" title="Sharper picture, soft shading. Needs a strong graphics card.">HD</button><label><span class="w">Time</span><input id="sun" type="range" min="0" max="24" step="0.1" value="16.6" aria-label="Time of day"><output id="clock">16:36</output></label></nav>
+<div id="hint" class="card" hidden></div><button id="pad" class="card" aria-label="Walk forward">Go</button>
+<div id="src">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture, GlobalBuildingAtlas, ESA WorldCover, Mapterhorn, Tbilisi building records (ms.gov.ge)</div>
+<div id="load"><b>Tbilisi in 3D</b><span id="msg">Loading the hills and the river</span><i><u></u></i></div>
+<script type="module" src="./app.js"></script>
+</body></html>

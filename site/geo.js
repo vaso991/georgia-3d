@@ -1,0 +1,230 @@
+// Turns the packed city data into plain vertex arrays. No rendering code in here.
+import { ShapeUtils, Vector2 } from 'three';
+
+export async function unpack(text) {
+  const bin = atob(text.trim()), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
+export class Terrain {
+  constructor(meta, buf) {
+    Object.assign(this, { x0: meta.x0, z0: meta.z0, g: meta.g, nx: meta.nx, nz: meta.nz });
+    const d = new Int16Array(buf), h = this.h = new Float32Array(d.length);
+    for (let j = 0, k = 0; j < this.nz; j++) { let v = 0; for (let i = 0; i < this.nx; i++, k++) { v = (v + d[k]) << 16 >> 16; h[k] = v / 10; } }
+    this.x1 = this.x0 + (this.nx - 1) * this.g; this.z1 = this.z0 + (this.nz - 1) * this.g;
+  }
+  at(x, z) {
+    const { nx, nz, h } = this;
+    const fx = Math.min(Math.max((x - this.x0) / this.g, 0), nx - 1.001), fz = Math.min(Math.max((z - this.z0) / this.g, 0), nz - 1.001);
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i, a = h[k], b = h[k + 1], c = h[k + nx], e = h[k + nx + 1];
+    return u + v <= 1 ? a + (b - a) * u + (c - a) * v : e + (c - e) * (1 - u) + (b - e) * (1 - v);
+  }
+  // one block of the ground: 96 x 96 cells, with a skirt-free shared edge
+  block(bi, bj, n = 96) {
+    const i0 = bi * n, j0 = bj * n, w = Math.min(n, this.nx - 1 - i0) + 1, d = Math.min(n, this.nz - 1 - j0) + 1;
+    if (w < 2 || d < 2) return null;
+    const pos = new Float32Array(w * d * 3), nor = new Float32Array(w * d * 3), H = (i, j) => this.h[Math.min(Math.max(j, 0), this.nz - 1) * this.nx + Math.min(Math.max(i, 0), this.nx - 1)];
+    for (let j = 0, k = 0; j < d; j++) for (let i = 0; i < w; i++, k += 3) {
+      const I = i0 + i, J = j0 + j;
+      pos[k] = this.x0 + I * this.g; pos[k + 1] = H(I, J); pos[k + 2] = this.z0 + J * this.g;
+      const dx = (H(I - 1, J) - H(I + 1, J)) / (2 * this.g), dz = (H(I, J - 1) - H(I, J + 1)) / (2 * this.g), l = Math.hypot(dx, 1, dz);
+      nor[k] = dx / l; nor[k + 1] = 1 / l; nor[k + 2] = dz / l;
+    }
+    const idx = new Uint16Array((w - 1) * (d - 1) * 6);
+    for (let j = 0, q = 0; j < d - 1; j++) for (let i = 0; i < w - 1; i++) {
+      const a = j * w + i, b = a + 1, c = a + w, e = c + 1;
+      idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = e;
+    }
+    return { pos, nor, idx };
+  }
+}
+
+const HOUSE = [[222,205,172],[232,220,196],[208,178,138],[214,190,176],[196,160,132],[226,212,188],[188,186,176],[205,198,180],[176,140,116],[230,226,214],[190,200,204],[216,196,150]];
+const BLOCK = [[214,206,190],[222,216,204],[204,196,182],[226,212,188],[200,198,194],[218,202,178],[210,214,216],[230,224,214]];
+const TOWER = [[120,138,152],[196,200,204],[214,210,202],[150,160,168],[178,168,156],[104,120,134]];
+const SHEDS = [[186,190,192],[170,178,184],[196,188,176],[158,166,160]];
+export const OLD = [[-1150, 4250, 900], [-1700, 4100, 600], [-900, 3200, 750], [-1900, 2400, 800], [-2300, 3000, 500]];
+export const inOld = (x, z) => OLD.some(o => (x - o[0]) ** 2 + (z - o[1]) ** 2 < o[2] ** 2);
+
+export function readChunks(buf, meta) {
+  const dv = new DataView(buf), out = []; let p = 0;
+  while (p < buf.byteLength) {
+    const ci = dv.getUint8(p), cj = dv.getUint8(p + 1), n = dv.getUint32(p + 2, true); p += 6;
+    const c = { ci, cj, ox: meta.x0 + ci * meta.chunk + 500, oz: meta.z0 + cj * meta.chunk + 500, b: [] };
+    for (let q = 0; q < n; q++) {
+      const b = { e: dv.getUint8(p), lo: dv.getInt16(p + 2, true) / 10, gd: dv.getInt16(p + 4, true) / 10, h: dv.getUint16(p + 6, true) / 10, mh: dv.getUint16(p + 8, true) / 10, rings: [] };
+      const nr = dv.getUint8(p + 1); p += 10;
+      for (let r = 0; r < nr; r++) {
+        const m = dv.getUint16(p, true), a = new Int16Array(m * 2); p += 2; let x = 0, z = 0;
+        for (let i = 0; i < m; i++, p += 4) { x += dv.getInt16(p, true); z += dv.getInt16(p + 2, true); a[i * 2] = x; a[i * 2 + 1] = z; }
+        b.rings.push(a);
+      }
+      const o = b.rings[0]; let A = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { A += o[j] * o[i + 1] - o[i] * o[j + 1]; x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
+      b.area = Math.abs(A) / 200; b.sgn = Math.sign(A); b.box = [x0, z0, x1, z1]; b.cx = c.ox + (x0 + x1) / 20; b.cz = c.oz + (z0 + z1) / 20;
+      c.b.push(b);
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+export const inside = (o, x, z) => { let r = false; for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) if ((o[i + 1] > z) !== (o[j + 1] > z) && x < (o[j] - o[i]) * (z - o[i + 1]) / (o[j + 1] - o[i + 1]) + o[i]) r = !r; return r; };
+
+// moves an outline outwards (or inwards when d < 0) by d decimetres; null when the outline is too tight for it
+function offset(r, sgn, d) {
+  const m = r.length / 2, o = new Array(r.length);
+  for (let i = 0; i < m; i++) {
+    const a = (i + m - 1) % m * 2, b = i * 2, c = (i + 1) % m * 2; let ax = r[b] - r[a], az = r[b + 1] - r[a + 1], bx = r[c] - r[b], bz = r[c + 1] - r[b + 1]; const la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1;
+    const nx = az / la + bz / lb, nz = -ax / la - bx / lb, q = Math.max(.5, 1 + (ax * bx + az * bz) / la / lb); o[b] = r[b] + nx / q * d * sgn; o[b + 1] = r[b + 1] + nz / q * d * sgn;
+  }
+  if (d < 0) for (let i = 0; i < m; i++) { const b = i * 2, c = (i + 1) % m * 2; if ((o[c] - o[b]) * (r[c] - r[b]) + (o[c + 1] - o[b + 1]) * (r[c + 1] - r[b + 1]) <= 0) return null; }
+  return o;
+}
+const ROOFS = [[.45, 1], [.66, 2], [.84, 8], [.89, 6], [.92, 7], [1, 0]]; // share of each roof kind, judged from satellite views
+
+// type: 0 house, 1 housing block, 2 tower, 3 big shed, 4 small shed, 5 old-town house, 6 church, 7 balcony stack, 8 timber gallery, 9 plain
+// roof: 0 clay tile, 1 light metal, 2 dark red metal, 3 tower, 4 bitumen, 5 church, 6 bright red, 7 blue or green, 8 weathered
+export function buildChunk(c, skip, churches, lite) {
+  const P = [], C = [], I = [], X = [], O = [], start = []; let nv = 0, cx = 0, cz = 0;
+  const v = (x, y, z, col, t, a, H, seed, roof) => { P.push(Math.round(x), Math.round(y * 10), Math.round(z), 0); C.push(col[0], col[1], col[2], t); I.push(Math.max(0, Math.min(65535, Math.round(a * 10))), Math.round(H * 10), seed, roof); O.push(cx, cz); return nv++; };
+  const cap = (ring, base, step = 1) => { let tri = []; try { tri = ShapeUtils.triangulateShape(ring, []); } catch (e) { return; } for (const [a, d, g] of tri) { const A = ring[a], B = ring[d], D = ring[g], w = (B.x - A.x) * (D.y - A.y) - (B.y - A.y) * (D.x - A.x), p = base + a * step, q = base + d * step, r = base + g * step; w > 0 ? X.push(p, r, q) : X.push(p, q, r); } };
+  const vec = r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push(new Vector2(r[i], r[i + 1])); return a; };
+  // a box standing against a wall or on a roof: centre, direction along it, half length, half depth (decimetres)
+  const box = (x, z, tx, tz, hl, hd, y0, y1, gd, col, t, seed) => { const ox = cx, oz = cz; cx = x | 0; cz = z | 0; const f = nv; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const y of [y0, y1]) v(x + tx * hl * a - tz * hd * b, y, z + tz * hl * a + tx * hd * b, col, t, y - gd, y1 - gd, seed, 4); for (let e = 0; e < 4; e++) { const p = f + e * 2, q = f + (e + 1) % 4 * 2; X.push(p, p + 1, q, q, p + 1, q + 1); } X.push(f + 1, f + 5, f + 3, f + 1, f + 7, f + 5, f, f + 2, f + 4, f, f + 4, f + 6); cx = ox; cz = oz; };
+  for (const b of c.b) {
+    start.push(nv); if (skip(b)) continue; cx = (b.box[0] + b.box[2]) >> 1; cz = (b.box[1] + b.box[3]) >> 1;
+    let s = Math.abs(Math.imul(b.box[0] * 73 + b.box[1] * 31 + b.rings[0].length + c.ci * 911, 2654435761) ^ c.cj * 7919) >>> 0; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; rnd();
+    const old = inOld(b.cx, b.cz), central = Math.hypot(b.cx + 1700, b.cz - 3200) < 2300, ch = churches && churches.find(q => Math.abs(q[0] - b.cx) < 60 && Math.abs(q[1] - b.cz) < 60 && inside(b.rings[0], (q[0] - c.ox) * 10, (q[1] - c.oz) * 10) && b.area < 1500 && b.h < 30);
+    const t = ch ? 6 : b.area < 45 ? 4 : b.h >= 38 ? 2 : b.h < 14 && b.area > 1400 && !central ? 3 : b.h >= 14 && !(old && b.h < 19) && !(central && b.h < 30) ? 1 : old || central ? 5 : 0;
+    const pal = t === 2 ? TOWER : t === 3 || t === 4 ? SHEDS : t === 1 ? BLOCK : HOUSE, k = .86 + rnd() * .2, col = t === 6 ? [216, 192, 146] : pal[rnd() * pal.length | 0].map(q => Math.min(255, q * k | 0));
+    const seed = rnd() * 65535 | 0, rn = rnd(), low = t === 0 || t === 5 || t === 4, roof = t === 6 ? 5 : t === 3 ? (rn < .82 ? 1 : rn < .9 ? 7 : rn < .96 ? 6 : 8) : low ? b.area > 500 ? (rn < .45 ? 1 : rn < .8 ? 4 : rn < .9 ? 2 : 0) : ROOFS.find(q => rn < q[0])[1] : t === 2 ? 3 : rn < .16 ? 1 : 4;
+    const bottom = b.mh > 0 ? b.gd + b.mh : b.lo - 1, top = Math.max(b.gd + b.h, b.lo + 2.2), H = top - b.gd, o = b.rings[0], sg = b.sgn || 1, n = o.length / 2, one = b.rings.length === 1 && !b.mh, pitched = one && (low || t === 6 || t === 3 && n === 4 && b.area < 4000);
+    const hip = pitched && n === 4, L4 = hip && (i => Math.hypot(o[(i * 2 + 2) % 8] - o[i * 2], o[(i * 2 + 3) % 8] - o[i * 2 + 1])); let e0 = 0, rise = 0, inn = null;
+    if (hip) { e0 = L4(0) + L4(2) >= L4(1) + L4(3) ? 0 : 1; rise = Math.min(2.8, Math.min(L4(1 - e0), L4(3 - e0)) / 10 * (t === 4 ? .12 : t === 3 ? .1 : .21)); }
+    else if (pitched && n < 24 && b.area > 30) for (const d of [.2, .13, .08]) { const w = Math.min(32, Math.sqrt(b.area) * 10 * d); inn = offset(o, sg, -w); if (inn) { rise = w / 10 * .38; break; } }
+    const slope = hip || inn, eave = slope ? top - rise * .6 : top;
+    for (const r of b.rings) {
+      const m = r.length / 2, f = nv, flip = sg < 0;
+      for (let i = 0; i < m; i++) { v(r[i * 2], bottom, r[i * 2 + 1], col, t, 0, H, seed, roof); v(r[i * 2], eave, r[i * 2 + 1], col, t, eave - b.gd, H, seed, roof); }
+      for (let i = 0; i < m; i++) { const j = (i + 1) % m, A = f + i * 2, B = f + j * 2; flip ? X.push(A, B, A + 1, A + 1, B, B + 1) : X.push(A, A + 1, B, A + 1, B + 1, B); }
+    }
+    const f = start[start.length - 1];
+    if (slope) {
+      const out = lite || t === 4 ? null : offset(o, sg, t === 5 ? 5.5 : 4), er = out || o, g = nv, ey = eave - (out ? .1 : 0); // eaves
+      if (out) { for (let i = 0; i < n; i++) v(er[i * 2], ey, er[i * 2 + 1], col, t, H, H, seed, roof); for (let i = 0; i < n; i++) { const j = (i + 1) % n; X.push(f + i * 2 + 1, g + i, f + j * 2 + 1, f + j * 2 + 1, g + i, g + j); } }
+      const T = i => out ? g + i : f + i * 2 + 1;
+      if (hip) {
+        const q = i => (i + e0) % 4, mid = (a, b2) => [(er[a * 2] + er[b2 * 2]) / 2, (er[a * 2 + 1] + er[b2 * 2 + 1]) / 2], m1 = mid(q(1), q(2)), m0 = mid(q(3), q(0)), k1 = t === 3 || t === 4 || rnd() < .35 ? 0 : .2, a = v(m0[0] + (m1[0] - m0[0]) * k1, eave + rise, m0[1] + (m1[1] - m0[1]) * k1, col, t, H, H, seed, roof), z = v(m1[0] + (m0[0] - m1[0]) * k1, eave + rise, m1[1] + (m0[1] - m1[1]) * k1, col, t, H, H, seed, roof);
+        const F = sg > 0 ? (x, y, w) => X.push(x, w, y) : (x, y, w) => X.push(x, y, w); F(T(q(0)), T(q(1)), z); F(T(q(0)), z, a); F(T(q(1)), T(q(2)), z); F(T(q(2)), T(q(3)), a); F(T(q(2)), a, z); F(T(q(3)), T(q(0)), a);
+      } else { const h = nv; for (let i = 0; i < n; i++) v(inn[i * 2], eave + rise, inn[i * 2 + 1], col, t, H, H, seed, roof); for (let i = 0; i < n; i++) { const j = (i + 1) % n; X.push(T(i), h + i, T(j), T(j), h + i, h + j); } cap(vec(inn), h); }
+      if (!lite && low && t !== 4 && b.area > 70 && rnd() < .5) { const x = cx + (rnd() - .5) * 20, z = cz + (rnd() - .5) * 20; if (inside(o, x, z)) box(x, z, 1, 0, 3, 3, eave, eave + rise + .9, b.gd, [150, 96, 74], 9, seed); }
+    } else {
+      const wall = !lite && one && t !== 4 && n < 60 && offset(o, sg, -3.2);
+      if (wall) { // parapet, with the roof deck set below it
+        const g = nv, dy = top - (t === 2 ? 1.1 : .75); for (let i = 0; i < n; i++) { v(wall[i * 2], top, wall[i * 2 + 1], col, 9, H, H, seed, 4); v(wall[i * 2], dy, wall[i * 2 + 1], col, 9, H, H, seed, roof); }
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, A = f + i * 2 + 1, B = f + j * 2 + 1, D = g + i * 2, E = g + j * 2; X.push(A, D, B, B, D, E, D, D + 1, E, E, D + 1, E + 1); }
+        cap(vec(wall), g + 1, 2);
+        if (b.area > 110) { let bl = 0, tx = 1, tz = 0; for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { const l = Math.hypot(o[i] - o[j], o[i + 1] - o[j + 1]); if (l > bl) { bl = l; tx = (o[i] - o[j]) / l; tz = (o[i + 1] - o[j + 1]) / l; } }
+          const want = Math.min(7, 1 + b.area / 170 | 0); for (let k = 0, got = 0; k < want * 3 && got < want; k++) { const u = want < 2 ? 0 : (k / (want * 3 - 1) - .5) * bl * .86, w = (rnd() - .5) * 30, x = cx + tx * u - tz * w, z = cz + tz * u + tx * w, big = got % 2 === 0, hl = big ? 26 : 10, hd = big ? 17 : 8; if ([[-1, -1], [1, -1], [1, 1], [-1, 1]].every(q => inside(wall, x + tx * hl * q[0] - tz * hd * q[1], z + tz * hl * q[0] + tx * hd * q[1]))) { box(x, z, tx, tz, hl, hd, dy, dy + (big ? 2.7 : 1.3), b.gd, big ? col : [150, 156, 160], 9, seed); got++; } } }
+      } else { const all = b.rings.flatMap(vec); let tri = []; try { const vs = b.rings.map(vec); tri = ShapeUtils.triangulateShape(vs[0], vs.slice(1)); } catch (e) { /* unusable outline: walls only */ } for (const [a, d, g] of tri) { const A = all[a], B = all[d], D = all[g], w = (B.x - A.x) * (D.y - A.y) - (B.y - A.y) * (D.x - A.x), p = f + a * 2 + 1, q = f + d * 2 + 1, r = f + g * 2 + 1; w > 0 ? X.push(p, r, q) : X.push(p, q, r); } }
+    }
+    if (!lite && one && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
+      const j = (i + 1) % n, dx = o[j * 2] - o[i * 2], dz = o[j * 2 + 1] - o[i * 2 + 1], l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = tz * sg, nz = -tx * sg;
+      if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp; box(o[i * 2] + tx * u + nx * 5.5, o[i * 2 + 1] + tz * u + nz * 5.5, tx, tz, 15.5, 5.6, b.gd + 3, Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3), b.gd, col, 7, seed); } }
+      else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); if (y1 - b.gd > 5) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, b.gd + 3.15, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
+    }
+    if (ch) { // drum and cone, the outline every Georgian church shares
+      const R = Math.min(4.5, Math.max(1.6, Math.sqrt(b.area) * .16)), x = cx, z = cz, n = 10, y1 = top + R * 2, y2 = y1 + R * 2.1, g = nv;
+      for (let i = 0; i < n; i++) { const a = i / n * 6.2832, X1 = x + Math.cos(a) * R * 10, Z1 = z + Math.sin(a) * R * 10; v(X1, top - 1.5, Z1, col, 6, 0, H, seed, 5); v(X1, y1, Z1, col, 6, y1 - b.gd, H, seed, 5); }
+      const tip = v(x, y2, z, col, 6, 0, H, seed, 5);
+      for (let i = 0; i < n; i++) { const A = g + i * 2, B = g + (i + 1) % n * 2; X.push(A, A + 1, B, A + 1, B + 1, B, A + 1, tip, B + 1); }
+    }
+  }
+  return { pos: new Int16Array(P), col: new Uint8Array(C), inf: new Uint16Array(I), ctr: new Int16Array(O), idx: nv > 65535 ? new Uint32Array(X) : new Uint16Array(X), start };
+}
+
+export function readRoads(buf) {
+  const dv = new DataView(buf), n = dv.getUint32(0, true), out = []; let p = 4;
+  for (let q = 0; q < n; q++) {
+    const k = dv.getUint8(p), w = dv.getUint8(p + 1) / 8, f = dv.getUint8(p + 2), id = dv.getUint16(p + 3, true), m = dv.getUint16(p + 5, true); p += 7;
+    const c = new Float32Array(m * 3), br = new Uint8Array(m), pier = new Uint8Array(m), s = new Float32Array(m); let x = dv.getInt32(p, true), z = dv.getInt32(p + 4, true), y = dv.getInt32(p + 8, true); p += 12;
+    for (let i = 0; i < m; i++) { if (i) { x += dv.getInt16(p, true); z += dv.getInt16(p + 2, true); y += dv.getInt16(p + 4, true); p += 6; } c[i * 3] = x / 4; c[i * 3 + 1] = y / 10; c[i * 3 + 2] = z / 4; if (i) s[i] = s[i - 1] + Math.hypot(c[i * 3] - c[i * 3 - 3], c[i * 3 + 2] - c[i * 3 - 1]); }
+    for (const a of [br, pier]) { for (let i = 0; i < m; i++) a[i] = dv.getUint8(p + (i >> 3)) >> (7 - (i & 7)) & 1; p += (m + 7) >> 3; }
+    const wv = new Uint8Array(m); for (let i = 0; i < m; i++) wv[i] = (i ? wv[i - 1] : 0) + dv.getUint8(p++);
+    out.push({ k, w, wv, one: f & 1, t0: f & 2, t1: f & 4, id, c, br, pier, s, m });
+  }
+  return out;
+}
+
+// Ribbons that follow the ground, round ends that close every junction, and slabs, parapets and piers on bridges.
+// inf: across (-1..1), kind, metres along, metres to the nearer end; siz: width (negative = one way), darkness of an underpass mouth
+export function buildRoads(list, T, ox, oz) {
+  const P = [], I = [], S = [], X = []; let nv = 0; const LIFT = [.44, .4, .34, .27, .3, .33], v = (x, y, z, e, k, s, r, w, d) => { P.push(x - ox, y, z - oz); I.push(e, k, s, r); S.push(w, d); return nv++; };
+  for (const [r, a, b] of list) {
+    const c = r.c, L = r.s[r.m - 1], lift = LIFT[r.k] + (r.id * 7 + r.m) % 5 * .008, rows = [];
+    for (let i = a; i <= b; i++) {
+      const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2;
+      const i0 = Math.max(i - 1, 0), i1 = Math.min(i + 1, r.m - 1); let dx = c[i1 * 3] - c[i0 * 3], dz = c[i1 * 3 + 2] - c[i0 * 3 + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      let mi = 1; if (i > 0 && i < r.m - 1) { const ex = c[i1 * 3] - c[i * 3], ez = c[i1 * 3 + 2] - c[i * 3 + 2], el = Math.hypot(ex, ez) || 1; mi = 1 / Math.max(w < r.w / 2 - .2 ? .9 : .6, (ex * dx + ez * dz) / el); }
+      const s = r.s[i], end = Math.min(s, L - s), dk = Math.max(r.t0 ? 1 - s / 26 : 0, r.t1 ? 1 - (L - s) / 26 : 0, 0), row = [];
+      for (const e of [-1, 1]) { const x = c[i * 3] - dz * w * mi * e, z = c[i * 3 + 2] + dx * w * mi * e, g = T.at(x, z), cy = c[i * 3 + 1], y = r.br[i] ? Math.max(cy, g) : Math.max(g, cy - .1); row.push(v(x, y + lift, z, e, r.k, s, end, W, dk)); }
+      rows.push(row);
+    }
+    for (let i = 1; i < rows.length; i++) { const [A, B] = rows[i - 1], [C, D] = rows[i]; X.push(A, B, C, B, D, C); }
+    if (r.k < 4) for (const [i, on, cut] of [[a, a === 0, r.t0], [b, b === r.m - 1, r.t1]]) if (on && !cut) { // junction cap
+      const w = r.wv[i] / 16, W = r.one ? -w * 2 : w * 2, x = c[i * 3], z = c[i * 3 + 2], y = c[i * 3 + 1], n = r.k < 3 ? 14 : 8, o = v(x, Math.max(y, r.br[i] ? -1e9 : T.at(x, z)) + .24, z, 0, 7, 0, 0, W, 0), f = nv; for (let j = 0; j < n; j++) { const t = j / n * 6.28319, X1 = x + Math.cos(t) * w, Z1 = z + Math.sin(t) * w; v(X1, (r.br[i] ? y : Math.max(T.at(X1, Z1), y - .1)) + .24, Z1, 0, 7, 0, 0, W, 0); } for (let j = 0; j < n; j++) X.push(o, f + (j + 1) % n, f + j);
+    }
+    for (let i = a; i < b; i++) if (r.br[i] || r.br[i + 1]) {
+      const [A, B] = rows[i - a], [C, D] = rows[i - a + 1], W = r.wv[i] / 8, dep = r.k < 3 ? 1.5 : .7, q = (n, d) => v(P[n * 3] + ox, P[n * 3 + 1] + d, P[n * 3 + 2] + oz, 0, 6, 0, 0, W, 0), free = r.k < 6 && Math.min(r.s[i], L - r.s[i + 1]) > 22 ? (r.k === 4 ? 1 : .95) : 0;
+      const u = [A, C, B, D].map(n => [q(n, free), q(n, -dep)]); X.push(u[0][0], u[0][1], u[1][0], u[1][0], u[0][1], u[1][1], u[2][0], u[3][0], u[2][1], u[3][0], u[3][1], u[2][1], u[0][1], u[2][1], u[1][1], u[1][1], u[2][1], u[3][1]);
+    }
+    for (let i = a; i < b; i++) if (r.pier[i]) { const w = r.w / 2, W = r.w, x = c[i * 3], z = c[i * 3 + 2], g = T.at(x, z) - 1, t = c[i * 3 + 1] - 1.2, j = Math.min(i + 1, r.m - 1), h = Math.max(j - 1, 0); let dx = c[j * 3] - c[h * 3], dz = c[j * 3 + 2] - c[h * 3 + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const pw = Math.min(w * .55, 3), pt = .6, f = nv; for (const [m, n] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const y of [g, t]) v(x - dz * pw * m + dx * pt * n, y, z + dx * pw * m + dz * pt * n, 0, 6, 0, 0, W, 0); for (let e = 0; e < 4; e++) { const p = f + e * 2, q = f + (e + 1) % 4 * 2; X.push(p, p + 1, q, q, p + 1, q + 1); } }
+  }
+  return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: nv > 65535 ? new Uint32Array(X) : new Uint16Array(X) };
+}
+
+// Squares drawn from aerial photos: paving, lawns and islands laid over the ground. kind 7 asphalt, 8 lawn, 9 stone.
+const F = [-1539.5, 4065.5], H = [-3122, 1869], ring = (c, r) => Array.from({ length: 40 }, (_, i) => [c[0] + Math.cos(i / 40 * 6.28319) * r, c[1] + Math.sin(i / 40 * 6.28319) * r]);
+export const SQUARES = [
+  [7, .05, [[-38, -46], [-19, -62], [12, -62], [40, -62], [50, -50], [47, 31], [40, 42], [15, 36], [-34, 39], [-41, 22], [-41, -20]].map(p => [F[0] + p[0], F[1] + p[1]])],
+  [9, .5, ring(F, 16.6)], [8, .54, ring(F, 15.4)], [9, .58, ring(F, 10.6)],
+  [8, .2, ring(H, 37.5)], [9, .26, ring(H, 14)], [9, .24, [[-9, 9], [-28, 23], [-26, 26], [-7, 12]].map(p => [H[0] + p[0], H[1] + p[1]])],
+];
+export function buildSquares(T) {
+  const P = [], I = [], S = [], X = []; let nv = 0;
+  for (const [k, up, ring] of SQUARES) {
+    const tris = ShapeUtils.triangulateShape(ring.map(p => new Vector2(...p)), []).map(t => t.map(i => ring[i])), out = [];
+    while (tris.length) { const t = tris.pop(), d = [0, 1, 2].map(i => Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1])), m = d.indexOf(Math.max(...d)); if (d[m] < 7) { out.push(t); continue; } const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; tris.push([a, q, c], [q, b, c]); }
+    for (const t of out) { const w = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]); for (const p of w > 0 ? [t[0], t[2], t[1]] : t) { P.push(p[0], T.at(...p) + up, p[1]); I.push(0, k, 0, 0); S.push(8, 0); X.push(nv++); } }
+  }
+  return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(X) };
+}
+
+export function roadCells(roads, size = 1500) {
+  const cells = new Map();
+  for (const r of roads) for (let a = 0; a < r.m - 1; a += 40) {
+    const b = Math.min(a + 40, r.m - 1), i = (a + b) >> 1, cx = Math.floor(r.c[i * 3] / size), cz = Math.floor(r.c[i * 3 + 2] / size), g = r.k < 3 || r.k === 5 ? 0 : 1, key = cx + ',' + cz + ',' + g;
+    if (!cells.has(key)) cells.set(key, { ox: (cx + .5) * size, oz: (cz + .5) * size, minor: g, list: [] });
+    cells.get(key).list.push([r, a, b]);
+  }
+  return [...cells.values()];
+}
+
+// Mapped street furniture. Flat things (crossings, pitches) use the road surface shader, upright things the landmark one.
+export function buildFlat(T, X) {
+  const P = [], I = [], S = [], Q = []; let nv = 0; const v = (x, z, up, e, k) => { P.push(x, T.at(x, z) + up, z); I.push(e, k, 0, 0); S.push(8, 0); return nv++; };
+  for (const [x, z, a, w] of X.cross) { const tx = Math.cos(a), tz = Math.sin(a), h = Math.max(1.6, w / 2 - .7), n = 4; for (let i = 0; i <= n; i++) { const u = (i / n * 2 - 1) * h; for (const l of [-1.8, 1.8]) v(x + tx * l - tz * u, z + tz * l + tx * u, .5, u, 10); if (i) { const b = nv; Q.push(b - 4, b - 2, b - 3, b - 3, b - 2, b - 1); } } }
+  for (const [n, p] of X.pitch.entries()) { const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
+  for (const a of X.pave || []) { const r = []; for (let i = 1; i < a.length; i += 2) r.push(new Vector2(a[i], a[i + 1])); let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; for (const q of r) v(q.x, q.y, .24, 0, a[0]); for (const [i, j, k] of t) { const w = (r[j].x - r[i].x) * (r[k].y - r[i].y) - (r[j].y - r[i].y) * (r[k].x - r[i].x); w > 0 ? Q.push(f + i, f + k, f + j) : Q.push(f + i, f + j, f + k); } }
+  return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(Q) };
+}
+export function buildUpright(T, X) {
+  const P = [], C = [], M = []; const quad = (a, b, c, d, col, mat, l) => { for (const [p, u, h] of [[a, 0, 0], [b, l, 0], [c, l, 2], [a, 0, 0], [c, l, 2], [d, 0, 2]]) { P.push(...p); C.push(...col); M.push(mat, u, h); } };
+  const K = [[2.1, .13, [.52, .47, .4], 1], [1.6, .03, [.16, .19, .17], 0], [1.7, .2, [.5, .47, .42], 1], [1.3, .35, [.09, .16, .05], 0], [7, .9, [.5, .4, .28], 1]];
+  for (const [k, hh, p] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = 2; i < p.length; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 14), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B); for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
+  const g = [.42, .44, .45], bar = (a, b, w) => { quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], g, 0, 1); quad([a[0], a[1], a[2] - w], [a[0], a[1], a[2] + w], [b[0], b[1], b[2] + w], [b[0], b[1], b[2] - w], g, 0, 1); };
+  for (const [x, z] of X.towers) { const y = T.at(x, z), c = (e, f, r, h) => [x + e * r, y + h, z + f * r]; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { bar(c(e, f, 3, -1), c(e, f, .7, 22), .11); bar(c(e, f, .7, 22), c(0, 0, 0, 30), .09); bar(c(e, f, 3, 0), c(-f, e, 1.7, 12), .06); bar(c(e, f, 1.7, 12), c(-f, e, .7, 22), .05); } for (const h of [18, 22.5, 26]) bar(c(-5, 0, 1, h), c(5, 0, 1, h + .01), .12); }
+  return { pos: new Float32Array(P), col: new Float32Array(C), mat: new Float32Array(M) };
+}
