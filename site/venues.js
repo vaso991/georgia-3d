@@ -3,7 +3,7 @@ import {shells,storeRings} from './data/grocers.js';
 // McDonald's, KFC, Wendy's and the shopping centres of the city.
 // Shaped from aerial views and street panoramas; heights and roof plant are approximate.
 import * as THREE from 'three';
-import {outlines, rows, fronts, canopies} from './data/venues.js';
+import {outlines, rows, fronts} from './data/venues.js';
 import {marketWall} from './market-grid.js';
 
 const PI=Math.PI, RAD=PI/180, glass=0x35505f, dark=0x22292e, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7;
@@ -76,7 +76,7 @@ export function venueBoards() {
   const c=canvas.getContext('2d');
   let x=0, y=0;
   // Badges first: they need more detail than lettering. Street names come last and are the smallest.
-  const row=key=>/^(market|pharmacy|shop)-pane-/.test(key)?144:['M','girl','kfc'].includes(key)?190:/^(bank|pharmacy|shop)-/.test(key)?96:key.startsWith('street-')?30:62;
+  const row=key=>/^(market|pharmacy|shop)-pane-/.test(key)?144:['M','girl','kfc'].includes(key)?190:/^(bank|pharmacy|shop|fuel)-/.test(key)?96:key.startsWith('street-')?30:62;
   let H=0;
   for(const [key,{ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
     const rowH=row(key), w=Math.round(Math.min(rowH===96?768:512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
@@ -739,19 +739,6 @@ function goldenArk(k,T) {
   plant(k,ring,top,9);
 }
 
-// Petrol station: a flat roof on posts, with pumps on kerbed islands.
-function fuelRoof(k,T,ring,i) {
-  const [p,q,r]=ring, a0=Math.atan2(-(q[1]-p[1]),q[0]-p[0]), A=Math.hypot(q[0]-p[0],q[1]-p[1]), B=Math.hypot(r[0]-q[0],r[1]-q[1]);
-  const long=A>=B, L=Math.max(A,B), W=Math.min(A,B), a=long?a0:a0+PI/2, c=middle(ring), y=T.at(...c)+.28, tint=[0x2f7d4a,0x2f6fae,0xc62735,0xd98a1f][i%4];
-  k.at(...c,a,y).box(L,.95,W,0,4.7,0,0xe9ebe8).box(L+.1,.35,W+.1,0,4.85,0,tint).box(L-.8,.06,W-.8,0,4.66,0,0xf4f2e6,9);
-  const n=Math.max(2,Math.round(L/6.5));
-  for(let j=0;j<n;j++) {
-    const u=(j+.5-n/2)*L/n;
-    k.box(1.1,.24,Math.min(W*.62,5),u,-.1,0,0xb9b8b1).box(.32,4.9,.32,u,-.2,0,0xd9dbd8);
-    for(const v of [-1.35,1.35]) k.box(.55,1.75,.85,u,.1,v,0xe9ebe8).box(.58,.4,.6,u,1.2,v,0x23292d).box(.6,.3,.9,u,1.75,v,tint);
-  }
-}
-
 // Search entries: name, words, position, viewing distance, note, height and direction.
 const food={kind:' · Restaurant'}, centre={kind:' · Shopping centre'};
 const near=1500, mc='მაკდონალდსი|McDonalds fast food restaurant ', kf='ქეი ეფ სი|Kentucky Fried Chicken fast food restaurant ', we='ვენდის|Wendys fast food restaurant ', ml='სავაჭრო ცენტრი|shopping mall centre ';
@@ -808,7 +795,6 @@ export function buildVenues(k,T) {
   { // Podium of the tower on Dadiani Street.
     const ring=outlines.kfcDadiani, top=block(k,T,ring,8.4,0xc3b8a2,0x3c4145,{cap:0xb4a992}); plant(k,ring,top,5,0,0xa9adad,.8);
   }
-  canopies.forEach((ring,i)=>fuelRoof(k,T,ring,i));
   for(const f of fronts) storefront(k,T,f);
   tbilisiMall(k,T); eastPoint(k,T); cityMall(k,T); cityMallGldani(k,T); hualing(k,T); karvasla(k,T); pixel(k,T); merani(k,T);
   istanbul(k,T); didubePlaza(k,T); gldaniPlaza(k,T); varketiliMall(k,T); dighomiMall(k,T); axis(k,T); isaniMall(k,T); homemart(k,T); goodwill(k,T); ideal(k,T); goldenArk(k,T);

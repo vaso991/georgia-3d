@@ -5,12 +5,13 @@ import {links, plazas, stations} from './data/metro.js';
 import {yards as stationYards} from './data/stationareas.js';
 import {yards as venueYards} from './data/venues.js';
 import {yards as bankYards, branches} from './data/banks.js';
+import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));

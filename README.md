@@ -39,6 +39,10 @@ Search for **Clean House** (სუფთა სახლი), **Gvirila** (გ�
 
 The fronts in `site/supermarkets.js` follow street photographs of each chain’s signs and window posters. Positions in `site/data/supermarkets.js` come from the December 2026 OpenStreetMap survey (ODbL), so some may have moved or closed. Europroduct is limited to branches on its [published list](https://europroduct.ge/branches); two of those five, at 63 Gorgasali Street and 15 Mirian Mepe Street, are missing because their exact positions could not be confirmed. Widths, doors and window displays are estimates.
 
+Search for **petrol station** (ბენზინგასამართი) to list 172 stations, or for one chain: **Gulf** (გალფი), **Wissol** (ვისოლი), **Socar** (სოკარი), **Rompetrol** (რომპეტროლი), **Lukoil** (ლუკოილი) or **Portal** (პორტალი).
+
+The stations in `site/fuel.js` follow street photographs of each chain. Brands and most canopy outlines in `site/data/fuel.js` come from the December 2026 OpenStreetMap survey (ODbL) and Overture; a few outlines were estimated from aerial views. Heights, pumps, columns, forecourts and price signs are estimates, placed clear of mapped lanes and paths. Price boards are left blank. Some stations may have closed or changed brand.
+
 Search for **Goodwill** (გუდვილი) or **Agrohub** (აგროჰაბი) to see the seven Tbilisi locations of each chain. Standalone stores have their own buildings. Stores in malls and residential or office blocks use the host building with a modelled street frontage. Labels and doors for indoor tenants indicate the store from outside. Heights, roof details and door positions are approximate.
 
 The [Goodwill directory](https://www.goodwill.ge/en/about), [Agrohub branch photos](https://agrohub.com.ge/en/branches/) and [Studio 9 riverbank project](https://studio9.ge/projects/agrohub-tbilisi/) informed the models in `site/grocers.js`. Store locations, footprints and forecourts are in `site/data/grocers.js`.

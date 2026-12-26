@@ -346,6 +346,29 @@ assert(buildSquares(T).pos.every(Number.isFinite));
       assert(Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))>.4 || Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))>(w+W)/2-.05,id);
   }
 }
+{
+  const {stations,forecourts,replaced}=await import('../site/data/fuel.js');
+  const {fuelPlaces,fuelList,fuelWall}=await import('../site/fuel.js');
+  assert.equal(new Set(fuelPlaces.map(p=>p[0])).size,stations.length);
+  assert.equal(new Set(stations.map(r=>r[10])).size,stations.length);
+  assert.equal(forecourts.length,stations.length);
+  for(const [x,z] of replaced) assert(hidden({cx:x,cz:z}),'Canopy shell '+[x,z]);
+  for(const [brand,ka,n] of [['gulf','გალფი',38],['wissol','ვისოლი',30],['socar','სოკარი',30],['rompetrol','რომპეტროლი',27],['lukoil','ლუკოილი',17],['portal','პორტალი',13]]) {
+    const found=fuelList(brand);
+    assert(found.length>=n,brand);
+    assert.deepEqual(fuelList(ka),found);
+    assert(found.every(p=>PLACES.includes(p)));
+  }
+  for(const q of ['petrol station','gas station','ბენზინგასამართი']) assert.equal(fuelList(q).length,stations.length);
+  for(const [,,,,,,,,,,id,,canopies,totem] of stations) {
+    assert(canopies.length,id);
+    for(const [ring,islands,columns] of canopies) {
+      assert(ring.length>3 && islands.length+columns.length>0,id);
+      for(const [x,z] of islands) assert(fuelWall(x,z) && !metroWall(x,z),id);
+    }
+    if(totem) assert(!metroWall(totem[0],totem[1]),id);
+  }
+}
 const L=buildLandmarks(T,meta);
 if(output){
   // Bridge decks, parapets and piers intentionally share the road corridor.

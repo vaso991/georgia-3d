@@ -1,4 +1,5 @@
 import {marketList} from './markets.js';
+import {fuelList,fuelWall} from './fuel.js';
 import {supermarketList} from './supermarkets.js';
 import {pharmacyList} from './pharmacies.js';
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
@@ -258,7 +259,7 @@ const cellOf = (x, z) => grid.get(Math.floor((x - meta.x0) / meta.chunk) + ',' +
 function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]]) { const c = cellOf(x + a, z + b); if (!c) continue; const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const b of c.b) if (X > b.box[0] && X < b.box[2] && Z > b.box[1] && Z < b.box[3] && inside(b.rings[0], X, Z) && !b.rings.slice(1).some(r => inside(r, X, Z))) return b; } return null; }
 const hidden = b => HIDE.some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
   if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25) return true;
-  if(roomWall(x,z) || metroWall(x,z)) return true; const b = buildingAt(x, z); return b && b.mh < 2.5 && !hidden(b); };
+  if(roomWall(x,z) || metroWall(x,z) || fuelWall(x,z)) return true; const b = buildingAt(x, z); return b && b.mh < 2.5 && !hidden(b); };
 
 // ---------- names ----------
 const pool = [...Array(small ? 22 : 42)].map(() => { const s = document.createElement('span'); s.hidden = true; $('labels').append(s); return s; }); let labelsOn = true, hoods = [], streets = [];
@@ -284,7 +285,7 @@ function search(v) {
     found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
     return draw();
   }
-  const venues=[...marketList(q),...pharmacyList(q),...supermarketList(q),...venueList(q),...bankList(q,PLACES)];
+  const venues=[...marketList(q),...pharmacyList(q),...supermarketList(q),...fuelList(q),...venueList(q),...bankList(q,PLACES)];
   if(venues.length) {
     found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)}));
     return draw();
