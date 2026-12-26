@@ -76,7 +76,7 @@ export function venueBoards() {
   const c=canvas.getContext('2d');
   let x=0, y=0;
   // Badges first: they need more detail than lettering. Street names come last and are the smallest.
-  const row=key=>/^(market|pharmacy)-pane-/.test(key)?144:['M','girl','kfc'].includes(key)?190:/^(bank|pharmacy)-/.test(key)?96:key.startsWith('street-')?30:62;
+  const row=key=>/^(market|pharmacy|shop)-pane-/.test(key)?144:['M','girl','kfc'].includes(key)?190:/^(bank|pharmacy|shop)-/.test(key)?96:key.startsWith('street-')?30:62;
   let H=0;
   for(const [key,{ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
     const rowH=row(key), w=Math.round(Math.min(rowH===96?768:512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
@@ -778,7 +778,10 @@ const groups=[
   [['wendys','wendy','ვენდის','ვენდი'],'Wendys'],
   [['mall','malls','shopping mall','shopping malls','shopping centre','shopping center','მოლი','სავაჭრო ცენტრი']]
 ];
+// Shopping centres whose Carrefour is indoors, listed after the street branches.
+const carrefourMalls=['Tbilisi Mall','East Point','Hualing Tbilisi Sea Plaza','Axis Palace','Homemart Vake'];
 export function venueList(query) {
+  if(['carrefour','კარფური'].includes(query)) return venuePlaces.filter(p=>carrefourMalls.includes(p[0]));
   if(['goodwill','good will','გუდვილი','გუდვილ'].includes(query)) return goodwillPlaces;
   if(['agrohub','agro hub','აგროჰაბი','აგროჰაბ'].includes(query)) return agrohubPlaces;
   const group=groups.find(([words])=>words.includes(query));

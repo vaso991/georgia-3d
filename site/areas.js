@@ -6,6 +6,7 @@ import {fronts as venueFronts} from './data/venues.js';
 import {branches} from './data/banks.js';
 import {markets} from './data/markets.js';
 import {pharmacies} from './data/pharmacies.js';
+import {supermarkets} from './data/supermarkets.js';
 
 const PI=Math.PI, glass=0x35505f, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7, concrete=0xa3a4a1, asphaltTop=.27;
 const paints=[0xa8362f,0x34618c,0xc29238,0x3f7557,0x5f4e78,0xc9c6bc,0x2b3238,0xae5f36];
@@ -15,7 +16,7 @@ const rectangle=(x,z,a,u0,u1,v0,v1)=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(p=>of
 const pick=(x,z,n)=>Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1*n);
 
 // Named restaurants, banks and chain stores bring their own shop front.
-const named=[...venueFronts.map(([,x,z,a,w])=>[x,z,a,w]),...branches.filter(b=>!b[1].startsWith('totem')).map(b=>b.slice(2,6)),...markets.map(r=>r.slice(1,5)),...pharmacies.map(r=>r.slice(1,5))];
+const named=[...venueFronts.map(([,x,z,a,w])=>[x,z,a,w]),...branches.filter(b=>!b[1].startsWith('totem')).map(b=>b.slice(2,6)),...markets.map(r=>r.slice(1,5)),...pharmacies.map(r=>r.slice(1,5)),...supermarkets.map(r=>r.slice(1,5))];
 const atDoor=(x,z)=>named.some(([X,Z,A,w])=>{ const dx=x-X, dz=z-Z, v=dx*Math.sin(A)+dz*Math.cos(A); return v>0 && v<4 && Math.abs(dx*Math.cos(A)-dz*Math.sin(A))<w/2; });
 const taken=(x,z,a,l)=>named.some(([X,Z,A,w])=>{ const dx=x-X, dz=z-Z; return Math.cos(a-A)>.9 && Math.abs(dx*Math.sin(A)+dz*Math.cos(A))<2 && Math.abs(dx*Math.cos(A)-dz*Math.sin(A))<(w+l)/2; });
 // One glazed shop bay with its fascia, standing on the pavement at its foot.

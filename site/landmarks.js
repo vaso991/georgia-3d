@@ -1,3 +1,4 @@
+import {supermarketPlaces,supermarketClear,buildSupermarkets} from './supermarkets.js';
 import {pharmacyPlaces,pharmacyClear,buildPharmacies} from './pharmacies.js';
 import {marketPlaces,marketClear,buildMarkets} from './markets.js';
 import {groceryReplacements} from './data/grocers.js';
@@ -304,7 +305,7 @@ export function buildLandmarks(T, meta, {includeBridges=true}={}) {
   motherOfGeorgia(k.at(-1271, 4651, 2.9));
   places(k,T);
   more(k, T, church, includeBridges);
-  buildMetro(k,T); buildVenues(k,T); buildBanks(k,T); buildSquare(k,T); buildMarkets(k,T); buildPharmacies(k,T);
+  buildMetro(k,T); buildVenues(k,T); buildBanks(k,T); buildSquare(k,T); buildMarkets(k,T); buildPharmacies(k,T); buildSupermarkets(k,T);
   davidTheBuilder(k.at(-4272.05,-3506.2,-.04));
   return { pos: new Float32Array(k.pos), col: new Float32Array(k.col), mat: new Float32Array(k.mat), glass: new Float32Array(k.gpos) };
 }
@@ -349,7 +350,7 @@ export const PLACES = [
   ['Tbilisi Sea', 'თბილისის ზღვა|Tbilisi Sea', 2600, -2700, 3600, 'The big reservoir north-east of the centre.', 20],
 ];
 for (const p of PLACES2) { p[8] = p[0] === 'Mother of Georgia' ? 9000 : 2300; PLACES.push(p); } // their labels show only from nearby
-PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...bankPlaces, ...marketPlaces, ...pharmacyPlaces,
+PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...bankPlaces, ...marketPlaces, ...pharmacyPlaces, ...supermarketPlaces,
   ['Galleria Tbilisi','გალერეა თბილისი|Galleria Tbilisi mall shopping centre Liberty Square McDonalds KFC Wendys',-1652,3905,125,'Shopping centre with a planted roof terrace, above Liberty Square Metro.',22,2.05,1600],
   ['David the Builder Statue','დავით აღმაშენებლის ძეგლი|დავით აღმაშენებელი David Aghmashenebeli Statue David Agmashenebeli King David IV Dighomi Digomi',-4272.05,-3506.2,22,'King David IV on horseback above the traffic island on Marshal Gelovani Avenue in Dighomi.',15,-.72,750,{low:true}],
   ['Shota Rustaveli Monument','შოთა რუსთაველის ძეგლი|Rustaveli statue square',-2502.8,2895.5,32,'Monument to the poet in front of Rustaveli Metro.',9,.95,600],
@@ -358,4 +359,4 @@ PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...bankPlaces, ...m
 // most important first
 const TOP = 'Narikala Fortress;Holy Trinity Cathedral;Mother of Georgia;Peace Bridge;Chronicle of Georgia;Sulphur baths;Mtatsminda Park;Metekhi Church;Freedom Square and City Hall;Old Tbilisi;Rustaveli Avenue;Opera and Ballet Theatre;Gabriadze Clock Tower;National Botanical Garden;Funicular station;Vakhtang Gorgasali Statue;David the Builder Statue;Rike Park;Orbeliani Baths;Leghvtakhevi Waterfall;Mtatsminda and TV tower;Sioni Cathedral;Anchiskhati Basilica;Mtatsminda Pantheon;Georgian National Museum;Dry Bridge Market;Shardeni Street;Meidan Square;Orbeliani Square;David Agmashenebeli Avenue;Fabrika;Parliament;Rustaveli Theatre;Kashveti Church;Presidential Palace;National Gallery;Turtle Lake;Lisi Lake;Tbilisi Sea;Vake Park;Museum of Ethnography;Tbilisi State University;Tbilisi Circus;Tbilisi Concert Hall'.split(';'), rank = p => { const i = TOP.indexOf(p[0]); return i < 0 ? 99 : i; }; PLACES.sort((a, b) => rank(a) - rank(b));
 // ground kept free of trees so ruins and terraces stay visible
-export const CLEAR = [[[-4278,-3512],[-4266,-3512],[-4266,-3500],[-4278,-3500]], ...marketClear, ...pharmacyClear, ...parkClear, ...metroClear, ...venueWalls, ...venueFronts, ...venueYards.map(y=>y[1]), ...bankWalls, ...bankFronts, ...bankYards.map(y=>y[1]), ...clearings, [[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];
+export const CLEAR = [[[-4278,-3512],[-4266,-3512],[-4266,-3500],[-4278,-3500]], ...marketClear, ...pharmacyClear, ...supermarketClear, ...parkClear, ...metroClear, ...venueWalls, ...venueFronts, ...venueYards.map(y=>y[1]), ...bankWalls, ...bankFronts, ...bankYards.map(y=>y[1]), ...clearings, [[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];

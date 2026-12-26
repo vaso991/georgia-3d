@@ -35,6 +35,10 @@ Search for **pharmacy** (აფთიაქი) to list 565 pharmacies, or for o
 
 The fronts in `site/pharmacies.js` follow street photographs and the interior pictures on Aversi’s branch pages. The branches of [Aversi](https://www.aversi.ge/ka/apothecas), [GPC](https://gpc.ge/ka/branches) and [Pharmadepot](https://pharmadepot.ge/ka/branches) follow their published lists from December 2026, with addresses and branch numbers. PSP and Impex come from OpenStreetMap (ODbL) alone, so a few may have moved or closed. Positions are in `site/data/pharmacies.js`; widths, doors and window displays are estimates.
 
+Search for **Clean House** (სუფთა სახლი), **Gvirila** (გვირილა), **Magniti** (მაგნიტი), **Carrefour** (კარფური) or **Europroduct** (ევროპროდუქტი) to list 308 more storefronts. `carrefour city` and `carrefour market` narrow the Carrefour list by format; the plain name also lists five shopping centres with a Carrefour inside.
+
+The fronts in `site/supermarkets.js` follow street photographs of each chain’s signs and window posters. Positions in `site/data/supermarkets.js` come from the December 2026 OpenStreetMap survey (ODbL), so some may have moved or closed. Europroduct is limited to branches on its [published list](https://europroduct.ge/branches); two of those five, at 63 Gorgasali Street and 15 Mirian Mepe Street, are missing because their exact positions could not be confirmed. Widths, doors and window displays are estimates.
+
 Search for **Goodwill** (გუდვილი) or **Agrohub** (აგროჰაბი) to see the seven Tbilisi locations of each chain. Standalone stores have their own buildings. Stores in malls and residential or office blocks use the host building with a modelled street frontage. Labels and doors for indoor tenants indicate the store from outside. Heights, roof details and door positions are approximate.
 
 The [Goodwill directory](https://www.goodwill.ge/en/about), [Agrohub branch photos](https://agrohub.com.ge/en/branches/) and [Studio 9 riverbank project](https://studio9.ge/projects/agrohub-tbilisi/) informed the models in `site/grocers.js`. Store locations, footprints and forecourts are in `site/data/grocers.js`.

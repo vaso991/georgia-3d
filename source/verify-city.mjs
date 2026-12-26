@@ -322,6 +322,30 @@ assert(buildSquares(T).pos.every(Number.isFinite));
       assert(Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))>.4 || Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))>(w+W)/2-.05,id);
   }
 }
+{
+  const {supermarkets}=await import('../site/data/supermarkets.js');
+  const {pharmacies}=await import('../site/data/pharmacies.js');
+  const {markets}=await import('../site/data/markets.js');
+  const {supermarketPlaces,supermarketList}=await import('../site/supermarkets.js');
+  const {venueList}=await import('../site/venues.js');
+  const {marketWall}=await import('../site/market-grid.js');
+  assert.equal(new Set(supermarketPlaces.map(p=>p[0])).size,supermarkets.length);
+  assert.equal(new Set(supermarkets.map(r=>r[10])).size,supermarkets.length);
+  for(const [brand,ka,n] of [['clean house','სუფთა სახლი',100],['gvirila','გვირილა',80],['magniti','მაგნიტი',60],['carrefour','კარფური',55],['carrefour city','კარფური სითი',38],['carrefour market','კარფური მარკეტი',10],['europroduct','ევროპროდუქტი',3]]) {
+    const shops=supermarketList(brand);
+    assert(shops.length>=n,brand);
+    assert.deepEqual(supermarketList(ka),shops);
+    assert(shops.every(p=>PLACES.includes(p)));
+  }
+  assert(venueList('carrefour').some(p=>p[0]==='East Point'));
+  for(const [i,[,x,z,a,w,h,d,side,,,id]] of supermarkets.entries()) {
+    assert(w>2 && h>2 && d>=5 && Math.abs(side)<1,id);
+    assert(marketWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),id);
+    assert(!metroWall(x+1.1*Math.sin(a),z+1.1*Math.cos(a)),id);
+    for(const [,X,Z,A,W] of [...markets,...pharmacies,...supermarkets.slice(i+1)]) if(Math.abs(X-x)<12 && Math.abs(Z-z)<12 && Math.cos(A-a)>.99)
+      assert(Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))>.4 || Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))>(w+W)/2-.05,id);
+  }
+}
 const L=buildLandmarks(T,meta);
 if(output){
   // Bridge decks, parapets and piers intentionally share the road corridor.
