@@ -24,6 +24,10 @@ Search for **McDonald's**, **KFC** or **Wendy's** to list every modelled restaur
 
 Restaurant and shopping centre models are in `site/venues.js`; outlines, paving and parking rows are in `site/data/venues.js`. Outlines start from OpenStreetMap contributors (ODbL) and were corrected against Google satellite views and street panoramas. No imagery is included. Heights, colours, roof plant, shop fronts and parked cars are approximate, and brand names and emblems are simplified drawings that identify the places.
 
+Search for **Bank of Georgia** or **TBC** to list all of their branches and service centres in the city, or for **Solo** and **Valuto** for those brands. Georgian names work too. Offices inside metro stations, shopping centres, hotels and public buildings have a wall sign with a cash machine, or a terminal beside the entrance.
+
+Bank models are in `site/banks.js`; positions, widths and paving are in `site/data/banks.js`. The branches come from the public lists of the two banks (December 2026) with positions from OpenStreetMap contributors (ODbL). Branches missing from those lists were added where street photos or current public map listings confirm them, among them the TBC head office on Ateni Street. Fronts were shaped from Google street panoramas and stand on the mapped walls; branches hidden from the street use the usual front of their bank. No imagery is included. Emblems are simplified drawings.
+
 Search for **Tbilisi Reservoir Memorial** to visit the Chronicle of Georgia. Search for **Museum of Ethnography** or **Tropical Greenhouse** and select **Walk inside**. Press Escape to return to flight.
 
 The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**. Try the time slider after sunset. **Mtatsminda Park** includes five additional rides. **Lilo Mall** includes a new eastern terrain strip and market aisles.

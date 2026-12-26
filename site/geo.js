@@ -1,19 +1,30 @@
 import {links, plazas, stations} from './data/metro.js';
 import {yards as stationYards} from './data/stationareas.js';
 import {yards as venueYards} from './data/venues.js';
+import {yards as bankYards, branches} from './data/banks.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...stationYards,...venueYards];
+const yards=[...stationYards,...venueYards,...bankYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
-const yardArea=yardBoxes.reduce((s,b)=>[Math.min(s[0],b[0]),Math.max(s[1],b[1]),Math.min(s[2],b[2]),Math.max(s[3],b[3])]);
-function inYard(x,z,margin=0) {
-  if(x<yardArea[0]-margin || x>yardArea[1]+margin || z<yardArea[2]-margin || z>yardArea[3]+margin) return false;
-  return yardBoxes.some(([x0,x1,z0,z1,ring])=>{
+// Every road point is tested, so the yards are looked up by 64 m cell instead of
+// being searched one after another. A cell also lists yards within 4 m of it.
+const yardCells=new Map(), yardMargin=4, yardCell=(x,z)=>x*100000+z;
+for(const box of yardBoxes) {
+  const [x0,x1,z0,z1]=box.map((v,i)=>i<4 ? Math.floor((v+(i%2 ? yardMargin : -yardMargin))/64) : v);
+  for(let x=x0;x<=x1;x++) for(let z=z0;z<=z1;z++) {
+    const key=yardCell(x,z), cell=yardCells.get(key);
+    if(cell) cell.push(box); else yardCells.set(key,[box]);
+  }
+}
+function inYard(x,z,margin=0) { // margin: up to 4 m
+  const near=yardCells.get(yardCell(Math.floor(x/64),Math.floor(z/64)));
+  if(!near) return false;
+  return near.some(([x0,x1,z0,z1,ring])=>{
     if(x<x0-margin || x>x1+margin || z<z0-margin || z>z1+margin) return false;
     if(margin) return true;
     let odd=false;
@@ -179,6 +190,15 @@ function offset(r, sgn, d) {
 }
 const ROOFS = [[.45, 1], [.66, 2], [.84, 8], [.89, 6], [.92, 7], [1, 0]]; // share of each roof kind, judged from satellite views
 
+// Balconies start above the shop front of a bank: extra height in metres over the usual three.
+const bankFronts=branches.filter(b=>!/^(totem|plate)/.test(b[1])).map(([,,x,z,a,w,h,o,,,ground])=>[x,z,a,w,ground+h+.3+(o.lift??0)+(o.two?2.8:0)]);
+function overShop(x,z,half,ground) {
+  for(const [X,Z,a,w,top] of bankFronts) {
+    const dx=x-X, dz=z-Z;
+    if(Math.abs(dx)<40 && Math.abs(dz)<40 && Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<3.5 && Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<w/2+half) return Math.max(0,Math.ceil((top-ground-3)/3)*3);
+  }
+  return 0;
+}
 // type: 0 house, 1 housing block, 2 tower, 3 big shed, 4 small shed, 5 old-town house, 6 church, 7 balcony stack, 8 timber gallery, 9 plain
 // roof: 0 clay tile, 1 light metal, 2 dark red metal, 3 tower, 4 bitumen, 5 church, 6 bright red, 7 blue or green, 8 weathered
 export function buildChunk(c, skip, churches, lite) {
@@ -239,8 +259,8 @@ export function buildChunk(c, skip, churches, lite) {
     }
     if (!lite && one && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
       const j = (i + 1) % n, dx = o[j * 2] - o[i * 2], dz = o[j * 2 + 1] - o[i * 2 + 1], l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = tz * sg, nz = -tx * sg;
-      if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp; box(o[i * 2] + tx * u + nx * 5.5, o[i * 2 + 1] + tz * u + nz * 5.5, tx, tz, 15.5, 5.6, b.gd + 3, Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3), b.gd, col, 7, seed); } }
-      else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); if (y1 - b.gd > 5) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, b.gd + 3.15, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
+      if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp, x = o[i * 2] + tx * u + nx * 5.5, z = o[i * 2 + 1] + tz * u + nz * 5.5, y0 = b.gd + 3 + overShop(c.ox + x / 10, c.oz + z / 10, 1.6, b.gd), y1 = Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3); if (y1 - y0 > 2) box(x, z, tx, tz, 15.5, 5.6, y0, y1, b.gd, col, 7, seed); } }
+      else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); const y0 = b.gd + 3.15 + overShop(c.ox + (o[i * 2] + dx / 2) / 10, c.oz + (o[i * 2 + 1] + dz / 2) / 10, hl / 10, b.gd) * 1.1; if (y1 - Math.max(y0, b.gd + 3) > 1.8) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, y0, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
     }
     if (ch) { // drum and cone, the outline every Georgian church shares
       const R = Math.min(4.5, Math.max(1.6, Math.sqrt(b.area) * .16)), x = cx, z = cz, n = 10, y1 = top + R * 2, y2 = y1 + R * 2.1, g = nv;

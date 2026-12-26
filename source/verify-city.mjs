@@ -17,6 +17,8 @@ const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
 const {buildVenues,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
+const {branches,replaced:bankShells}=await import('../site/data/banks.js');
+const {buildBanks,bankPlaces,bankWalls,bankList}=await import('../site/banks.js');
 const {attributes} = await import('../site/data/mapped.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
@@ -27,7 +29,7 @@ const output = process.argv[2];
 const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
 let count=0, matches=0;
-const replacements=new Set(), swaps=[...replace,...[...replaced,...venueShells].map(p=>[...p,.12])];
+const replacements=new Set(), swaps=[...replace,...[...replaced,...venueShells,...bankShells].map(p=>[...p,.12])];
 for(const [i,n] of meta.files.entries()){
   const before=count;
   for(const c of readChunks(await unpack(read('b'+i+'.txt')),meta)){
@@ -109,6 +111,33 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
         const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
         assert(Math.hypot(ax+t*dx-x,az+t*dz-z)>r.w/2,`${name} stands on a road at ${x},${z}`);
       }
+    }
+  }
+}
+// Bank branches build cleanly, can be found by name and do not cover one another.
+{
+  const {Kit}=await import('../site/landmarks.js'), kit=new Kit(T);
+  buildBanks(kit,T);
+  for(const values of [kit.pos,kit.col,kit.mat]) assert(values.length && values.every(Number.isFinite));
+  assert.equal(new Set(branches.map(b=>b[0])).size,branches.length);
+  assert.equal(new Set(bankPlaces.map(p=>p[0])).size,branches.length);
+  for(const p of bankPlaces) assert(PLACES.includes(p) && p[2]>T.x0 && p[2]<T.x1 && p[3]>T.z0 && p[3]<T.z1);
+  const georgia=bankList('bank of georgia',PLACES), tbc=bankList('tbc',PLACES);
+  assert(georgia.length>80 && tbc.length>60 && bankList('bank',PLACES).length===georgia.length+tbc.length);
+  assert(bankWalls.every(w=>w.flat().every(Number.isFinite)));
+  const local=([,,x,z,a],X,Z)=>[Math.cos(a)*(X-x)-Math.sin(a)*(Z-z),Math.sin(a)*(X-x)+Math.cos(a)*(Z-z)];
+  for(const b of branches) {
+    const [id,,x,z,a,w]=b, door=[x+Math.sin(a),z+Math.cos(a)];
+    for(const o of branches) if(o!==b && Math.hypot(o[2]-x,o[3]-z)<60 && Math.cos(o[4]-a)>.5) {
+      const [u,v]=local(o,x,z); assert(Math.abs(v)>1.5 || Math.abs(u)>(w+o[5])/2-.3,`${id} covers ${o[0]}`);
+    }
+    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) {
+      if(r.br[i] || r.br[i-1]) continue;
+      const ax=r.c[3*i-3], az=r.c[3*i-1];
+      if(Math.abs(ax-x)>400 || Math.abs(az-z)>400) continue;
+      const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((door[0]-ax)*dx+(door[1]-az)*dz)/(dx*dx+dz*dz||1)));
+      // The mapped house on Dusheti Street stands at the kerb.
+      assert(Math.hypot(ax+t*dx-door[0],az+t*dz-door[1])>r.w/2-(id==='BEXP259'?1.6:0),`door of ${id} opens onto a road`);
     }
   }
 }

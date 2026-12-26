@@ -5,7 +5,7 @@ import {outlines, rows, fronts, canopies} from './data/venues.js';
 
 const PI=Math.PI, RAD=PI/180, glass=0x35505f, dark=0x22292e, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7;
 const shops=[0xa8362f,0x34618c,0xc29238,0x3f7557,0x5f4e78,0xc9c6bc,0x2b3238,0xae5f36];
-const offset=(x,z,a,u,v)=>[x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v];
+export const offset=(x,z,a,u,v)=>[x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v];
 const pick=(x,z,n)=>Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1*n);
 const middle=ring=>[0,1].map(i=>ring.reduce((s,p)=>s+p[i]/ring.length,0));
 // Difference between two directions, in degrees.
@@ -23,14 +23,14 @@ const outside=ring=>(x,z)=>!inside(ring,x,z);
 // ---- Lettering: collected while the buildings are made, then drawn on one atlas ----
 const signs=[], art=new Map();
 // Places a sign in the frame of the kit, u along the wall, v away from it.
-function sign(k,key,draw,u,y,v,w,h) {
+export function sign(k,key,draw,u,y,v,w,h) {
   if(!art.has(key)) art.set(key,{draw,ratio:w/h});
   const p=(s,t)=>new THREE.Vector3(u+(s-.5)*w,y+t*h,v).applyMatrix4(k.m).toArray();
   signs.push([key,[p(0,0),p(1,0),p(1,1),p(0,1)]]);
   return k;
 }
 const sans="'Helvetica Neue',Arial,sans-serif";
-function word(text,colour,ground,font=sans,style='bold') {
+export function word(text,colour,ground,font=sans,style='bold') {
   return (c,w,h)=>{
     if(ground) { c.fillStyle=ground; c.fillRect(0,0,w,h); }
     c.fillStyle=colour; c.textAlign='center'; c.textBaseline='middle';
@@ -44,7 +44,7 @@ function word(text,colour,ground,font=sans,style='bold') {
     });
   };
 }
-const write=(k,text,colour,ground,u,y,v,w,h,font,style)=>sign(k,[text,colour,ground,font,Math.round(w/h*4)].join('|'),word(text,colour,ground,font,style),u,y,v,w,h);
+export const write=(k,text,colour,ground,u,y,v,w,h,font,style)=>sign(k,[text,colour,ground,font,Math.round(w/h*4)].join('|'),word(text,colour,ground,font,style),u,y,v,w,h);
 function arches(c,w,h) {
   c.strokeStyle='#ffbc0d'; c.lineWidth=w*.115; c.lineCap='butt';
   for(const e of [-1,1]) { c.beginPath(); c.ellipse(w/2+e*w*.2,h*.97,w*.2,h*.86,0,PI,2*PI); c.stroke(); }
@@ -72,16 +72,16 @@ export function venueBoards() {
   canvas.width=canvas.height=size;
   const c=canvas.getContext('2d');
   let x=0, y=0;
-  // Badges first: they need more detail than lettering.
-  const emblem=key=>['M','girl','kfc'].includes(key);
+  // Badges first: they need more detail than lettering. Street names come last and are the smallest.
+  const row=key=>['M','girl','kfc'].includes(key)?190:key.startsWith('bank-')?96:key.startsWith('street-')?30:62;
   let H=0;
-  for(const [key,{draw,ratio}] of [...art].sort((p,q)=>emblem(q[0])-emblem(p[0]))) {
-    const rowH=emblem(key)?190:62, w=Math.round(Math.min(512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
+  for(const [key,{draw,ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
+    const rowH=row(key), w=Math.round(Math.min(rowH===96?768:512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
     if(x+w+2>size || rowH!==H) { x=0; y+=H+2; H=rowH; }
     c.save(); c.translate(x,y); c.beginPath(); c.rect(0,0,w,h); c.clip(); draw(c,w,h); c.restore();
     slots.set(key,[x,y,w,h]); x+=w+2;
   }
-  if(y+H>size) console.warn('Venue sign atlas is full');
+  if(y+H>size) console.warn('Venue sign atlas is full: '+(y+H));
   for(const [key,q] of signs) {
     const [X,Y,w,h]=slots.get(key);
     for(const i of [0,1,2,0,2,3]) {
@@ -114,9 +114,9 @@ function walls(k,T,ring,top,min,fn,part=26) {
     }
   });
 }
-function bays(l,w,fn) { const n=Math.max(1,Math.round(l/w)), b=l/n; for(let i=0;i<n;i++) fn((i+.5-n/2)*b,b,i,n); }
+export function bays(l,w,fn) { const n=Math.max(1,Math.round(l/w)), b=l/n; for(let i=0;i<n;i++) fn((i+.5-n/2)*b,b,i,n); }
 // Glazed bay with a frame and a door in every third one.
-function pane(k,u,w,y,h,c=glass,frame=steel) {
+export function pane(k,u,w,y,h,c=glass,frame=steel) {
   k.box(w,h,.08,u,y,.02,c,5).box(w,.09,.14,u,y+h-.05,.04,frame).box(w,.09,.14,u,y-.04,.04,frame).box(.08,h,.14,u-w/2,y,.04,frame);
 }
 // Row of ground-floor shops with coloured fascias.
@@ -160,7 +160,7 @@ function parasol(k,T,x,z,c) {
   k.at(x,z,.4,T.at(x,z)+.28).cyl(.04,.05,2.6,0,-.2,0,steel,6).lathe([[1.7,0],[1.66,.12],[0,.75]],0,2.1,0,c,4).cyl(.42,.42,.05,0,.72,0,0xb58a5c,10);
   for(let i=0;i<4;i++) k.box(.42,.45,.42,Math.sin(i*PI/2)*.85,-.02,Math.cos(i*PI/2)*.85,0x7a4526);
 }
-const battens=(k,u,w,y,h,c)=>{ const n=Math.round(w/.26); k.box(w,h,.06,u,y,.01,0x4a2f1f); for(let i=0;i<n;i++) k.box(.13,h,.14,u+(i+.5-n/2)*w/n,y,.06,c); };
+export const battens=(k,u,w,y,h,c)=>{ const n=Math.round(w/.26); k.box(w,h,.06,u,y,.01,0x4a2f1f); for(let i=0;i<n;i++) k.box(.13,h,.14,u+(i+.5-n/2)*w/n,y,.06,c); };
 
 // ---- McDonald's pavilions: dark slab roof, timber panels and white-framed arches ----
 const timber=0x79563f, slab=0x303d36, char=0x3d4240;

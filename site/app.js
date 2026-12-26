@@ -1,6 +1,7 @@
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
 import {venueBoards,venueCars,venueList} from './venues.js';
+import {bankList} from './banks.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
@@ -277,21 +278,23 @@ function search(v) {
     found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
     return draw();
   }
-  const venues=venueList(q);
+  const venues=[...venueList(q),...bankList(q,PLACES)];
   if(venues.length) {
-    found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+p[9].kind,go:()=>goPlace(p)}));
+    found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)}));
     return draw();
   }
   for (const e of index) { const i = e.k.indexOf(q); if (i >= 0) o.push([i === 0 ? 0 : e.k[i - 1] === ' ' ? 1 : 3, e]); } o.sort((a, b) => a[0] + a[1].w - b[0] - b[1].w); found = o.slice(0, 12).map(x => x[1]);
   const m = q.match(/^(.*?)[\s,]+(\d+\S*)$/) || q.match(/^(\d+\S*)[\s,]+(.*)$/)?.map((x, i, a) => i ? a[3 - i] : x);
   if (m) { const ids = new Set(); names.addr.s.forEach((s, i) => { if (s && norm(s).includes(m[1])) ids.add(i); }); const al = index.filter(e => e.t === 1 && e.k.includes(m[1])).slice(0, 4).map(e => e.ka).filter(Boolean); names.addr.s.forEach((s, i) => { if (al.includes(s)) ids.add(i); });
     const h = []; for (const a of names.addr.a) if (ids.has(a[3]) && norm(a[2]).startsWith(m[2])) { h.push(a);  } h.sort((a, b) => (norm(b[2]) === m[2]) - (norm(a[2]) === m[2]) || Math.hypot(a[0] + 1800, a[1] - 3300) - Math.hypot(b[0] + 1800, b[1] - 3300)); const had = new Set(), one1 = h.filter(a => { const k = a[3] + '|' + a[2]; return !had.has(k) && had.add(k); }); found = [...one1.slice(0, 8).map(a => ({ a: street(a) + ' ' + a[2], b: names.addr.s[a[3]] + ' · Address', go: () => { look(a[0], a[1], 190); pin(a[0], a[1]); } })), ...found].slice(0, 12); }
+  // several words in any order, such as a bank and its street
+  if(!found.length && q.includes(' ')) { const words=q.split(/[\s,·]+/).filter(Boolean); found=index.filter(e=>words.every(w=>(' '+e.k.replaceAll('|',' ')).includes(' '+w))).slice(0,12); }
   draw();
 }
 let enOf = null; const street = a => { enOf ??= new Map(names.search.filter(s => s[4] === 1 && s[1]).map(s => [s[1], s[0]])); const k = names.addr.s[a[3]]; return enOf.get(k) || k; };
 function draw() { sel = 0; const u = $('res'); u.replaceChildren(...found.map((f, i) => { const l = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small'); b.textContent = f.a; s.textContent = f.b; b.append(s); b.className = i ? '' : 'on'; b.onclick = () => pick(i); l.append(b); return l; })); if (!found.length) { const l = document.createElement('li'); l.className = 'dim'; l.style.padding = '10px'; l.textContent = 'Nothing found. Try the Georgian or English spelling.'; u.append(l); } u.hidden = false; }
 const pick = i => { if (!found[i]) return; found[i].go(); $('res').hidden = true; $('q').blur(); };
-const goPlace = p => { look(p[2], p[3], p[4], 1.18, p[7], Math.min(p[6] * .42, 110),2200,p[9]?.entries?4:12); card(p[0], [p[1].split('|')[0], p[5]]);
+const goPlace = p => { look(p[2], p[3], p[4], 1.18, p[7], Math.min(p[6] * .42, 110),2200,p[9]?.entries||p[9]?.low?4:12); card(p[0], [p[1].split('|')[0], p[5]]);
   if(p[9]?.entries) {
     const entries=p[9].entries, body=$('info').querySelector('div');
     let selected=0;
