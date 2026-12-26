@@ -20,31 +20,41 @@ const xlBranches={
   495:'Agmashenebeli',
   852:'Nona Gaprindashvili ნონა გაფრინდაშვილის'
 };
-const shop={kind:' · Grocery',low:true};
-const counts=new Map();
-export const marketPlaces=markets.map(([b,x,z,a,w,h,d,side,en,ka,ref,no])=>{
-  const [brand,local,aliases]=brands[b], xl=b===2 && Object.hasOwn(xlBranches,no);
-  const base=brand+(xl?' XL':'')+' · '+en;
-  const n=(counts.get(base)||0)+1; counts.set(base,n);
-  const title=base+(no?' №'+no:n>1?' ('+n+')':'');
-  return [title,local+(xl?' XL ':' ')+ka+'|'+aliases.join(' ')+' '+en+' '+no+(xl?' '+xlBranches[no]:''),x,z,d,
-    xl?'Nikora XL supermarket at '+en+'.':'Grocery store near '+en+'.',h,a+side,145,{...shop,brand:b}];
-});
-export function marketList(query) {
-  for(const [b,[,,aliases]] of brands.entries()) {
-    const prefix=aliases.find(s=>query===s || query.startsWith(s+' '));
-    if(!prefix) continue;
-    const words=query.slice(prefix.length).trim().split(/\s+/);
-    return marketPlaces.filter(p=>p[9].brand===b && words.every(s=>(p[0]+' '+p[1]).toLowerCase().includes(s)));
-  }
-  return [];
+// Shared by every chain of small shops: search entries, name lookup and tree clearance.
+export function chainPlaces(rows,brands,options,note,large=()=>false) {
+  const counts=new Map();
+  return rows.map(row=>{
+    const [b,x,z,a,,h,d,side,en,ka,,no,,,address='']=row, [brand,local,aliases]=brands[b], xl=large(row);
+    const base=brand+(xl?' XL':'')+' · '+en;
+    const n=(counts.get(base)||0)+1; counts.set(base,n);
+    const title=base+(no?' №'+no:n>1?' ('+n+')':'');
+    return [title,local+(xl?' XL ':' ')+ka+'|'+aliases.join(' ')+' '+en+' '+no+' '+address+(xl?' '+xl:''),x,z,d,
+      note(row),h,a+side,145,{...options,brand:b}];
+  });
 }
-
+export function chainSearch(query,brands,places,generic=[]) {
+  const find=(aliases,b)=>{
+    const prefix=aliases.find(s=>query===s || query.startsWith(s+' '));
+    if(!prefix) return;
+    const words=query.slice(prefix.length).trim().split(/\s+/);
+    return places.filter(p=>(b===undefined || p[9].brand===b) && words.every(s=>(p[0]+' '+p[1]).toLowerCase().includes(s)));
+  };
+  for(const [b,[,,aliases]] of brands.entries()) {
+    const found=find(aliases,b);
+    if(found) return found;
+  }
+  return find(generic)||[];
+}
 // Limit tree exclusion to the sidewalk and a narrow sightline to the entrance.
-export const marketClear=markets.map(([,x,z,a,w,,d,side])=>{
+export const frontClearance=rows=>rows.map(([,x,z,a,w,,d,side])=>{
   const t=Math.sin(side)*d, v=Math.cos(side)*d, r=w/2+.3;
   return [[-r,0],[r,0],[t+2.8,v],[t-2.8,v]].map(([u,v])=>offset(x,z,a,u,v));
 });
+const xlNames=([b,,,,,,,,,,,no])=>b===2 && Object.hasOwn(xlBranches,no) && xlBranches[no];
+export const marketPlaces=chainPlaces(markets,brands,{kind:' · Grocery',low:true},
+  row=>xlNames(row)?'Nikora XL supermarket at '+row[8]+'.':'Grocery store near '+row[8]+'.',xlNames);
+export const marketList=query=>chainSearch(query,brands,marketPlaces);
+export const marketClear=frontClearance(markets);
 
 const white=0xf4f3ed,metal=0x293137;
 function fascia(b,xlName) {

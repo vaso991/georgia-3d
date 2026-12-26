@@ -1,4 +1,4 @@
-import {marketWall,marketPaving} from './market-grid.js';
+import {holdsShop,marketWall,marketPaving} from './market-grid.js';
 import {stores,forecourts} from './data/grocers.js';
 import {parkPaving} from './data/freedom.js';
 import {links, plazas, stations} from './data/metro.js';
@@ -224,9 +224,11 @@ export function buildChunk(c, skip, churches, lite) {
     let s = Math.abs(Math.imul(b.box[0] * 73 + b.box[1] * 31 + b.rings[0].length + c.ci * 911, 2654435761) ^ c.cj * 7919) >>> 0; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; rnd();
     const old = inOld(b.cx, b.cz), central = Math.hypot(b.cx + 1700, b.cz - 3200) < 2300, ch = churches && churches.find(q => Math.abs(q[0] - b.cx) < 60 && Math.abs(q[1] - b.cz) < 60 && inside(b.rings[0], (q[0] - c.ox) * 10, (q[1] - c.oz) * 10) && b.area < 1500 && b.h < 30);
     const t = ch ? 6 : b.area < 45 ? 4 : b.h >= 38 ? 2 : b.h < 14 && b.area > 1400 && !central ? 3 : b.h >= 14 && !(old && b.h < 19) && !(central && b.h < 30) ? 1 : old || central ? 5 : 0;
+    // A pitched eave would cut across the sign of a low shop building.
+    const shape = b.h < 6.2 && t !== 6 && holdsShop(b.cx, b.cz, (x, z) => inside(b.rings[0], (x - c.ox) * 10, (z - c.oz) * 10)) ? 'flat' : b.shape;
     const pal = t === 2 ? TOWER : t === 3 || t === 4 ? SHEDS : t === 1 ? BLOCK : HOUSE, k = .86 + rnd() * .2, col = b.color || (t === 6 ? [216, 192, 146] : pal[rnd() * pal.length | 0].map(q => Math.min(255, q * k | 0)));
-    const seed = rnd() * 65535 | 0, rn = rnd(), low = t === 0 || t === 5 || t === 4, roof = b.shape === 'flat' ? 4 : t === 6 ? 5 : t === 3 ? (rn < .82 ? 1 : rn < .9 ? 7 : rn < .96 ? 6 : 8) : low ? b.area > 500 ? (rn < .45 ? 1 : rn < .8 ? 4 : rn < .9 ? 2 : 0) : ROOFS.find(q => rn < q[0])[1] : t === 2 ? 3 : rn < .16 ? 1 : 4;
-    const bottom = b.mh > 0 ? b.gd + b.mh : b.lo - 1, top = Math.max(b.gd + b.h, b.lo + 2.2), H = top - b.gd, o = b.rings[0], sg = b.sgn || 1, n = o.length / 2, one = b.rings.length === 1 && !b.mh, pitched = one && b.shape !== 'flat' && (b.shape || low || t === 6 || t === 3 && n === 4 && b.area < 4000);
+    const seed = rnd() * 65535 | 0, rn = rnd(), low = t === 0 || t === 5 || t === 4, roof = shape === 'flat' ? 4 : t === 6 ? 5 : t === 3 ? (rn < .82 ? 1 : rn < .9 ? 7 : rn < .96 ? 6 : 8) : low ? b.area > 500 ? (rn < .45 ? 1 : rn < .8 ? 4 : rn < .9 ? 2 : 0) : ROOFS.find(q => rn < q[0])[1] : t === 2 ? 3 : rn < .16 ? 1 : 4;
+    const bottom = b.mh > 0 ? b.gd + b.mh : b.lo - 1, top = Math.max(b.gd + b.h, b.lo + 2.2), H = top - b.gd, o = b.rings[0], sg = b.sgn || 1, n = o.length / 2, one = b.rings.length === 1 && !b.mh, pitched = one && shape !== 'flat' && (shape || low || t === 6 || t === 3 && n === 4 && b.area < 4000);
     const hip = pitched && n === 4, L4 = hip && (i => Math.hypot(o[(i * 2 + 2) % 8] - o[i * 2], o[(i * 2 + 3) % 8] - o[i * 2 + 1])); let e0 = 0, rise = 0, inn = null;
     if (hip) { e0 = L4(0) + L4(2) >= L4(1) + L4(3) ? 0 : 1; rise = Math.min(2.8, Math.min(L4(1 - e0), L4(3 - e0)) / 10 * (t === 4 ? .12 : t === 3 ? .1 : .21)); }
     else if (pitched && n < 24 && b.area > 30) for (const d of [.2, .13, .08]) { const w = Math.min(32, Math.sqrt(b.area) * 10 * d); inn = offset(o, sg, -w); if (inn) { rise = w / 10 * .38; break; } }

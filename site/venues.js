@@ -4,6 +4,7 @@ import {shells,storeRings} from './data/grocers.js';
 // Shaped from aerial views and street panoramas; heights and roof plant are approximate.
 import * as THREE from 'three';
 import {outlines, rows, fronts, canopies} from './data/venues.js';
+import {marketWall} from './market-grid.js';
 
 const PI=Math.PI, RAD=PI/180, glass=0x35505f, dark=0x22292e, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7;
 const shops=[0xa8362f,0x34618c,0xc29238,0x3f7557,0x5f4e78,0xc9c6bc,0x2b3238,0xae5f36];
@@ -75,7 +76,7 @@ export function venueBoards() {
   const c=canvas.getContext('2d');
   let x=0, y=0;
   // Badges first: they need more detail than lettering. Street names come last and are the smallest.
-  const row=key=>key.startsWith('market-pane-')?144:['M','girl','kfc'].includes(key)?190:key.startsWith('bank-')?96:key.startsWith('street-')?30:62;
+  const row=key=>/^(market|pharmacy)-pane-/.test(key)?144:['M','girl','kfc'].includes(key)?190:/^(bank|pharmacy)-/.test(key)?96:key.startsWith('street-')?30:62;
   let H=0;
   for(const [key,{ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
     const rowH=row(key), w=Math.round(Math.min(rowH===96?768:512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
@@ -565,7 +566,7 @@ function karvasla(k,T) {
       if(n>2 && j===Math.floor(n/2)) { // Covered passage with bright hall behind.
         k.box(l*.62,h*.62,.16,0,0,.05,0xdce4e6,9); for(let s=1;s<5;s++) k.box(l*.62,.22,.3,0,s*2.6,.12,0x6c7476); for(const u of [-.33,0,.33]) k.box(.4,h*.62,.4,u*l,0,.15,0x8d877b,1); k.box(l*.7,.8,.8,0,h*.62,.3,0x8d877b,1); return;
       }
-      bays(l,5,(u,b,q)=>{ k.box(b-.6,3.4,.1,u,.05,.03,dark,5).quads([[[u-b*.44,3.7,.1],[u+b*.44,3.7,.1]],[[u-b*.44,2.9,1.5],[u+b*.44,2.9,1.5]]],0x6d2325); k.box(1,h-10,.12,u,7,.03,0x2f3a42,5).box(1.4,h-9.6,.08,u,6.8,.02,0xc6bda9,1); });
+      bays(l,5,(u,b,q)=>{ if(!marketWall(...offset(x,z,a,u,0),b*.4)) k.box(b-.6,3.4,.1,u,.05,.03,dark,5).quads([[[u-b*.44,3.7,.1],[u+b*.44,3.7,.1]],[[u-b*.44,2.9,1.5],[u+b*.44,2.9,1.5]]],0x6d2325); k.box(1,h-10,.12,u,7,.03,0x2f3a42,5).box(1.4,h-9.6,.08,u,6.8,.02,0xc6bda9,1); });
       if(j===1) facadeText(k,'LC WAIKIKI  OUTLET','#3f7fe0',0,4.7,.2,l*.8,.09); if(j===n-2) { facadeText(k,'კარფური Carrefour','#3f7fe0',0,4.9,.2,l*.7,.1); }
       if(j===0) facadeText(k,'ქარვასლა  KARVASLA','#f2ead6',0,h-2.6,.2,l*.8,.1);
       return;

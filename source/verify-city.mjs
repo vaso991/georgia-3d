@@ -300,6 +300,28 @@ assert(buildSquares(T).pos.every(Number.isFinite));
     assert(!metroWall(x+1.1*Math.sin(a),z+1.1*Math.cos(a)),id);
   }
 }
+{
+  const {pharmacies}=await import('../site/data/pharmacies.js');
+  const {markets}=await import('../site/data/markets.js');
+  const {pharmacyPlaces,pharmacyList}=await import('../site/pharmacies.js');
+  const {marketWall}=await import('../site/market-grid.js');
+  assert.equal(new Set(pharmacyPlaces.map(p=>p[0])).size,pharmacies.length);
+  assert.equal(new Set(pharmacies.map(r=>r[10])).size,pharmacies.length);
+  for(const [brand,ka,n] of [['pharmadepot','ფარმადეპო',150],['psp','პსპ',130],['aversi','ავერსი',150],['gpc','ჯიპისი',70],['impex','იმპექსი',30]]) {
+    const shops=pharmacyList(brand);
+    assert(shops.length>=n,brand);
+    assert.deepEqual(pharmacyList(ka),shops);
+    assert(shops.every(p=>PLACES.includes(p)));
+  }
+  assert.equal(pharmacyList('აფთიაქი').length,pharmacies.length);
+  for(const [,x,z,a,w,h,d,side,,,id] of pharmacies) {
+    assert(w>2 && h>2 && d>=5 && Math.abs(side)<1,id);
+    assert(marketWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),id);
+    assert(!metroWall(x+1.1*Math.sin(a),z+1.1*Math.cos(a)),id);
+    for(const [,X,Z,A,W] of markets) if(Math.abs(X-x)<12 && Math.abs(Z-z)<12 && Math.cos(A-a)>.99)
+      assert(Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))>.4 || Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))>(w+W)/2-.05,id);
+  }
+}
 const L=buildLandmarks(T,meta);
 if(output){
   // Bridge decks, parapets and piers intentionally share the road corridor.

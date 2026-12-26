@@ -1,4 +1,5 @@
 import {marketList} from './markets.js';
+import {pharmacyList} from './pharmacies.js';
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
 import {venueBoards,venueCars,venueList} from './venues.js';
@@ -282,7 +283,7 @@ function search(v) {
     found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
     return draw();
   }
-  const venues=[...marketList(q),...venueList(q),...bankList(q,PLACES)];
+  const venues=[...marketList(q),...pharmacyList(q),...venueList(q),...bankList(q,PLACES)];
   if(venues.length) {
     found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)}));
     return draw();

@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import {shops, outlines, rows, kiosks, stalls, lamps, fronts, oval, vazhaSite, vents} from './data/stationareas.js';
 import {fronts as venueFronts} from './data/venues.js';
 import {branches} from './data/banks.js';
+import {markets} from './data/markets.js';
+import {pharmacies} from './data/pharmacies.js';
 
 const PI=Math.PI, glass=0x35505f, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7, concrete=0xa3a4a1, asphaltTop=.27;
 const paints=[0xa8362f,0x34618c,0xc29238,0x3f7557,0x5f4e78,0xc9c6bc,0x2b3238,0xae5f36];
@@ -12,14 +14,15 @@ const rectangle=(x,z,a,u0,u1,v0,v1)=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(p=>of
 // Repeatable choice, so every visit shows the same market.
 const pick=(x,z,n)=>Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1*n);
 
-// Named restaurants and banks bring their own shop front.
-const named=[...venueFronts.map(([,x,z,a,w])=>[x,z,a,w]),...branches.filter(b=>!b[1].startsWith('totem')).map(b=>b.slice(2,6))];
+// Named restaurants, banks and chain stores bring their own shop front.
+const named=[...venueFronts.map(([,x,z,a,w])=>[x,z,a,w]),...branches.filter(b=>!b[1].startsWith('totem')).map(b=>b.slice(2,6)),...markets.map(r=>r.slice(1,5)),...pharmacies.map(r=>r.slice(1,5))];
+const atDoor=(x,z)=>named.some(([X,Z,A,w])=>{ const dx=x-X, dz=z-Z, v=dx*Math.sin(A)+dz*Math.cos(A); return v>0 && v<4 && Math.abs(dx*Math.cos(A)-dz*Math.sin(A))<w/2; });
 const taken=(x,z,a,l)=>named.some(([X,Z,A,w])=>{ const dx=x-X, dz=z-Z; return Math.cos(a-A)>.9 && Math.abs(dx*Math.sin(A)+dz*Math.cos(A))<2 && Math.abs(dx*Math.cos(A)-dz*Math.sin(A))<(w+l)/2; });
 // One glazed shop bay with its fascia, standing on the pavement at its foot.
 function shopBay(k,T,x,z,a,u,bay,awning) {
   const [X,Z]=offset(x,z,a,u,.6), c=paints[pick(X,Z,paints.length)], kind=pick(Z,X,5);
   k.at(...offset(x,z,a,u,0),a,T.at(X,Z)+.28);
-  if(taken(...offset(x,z,a,u,0),a,bay)) return [u,kind];
+  if(taken(...offset(x,z,a,u,0),a,bay)) return [u,-1];
   if(kind===4) k.box(bay-.7,2.4,.09,0,0,.04,0x9ea3a4,8); // Closed shutter.
   else k.box(bay-.5,2.45,.08,0,.12,.03,glass,5).box(bay-.4,.12,.14,0,.02,.06,steel).box(.07,2.45,.14,0,.12,.06,white).box(.95,2.1,.12,bay*.27,.05,.06,0x22303a,5);
   k.box(bay-.16,.6,.18,0,2.68,.08,c);
@@ -391,7 +394,7 @@ export const gardenOval=ellipse(1,24);
 function furniture(k,T) {
   for(const [x,z,a,c] of kiosks) kiosk(k,T,x,z,a,[0xc8362f,0x2f6fae,0xe0a32e,0x3a8a5c,0x2b3238][c]);
   for(const [x,z,a,c] of stalls) stall(k,T,x,z,a,[0xc8362f,0x2f6fae,0xe7e4da,0xd9678f,0xe0a32e,0x3a8a5c,0x6c62a8,0xc9574a][c],pick(x,z,6)>0);
-  for(const [x,z,h] of lamps) lamp(k,T,x,z,h);
+  for(const [x,z,h] of lamps) if(!atDoor(x,z)) lamp(k,T,x,z,h);
   for(const [x,z,a,l] of fronts) {
     const n=Math.max(1,Math.round(l/4.6));
     for(let i=0;i<n;i++) {
