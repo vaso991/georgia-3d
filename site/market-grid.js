@@ -2,7 +2,8 @@
 import {markets} from './data/markets.js';
 import {pharmacies} from './data/pharmacies.js';
 import {supermarkets} from './data/supermarkets.js';
-const fronts=[...markets,...pharmacies,...supermarkets];
+import {fastfood} from './data/fastfood.js';
+const fronts=[...markets,...pharmacies,...supermarkets,...fastfood];
 const cells=new Map(), key=(x,z)=>Math.floor(x/48)*10000+Math.floor(z/48);
 for(const [,x,z,a,w] of fronts) {
   const wall=[x,z,Math.sin(a),Math.cos(a),w/2];

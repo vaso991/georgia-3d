@@ -4,7 +4,7 @@ import {stations,forecourts} from './data/fuel.js';
 import {chainPlaces,chainSearch} from './markets.js';
 import {sign} from './venues.js';
 
-const [GULF,WISSOL,SOCAR,ROMPETROL,LUKOIL,PORTAL]=[0,1,2,3,4,5];
+const [GULF,WISSOL,SOCAR,ROMPETROL,LUKOIL,PORTAL,CONNECT,NEOGAS,FREGO,ECO,EKOPETROL,GALONI,BP,WIGO]=Array(14).keys();
 const generic=['petrol station','petrol stations','petrol','gas station','gas stations','fuel','ბენზინგასამართი','ბენზინგასამართი სადგური','ბენზინი'];
 // Name, Georgian name, search terms, canopy edge, stripe, column, pump.
 const brands=[
@@ -13,7 +13,15 @@ const brands=[
   ['Socar','სოკარი',['socar','სოკარი','სოკარ'],0xd9dbd6,0x3a3f41,0xe3e4e0,0xdfe1de],
   ['Rompetrol','რომპეტროლი',['rompetrol','რომპეტროლი'],0xf0efeb,0xf08a1c,0xf08a1c,0xe9eae7],
   ['Lukoil','ლუკოილი',['lukoil','ლუკოილი'],0xf0efeb,0xc8202f,0xe9eae7,0xc8202f],
-  ['Portal','პორტალი',['portal','პორტალი'],0xeceae5,0xcf2a2c,0xdcdcd8,0xcf2a2c]
+  ['Portal','პორტალი',['portal','პორტალი'],0xeceae5,0xcf2a2c,0xdcdcd8,0xcf2a2c],
+  ['Connect','ქონექთი',['connect','ქონექთი','კონექტი'],0xb9bcba,0xf1c21b,0x4a4f52,0xf1c21b],
+  ['Neogas','ნეოგაზი',['neogas','neo gas','ნეოგაზი'],0xf0f1ed,0x2f9a55,0xdfe2de,0x2f9a55],
+  ['Frego','ფრეგო',['frego','ფრეგო'],0xf0efeb,0xcf2a3c,0xdcdcd8,0x2d5f9e],
+  ['Eco Energy','ეკო ენერჯი',['eco energy','ეკო ენერჯი'],0xd8dc4a,0x2b3033,0x3f4548,0xe9eae7],
+  ['Ekopetrol','ეკოპეტროლი',['ekopetrol','ეკოპეტროლი'],0xf0f1ed,0x2f9a55,0xdfe2de,0xe9eae7],
+  ['Galoni','გალონი',['galoni','გალონი'],0xe9ecee,0x2458a8,0x2458a8,0xe9eae7],
+  ['BP','ბიპი',['bp','ბიპი'],0x2c5f45,0xcf2a2c,0xcf2a2c,0xcf2a2c],
+  ['Wigo','ვიგო',['wigo','ვიგო'],0x0c8a5e,0xd9d52f,0xc9cdcb,0xe9b61e]
 ];
 export const fuelPlaces=chainPlaces(stations,brands,{kind:' · Petrol station',low:true},r=>'Petrol station near '+r[8]+'.');
 export const fuelList=query=>chainSearch(query,brands,fuelPlaces,generic);
@@ -63,11 +71,22 @@ function emblem(c,b,x,y,s) {
     disc(c,x,y+s*.12,s*.19,'#f6b52a'); disc(c,x,y+s*.16,s*.1,'#f6e3a0');
   } else if(b===LUKOIL) {
     c.fillStyle='#c8202f'; c.fillRect(x-s*.45,y-s*.45,s*.9,s*.9); text(c,'LK',x,y+s*.03,s*.62,s*.74,'#fff','bold');
+  } else if(b===CONNECT) {
+    // Pyramid with an open centre.
+    c.fillStyle='#f1c21b'; c.beginPath(); c.moveTo(x,y-s*.44); c.lineTo(x+s*.46,y+s*.38); c.lineTo(x-s*.46,y+s*.38); c.fill();
+    c.fillStyle='#3a4044'; c.beginPath(); c.moveTo(x,y-s*.06); c.lineTo(x+s*.2,y+s*.38); c.lineTo(x-s*.2,y+s*.38); c.fill();
+  } else if(b===ECO) {
+    c.fillStyle='#2b3033'; c.beginPath(); c.roundRect(x-s*.46,y-s*.46,s*.92,s*.92,s*.12); c.fill();
+    c.fillStyle='#f4f3ef'; c.beginPath();
+    for(const [i,[u,v]] of [[.1,-.36],[-.24,.06],[-.03,.06],[-.1,.36],[.24,-.06],[.03,-.06]].entries()) c[i?'lineTo':'moveTo'](x+u*s,y+v*s);
+    c.fill();
+  } else if(b>PORTAL) {
+    disc(c,x,y,s*.46,colours[b]==='#ffffff'?'#e9b61e':colours[b]); text(c,brands[b][0][0],x,y+s*.03,s*.6,s*.5,'#fff');
   } else {
     disc(c,x,y,s*.46,'#cf2a2c'); disc(c,x,y,s*.38,'#f3c51d'); text(c,'P',x,y+s*.03,s*.6,s*.5,'#cf2a2c');
   }
 }
-const colours=['#ffffff','#f1c21b','#c8202f','#c8202f','#c8202f','#cf2a2c'];
+const colours=['#ffffff','#f1c21b','#c8202f','#c8202f','#c8202f','#cf2a2c','#3a4044','#23844a','#cf2a3c','#2b3033','#23844a','#2458a8','#ffffff','#ffffff'];
 // Lettering without a ground, for canopy edges and roof letters.
 const lettering=(b,ka)=>(c,w,h)=>{
   const s=ka?brands[b][1]:b===LUKOIL?'LUKOIL':b===WISSOL?'WISSOL':b===ROMPETROL?'rompetrol':brands[b][0], e=b===WISSOL?0:h*.98;
@@ -75,7 +94,7 @@ const lettering=(b,ka)=>(c,w,h)=>{
   text(c,s,e+(w-e)/2,h*.53,h*(ka?.74:.82),(w-e)*.94,colours[b]);
 };
 const badge=b=>(c,w,h)=>{
-  c.fillStyle=['#23408f','#0c8a5e','#f1f1ed','#f1f1ed','#f1f1ed','#f1f1ed'][b]; c.fillRect(0,0,w,h);
+  c.fillStyle=(b===GULF?'#23408f':b===WISSOL||b===WIGO?'#0c8a5e':b===BP?'#2c5f45':b===ECO?'#d8dc4a':'#f1f1ed'); c.fillRect(0,0,w,h);
   emblem(c,b,w/2,h*.38,h*.62);
   text(c,brands[b][1],w/2,h*.84,h*.2,w*.9,b===GULF?'#fff':b===WISSOL?'#f1d52b':b===SOCAR?'#30363a':colours[b]);
 };
@@ -153,7 +172,7 @@ function station(k,T,[b,,,face,,,,,,,,,canopies,totem,,shops]) {
     }
   }
   if(totem) {
-    const [x,z,a]=totem, body=[0x23408f,0x0c8a5e,white,white,white,white][b];
+    const [x,z,a]=totem, body=b===GULF?0x23408f:b===WISSOL||b===WIGO?0x0c8a5e:b===BP?0x2c5f45:b===CONNECT?0x4a4f52:b===ECO?0xd8dc4a:white;
     // Both faces look along the road.
     k.at(x,z,a,T.at(x,z)+.2).box(1.7,.35,.75,0,-.2,0,0xaaa9a2).box(1.5,6.3,.34,0,.1,0,body).box(1.54,.12,.38,0,6.35,0,stripe).box(1.54,.12,.38,0,1.5,0,stripe);
     for(const r of [0,Math.PI]) k.sub(0,0,0,r,q=>{

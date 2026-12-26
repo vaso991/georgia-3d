@@ -289,11 +289,40 @@ function wendysHouse(k,T,name,{front,side,drive,h:H=5.1,wall,accent,towers=[.36]
   },99);
   plant(k,ring,top,5);
 }
+// Balanchine Street: long charcoal hall with a red entrance bay, and Subway in the western end.
+function wendysBalanchine(k,T) {
+  const ring=outlines.wBalanchine, H=5, coal=0x353a40, top=block(k,T,ring,H,coal,0x6a6d6e,{cap:0x26292c});
+  const window=(u,y=1.05,w=1.8)=>k.box(w,1.7,.16,u,y,.06,glass,5).box(w+.8,.14,1,u,y+2.1,.5,0xc9cbc9);
+  walls(k,T,ring,top,3,(l,h,a)=>{
+    if(turn(a,-90)<20) {
+      k.box(l-.6,1.05,.2,0,3.35,.05,0x1d5b3c).box(l-.6,.1,.26,0,3.3,.05,0xf2b632);
+      write(k,'SUBWAY','#f7c131','',0,3.42,.2,4.4,.9); bays(l-1,1.9,(u,b)=>pane(k,u,b-.1,.2,2.9)); return;
+    }
+    if(l<20) { k.box(1.2,2.2,.12,l*.2,0,.03,dark); return; }
+    const north=turn(a,180)<20, s=north?1:-1;
+    // Raised drive-through bay, red entrance bay with a fin above, then the dining room glass.
+    k.box(3.2,h+.55,.5,-s*l*.17,-.2,.05,coal); k.sub(0,0,.28,0,()=>window(-s*l*.17));
+    k.box(4.2,h+.2,.7,s*l*.07,-.2,.05,red); k.sub(0,0,.38,0,()=>window(s*l*.07,1.05,2.8)); badge(k,'girl',s*l*.07,3.42,.45,1.45);
+    k.box(.9,2.7,.34,s*l*.07-1.3,h,.1,red); badge(k,'girl',s*l*.07-1.3,h+1.75,.29,.8);
+    k.sub(s*l*.27,0,0,0,q=>bays(l*.24,1.8,(u,b)=>pane(q,u,b-.1,.3,2.7)));
+    write(k,'MADE FRESH','#c3c6c6','',-s*l*.36,2.3,.05,4.2,.75);
+    if(north) write(k,'ვენდის','#ffffff','',l*.43,3.5,.05,3.4,.85); else wendys(k,-l*.42,2.9,.05,4.4);
+  },99);
+  // Pylon signs at the two road entrances.
+  for(const [x,z,a] of [[-3523,-6325.2,.06],[-3545.5,-6353,PI+.1]]) {
+    const y=T.at(x,z)+.1; k.at(x,z,a,y);
+    for(const u of [-.4,.4]) k.box(.16,7.5,.16,u,-.3,0,0x35393c); for(let i=0;i<7;i++) k.box(.8,.08,.1,0,.8+i*.95,0,0x35393c);
+    k.box(4,3,.4,0,7,0,red);
+    for(const r of [0,PI]) k.sub(0,0,0,r,q=>{ wendys(q,0,8.2,.22,3.6); badge(q,'girl',0,9.55,.22,1.5); write(q,'24/7 DRIVE THRU','#ffffff','',0,7.35,.22,3.4,.5); });
+  }
+  plant(k,ring,top,5);
+}
 function wendysAll(k,T) {
   wendysHouse(k,T,'wAghmashenebeli',{front:-90,side:0,drive:180,wall:0x8a8177,accent:0x9a9086,towers:[.32,-.44]});
   wendysHouse(k,T,'wBeliashvili',{front:7,side:97,drive:-83,h:4.4,wall:0xb0722c,accent:0xb0722c,towers:[.3]});
   wendysHouse(k,T,'wVarketili',{front:91,side:180,drive:-91,h:5.4,wall:0x5a5f63,accent:0x5a5f63,towers:[-.08]});
   wendysHouse(k,T,'wAliyev',{front:-65,side:-155,drive:115,h:6,wall:0x43484b,accent:0x8a5a35,towers:[.38]});
+  wendysBalanchine(k,T);
   wendysHouse(k,T,'wKhudadov',{front:-147,side:-57,drive:33,wall:0x595f63,accent:0xc98429,deck:-57});
   // Orange slats along the lane at Varketili, and Subway in the northern end.
   walls(k,T,outlines.wVarketili,Math.max(...outlines.wVarketili.map(p=>T.at(...p)))+5.65,20,(l,h,a)=>{
@@ -748,14 +777,16 @@ export const venuePlaces=[
   ...[['26 May Square',-3423,1243,-104],['Isani',1714,5154,-60],['Tsereteli Avenue',-2671,251,60],['Balanchine Street',-3599,-6346,60],['Airport Highway',8713,4586,20],['Rustavi Highway',3001,6738,-40],['Embankment',-3795,-78,150],['Didube',-2929,-2194,180],['Dighomi',-4206,-4969,-50],['Dadiani Street',-1976,-493,75],['Kakheti Highway',6585,4732,172]].map(([n,x,z,a])=>spot('McDonald’s · '+n,mc+n,x,z,55,'Restaurant with its own forecourt.',5,a)),
   ...[['Rustaveli',-2499,2939,130],['Marjanishvili',-1910,2264,50],['City Mall Gldani',-437,-6702,-150],['Vake',-4384,2300,138],['Saakadze Square',-3688,596,124],['Vazha-Pshavela VI block',-7459,624,8],['Vazha-Pshavela Avenue',-6055,505,188]].map(([n,x,z,a])=>spot('McDonald’s · '+n,mc+n,x,z,n==='Vake'?18:26,'Restaurant at street level.',4,a)),
   ...[['Gamrekeli Street',-4149,941,100],['Goodwill Dighomi',-4545,-6545,-90],['Dadiani Street',-1678,538,-69],['Lubliana Street',-3772,-4940,90],['Saakadze Square',-3614,722,113],['Tbilisi Sea',4866,1976,32],['Isani Mall',1785,5192,75],['Vake',-4030,2344,166],['Gldani Plaza',-154,-7081.5,112]].map(([n,x,z,a])=>spot('KFC · '+n,kf+n,x,z,n==='Gldani Plaza'?22:26,'Restaurant at street level.',4,a)),
-  ...[['Kostava Street',-3532,1374,60],['Aghmashenebeli Alley',-4068,-7150,-50],['Beliashvili Street',-4192,-2680,40],['Varketili',4189,5026,70],['Embankment',-2161,2812,110],['Aliyev Embankment',-3799,-540,-100],['Khudadov Street',1673,-621,-120]].map(([n,x,z,a])=>spot('Wendy’s · '+n,we+n,x,z,55,'Restaurant with its own forecourt.',5,a)),
+  ...[['Kostava Street',-3532,1374,60],['Aghmashenebeli Alley',-4068,-7150,-50],['Beliashvili Street',-4192,-2680,40],['Varketili',4189,5026,70],['Embankment',-2161,2812,110],['Aliyev Embankment',-3799,-540,-100],['Khudadov Street',1673,-621,-120],['Balanchine Street',-3515,-6340,165]].map(([n,x,z,a])=>spot('Wendy’s · '+n,we+n,x,z,55,'Restaurant with its own forecourt.',5,a)),
   ...[['Vake',-5190,2076,-13],['Freedom Square',-1486,4080,-100],['Airport',12079,6770,46]].map(([n,x,z,a])=>spot('Wendy’s · '+n,we+n,x,z,30,'Restaurant at street level.',4,a)),
-  ['Tbilisi Mall','თბილისი მოლი|'+ml+'KFC Wendys Carrefour',-3943,-9611,330,'Shopping centre with three glass domes; KFC and Wendy’s are in the food court.',20,-1.4,2600,centre],
-  ['East Point','ისთ ფოინთი|'+ml+'McDonalds KFC Wendys Carrefour Cavea',6520,4470,420,'Open-air shopping streets, cinema and hypermarket; McDonald’s, KFC and Wendy’s are inside.',15,.2,2600,centre],
-  ['City Mall Saburtalo','სითი მოლი საბურთალო|'+ml+'McDonalds KFC Wendys',-6851,680,260,'Shopping centre behind folded glass fins; McDonald’s, KFC and Wendy’s are inside.',18,3.2,2200,centre],
+  ...[['Balanchine Street',-3534,-6341,-105],['Varketili',4189,5012,70]].map(([n,x,z,a])=>spot('Subway · '+n,'საბვეი|Subway sandwich fast food restaurant '+n,x,z,38,'Shares the building with Wendy’s.',4,a)),
+  ['Tbilisi Mall','თბილისი მოლი|'+ml+'KFC Wendys Subway Dunkin Carrefour',-3943,-9611,330,'Shopping centre with three glass domes; KFC, Wendy’s, Subway and Dunkin’ are in the food court.',20,-1.4,2600,centre],
+  ['Galleria Tbilisi','გალერეა თბილისი|Galleria Tbilisi Liberty Square '+ml+'McDonalds KFC Wendys Subway',-1652,3905,125,'Shopping centre with a planted roof terrace, above Liberty Square Metro; McDonald’s, KFC, Wendy’s and Subway are inside.',22,2.05,1600,centre],
+  ['East Point','ისთ ფოინთი|'+ml+'McDonalds KFC Wendys Subway Dunkin Carrefour Cavea',6520,4470,420,'Open-air shopping streets, cinema and hypermarket; McDonald’s, KFC, Wendy’s, Subway and Dunkin’ are inside.',15,.2,2600,centre],
+  ['City Mall Saburtalo','სითი მოლი საბურთალო|'+ml+'McDonalds KFC Wendys Subway Dunkin',-6851,680,260,'Shopping centre behind folded glass fins; McDonald’s, KFC, Wendy’s, Subway and Dunkin’ are inside.',18,3.2,2200,centre],
   ['City Mall Gldani','სითი მოლი გლდანი|'+ml+'McDonalds KFC',-477,-6641,190,'Shopping centre near Akhmeteli Theatre; McDonald’s and KFC are inside.',12,-2.6,2000,centre],
   ['Hualing Tbilisi Sea Plaza','ჰუალინგი თბილისის ზღვა|'+ml+'Tbilisi Sea Plaza',3305,2385,420,'Wholesale and shopping centre, about 500 metres long.',17,.55,2600,centre],
-  ...[['Karvasla','ქარვასლა',-1460,1210,150,21,-70,'Shopping centre near Station Square.'],['Pixel Centre','პიქსელი',-4147,2346,110,31,150,'Glass office and shopping block with Goodwill.'],['Merani','მერანი',-2240,3085,110,18,140,'Shopping centre on Rustaveli Avenue.'],['Istanbul Mall','სტამბოლი მოლი',-2438,585,70,12,-25,'Shopping centre by the Dinamo Arena.'],['Didube Plaza','დიდუბე პლაზა',-3282,-925,170,15,113,'Shopping centre on Tsereteli Avenue.'],['Gldani Plaza','გლდანი პლაზა',-172,-7091,110,13,57,'Shopping centre with KFC.'],['Gldani Mall','გლდანი მოლი',-344,-6891,120,14,100,'Shopping centre by Akhmeteli Theatre Metro.'],['Varketili Mall','ვარკეთილი მოლი',4139,4374,130,14,150,'Shopping centre near Varketili Metro.'],['Dighomi Mall','დიღომი მოლი',-3280,-3565,85,20,-70,'Shopping centre on Beliashvili Street.'],['Axis Palace','აქსის პალასი',-4231,955,130,8,20,'Shops between the street blocks.'],['Isani Mall','ისანი მოლი',1756,5214,130,11,-79,'Shopping centre near Isani Metro, with KFC.'],['Samgori Mall','სამგორი მოლი',2830,4906,110,10,20,'Shopping centre by Samgori Metro.'],['Homemart Vake','ჰომმარტი',-5200,2055,95,14,-13,'Shopping centre with Carrefour and Wendy’s.'],['Ideal Trade Center','იდეალი',-4193,-5020,120,13,-90,'Shopping centre beside McDonald’s in Dighomi.'],['Golden Ark','ოქროს კიდობანი',-2247,751,80,11,29,'Shopping centre near the Dinamo Arena.'],['Kidobani','კიდობანი',-2306,643,90,13,118,'Shopping centre near the Dinamo Arena.'],['Tbilisi Central Mall','თბილისი ცენტრალი',-1724,1006,170,18,-60,'Shops in the railway station building.']].map(([n,ka,x,z,d,h,a,t])=>[n,ka+'|'+ml+n,x,z,d,t,h,a*RAD,near,centre])
+  ...[['Karvasla','ქარვასლა',-1460,1210,150,21,-70,'Shopping centre near Station Square.'],['Pixel Centre','პიქსელი',-4147,2346,110,31,150,'Glass office and shopping block with Goodwill.'],['Merani','მერანი',-2240,3085,110,18,140,'Shopping centre on Rustaveli Avenue.'],['Istanbul Mall','სტამბოლი მოლი',-2438,585,70,12,-25,'Shopping centre by the Dinamo Arena.'],['Didube Plaza','დიდუბე პლაზა',-3282,-925,170,15,113,'Shopping centre on Tsereteli Avenue.'],['Gldani Plaza','გლდანი პლაზა',-172,-7091,110,13,57,'Shopping centre with KFC.'],['Gldani Mall','გლდანი მოლი',-344,-6891,120,14,100,'Shopping centre by Akhmeteli Theatre Metro; Dunkin’ is inside.','Dunkin'],['Varketili Mall','ვარკეთილი მოლი',4139,4374,130,14,150,'Shopping centre near Varketili Metro.'],['Dighomi Mall','დიღომი მოლი',-3280,-3565,85,20,-70,'Shopping centre on Beliashvili Street.'],['Axis Palace','აქსის პალასი',-4231,955,130,8,20,'Shops between the street blocks.'],['Isani Mall','ისანი მოლი',1756,5214,130,11,-79,'Shopping centre near Isani Metro, with KFC; Dunkin’ is inside.','Dunkin'],['Samgori Mall','სამგორი მოლი',2830,4906,110,10,20,'Shopping centre by Samgori Metro.'],['Homemart Vake','ჰომმარტი',-5200,2055,95,14,-13,'Shopping centre with Carrefour and Wendy’s.'],['Ideal Trade Center','იდეალი',-4193,-5020,120,13,-90,'Shopping centre beside McDonald’s in Dighomi.'],['Golden Ark','ოქროს კიდობანი',-2247,751,80,11,29,'Shopping centre near the Dinamo Arena.'],['Kidobani','კიდობანი',-2306,643,90,13,118,'Shopping centre near the Dinamo Arena.'],['Tbilisi Central Mall','თბილისი ცენტრალი',-1724,1006,170,18,-60,'Shops in the railway station building; Dunkin’ is inside.','Dunkin']].map(([n,ka,x,z,d,h,a,t,food=''])=>[n,ka+'|'+ml+n+(food&&' '+food),x,z,d,t,h,a*RAD,near,centre])
 ];
 
 // Full list for a search by brand or for shopping centres; other searches use the common index.
@@ -763,6 +794,8 @@ const groups=[
   [['mcdonalds','mcdonald','mc donalds','მაკდონალდსი','მაკდონალდი'],'McDonalds'],
   [['kfc','ქეი ეფ სი','კფს'],'KFC'],
   [['wendys','wendy','ვენდის','ვენდი'],'Wendys'],
+  [['subway','sub way','საბვეი'],'Subway'],
+  [['dunkin','dunkin donuts','დანკინი','დანკინ დონატსი'],'Dunkin'],
   [['mall','malls','shopping mall','shopping malls','shopping centre','shopping center','მოლი','სავაჭრო ცენტრი']]
 ];
 // Shopping centres whose Carrefour is indoors, listed after the street branches.

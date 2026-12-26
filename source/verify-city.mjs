@@ -353,7 +353,7 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   assert.equal(new Set(stations.map(r=>r[10])).size,stations.length);
   assert.equal(forecourts.length,stations.length);
   for(const [x,z] of replaced) assert(hidden({cx:x,cz:z}),'Canopy shell '+[x,z]);
-  for(const [brand,ka,n] of [['gulf','გალფი',38],['wissol','ვისოლი',30],['socar','სოკარი',30],['rompetrol','რომპეტროლი',27],['lukoil','ლუკოილი',17],['portal','პორტალი',13]]) {
+  for(const [brand,ka,n] of [['gulf','გალფი',38],['wissol','ვისოლი',30],['socar','სოკარი',30],['rompetrol','რომპეტროლი',27],['lukoil','ლუკოილი',17],['portal','პორტალი',17],['connect','ქონექთი',22],['neogas','ნეოგაზი',5],['frego','ფრეგო',3]]) {
     const found=fuelList(brand);
     assert(found.length>=n,brand);
     assert.deepEqual(fuelList(ka),found);
@@ -367,6 +367,34 @@ assert(buildSquares(T).pos.every(Number.isFinite));
       for(const [x,z] of islands) assert(fuelWall(x,z) && !metroWall(x,z),id);
     }
     if(totem) assert(!metroWall(totem[0],totem[1]),id);
+  }
+}
+{
+  const {fastfood}=await import('../site/data/fastfood.js');
+  const {supermarkets}=await import('../site/data/supermarkets.js');
+  const {pharmacies}=await import('../site/data/pharmacies.js');
+  const {markets}=await import('../site/data/markets.js');
+  const {fastfoodPlaces,fastfoodList}=await import('../site/fastfood.js');
+  const {venueList}=await import('../site/venues.js');
+  const {marketWall}=await import('../site/market-grid.js');
+  assert.equal(new Set(fastfoodPlaces.map(p=>p[0])).size,fastfood.length);
+  for(const [brand,ka,n] of [['subway','საბვეი',14],['dunkin','დანკინი',40],['smart','სმარტი',17]]) {
+    const shops=fastfoodList(brand);
+    assert(shops.length>=n,brand);
+    assert.deepEqual(fastfoodList(ka),shops);
+    assert(shops.every(p=>PLACES.includes(p)));
+  }
+  assert.deepEqual(fastfoodList('dunkin’'),fastfoodList('dunkin'));
+  assert(venueList('wendys').some(p=>p[0].endsWith('Balanchine Street')) && venueList('subway').some(p=>p[0].endsWith('Balanchine Street')));
+  for(const q of ['subway','dunkin']) assert(venueList(q).some(p=>p[0]==='East Point'));
+  for(const [i,[,x,z,a,w,h,d,side,,,id]] of fastfood.entries()) {
+    assert(w>2 && h>2 && d>=5 && Math.abs(side)<1,id);
+    assert(marketWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),id);
+    assert(!metroWall(x+1.1*Math.sin(a),z+1.1*Math.cos(a)),id);
+    for(const [,X,Z,A,W] of [...markets,...pharmacies,...supermarkets,...fastfood.slice(i+1)]) if(Math.abs(X-x)<12 && Math.abs(Z-z)<12 && Math.cos(A-a)>.99) {
+      const u=(X-x)*Math.cos(a)-(Z-z)*Math.sin(a), v=(X-x)*Math.sin(a)+(Z-z)*Math.cos(a);
+      assert(Math.abs(v)>.35 || Math.abs(u)>(w+W)/2-.02,'Overlapping fronts '+id);
+    }
   }
 }
 const L=buildLandmarks(T,meta);

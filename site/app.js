@@ -1,6 +1,7 @@
 import {marketList} from './markets.js';
 import {fuelList,fuelWall} from './fuel.js';
 import {supermarketList} from './supermarkets.js';
+import {fastfoodList} from './fastfood.js';
 import {pharmacyList} from './pharmacies.js';
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
@@ -282,10 +283,13 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’()
 function search(v) {
   const q = norm(v.trim()), o = []; if (!q) { found = PLACES.map(p => ({ a: p[0], b: p[5], go: () => goPlace(p) })); return draw(); }
   if(['metro','metro stations','subway','მეტრო'].includes(q)) {
-    found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
+    // The word also names the sandwich restaurants, which come first.
+    const shops=q==='subway'?[...fastfoodList(q),...venueList(q)]:[];
+    found=[...shops.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)})),
+      ...metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}))];
     return draw();
   }
-  const venues=[...marketList(q),...pharmacyList(q),...supermarketList(q),...fuelList(q),...venueList(q),...bankList(q,PLACES)];
+  const venues=[...marketList(q),...pharmacyList(q),...supermarketList(q),...fastfoodList(q),...fuelList(q),...venueList(q),...bankList(q,PLACES)];
   if(venues.length) {
     found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)}));
     return draw();
