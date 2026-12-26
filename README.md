@@ -43,6 +43,8 @@ Search for **Subway** (საბვეი), **Dunkin’** (დანკინი
 
 The fronts in `site/fastfood.js` follow street photographs. Branches in `site/data/fastfood.js` were listed from Google Maps in December 2026, without those marked closed. Each front stands on the nearest mapped wall, up to 28 metres from the listed point. Three Dunkin’ branches are missing because no nearby wall could hold a front.
 
+Search for **US Embassy** (აშშ-ის საელჩო) to see the embassy buildings in Dighomi. `site/embassy.js` uses mapped outlines. The walls, windows and entrance follow [a street photograph](https://commons.wikimedia.org/wiki/File:US_Embassy_Tbilisi.jpg) (CC BY-SA 2.0) and Google Street View; heights and smaller details are approximate.
+
 Search for **petrol station** (ბენზინგასამართი) to list 242 stations, or for one chain: **Gulf** (გალფი), **Wissol** (ვისოლი), **Socar** (სოკარი), **Rompetrol** (რომპეტროლი), **Lukoil** (ლუკოილი), **Portal** (პორტალი), **Connect** (ქონექთი), **Neogas** (ნეოგაზი), **Frego** (ფრეგო), **Galoni** (გალონი), **Eco Energy** (ეკო ენერჯი), **Ekopetrol** (ეკოპეტროლი), **Wigo** (ვიგო) or **BP** (ბიპი).
 
 The stations in `site/fuel.js` follow street photographs of the larger chains; signs of the smaller ones are simplified. Positions and brands in `site/data/fuel.js` were checked against Google Maps and the chains’ published lists in December 2026. Canopy outlines come from OpenStreetMap contributors (ODbL) and Overture, and some were estimated from aerial views. Heights, pumps, columns, forecourts and price signs are estimates, placed clear of mapped lanes and paths. Price boards are left blank. Some stations may have closed or changed brand, and most liquefied-gas filling points are not included.

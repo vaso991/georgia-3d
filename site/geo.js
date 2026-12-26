@@ -5,13 +5,14 @@ import {links, plazas, stations} from './data/metro.js';
 import {yards as stationYards} from './data/stationareas.js';
 import {yards as venueYards} from './data/venues.js';
 import {yards as bankYards, branches} from './data/banks.js';
+import {embassyYards,embassyWallAt} from './embassy.js';
 import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
@@ -518,7 +519,7 @@ export function buildUpright(T, X) {
   const P = [], C = [], M = []; const quad = (a, b, c, d, col, mat, l) => { for (const [p, u, h] of [[a, 0, 0], [b, l, 0], [c, l, 2], [a, 0, 0], [c, l, 2], [d, 0, 2]]) { P.push(...p); C.push(...col); M.push(mat, u, h); } };
   const K = [[2.1, .13, [.52, .47, .4], 1], [1.6, .03, [.16, .19, .17], 0], [1.7, .2, [.5, .47, .42], 1], [1.3, .35, [.09, .16, .05], 0], [7, .9, [.5, .4, .28], 1]];
   for (const [k, hh, p] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = 2; i < p.length; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 5), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B);
-      if(acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
+      if(embassyWallAt(p,(A[1]+B[1])/2) || acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
       for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
   const g = [.42, .44, .45], bar = (a, b, w) => { quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], g, 0, 1); quad([a[0], a[1], a[2] - w], [a[0], a[1], a[2] + w], [b[0], b[1], b[2] + w], [b[0], b[1], b[2] - w], g, 0, 1); };
   for (const [x, z] of X.towers) { const y = T.at(x, z), c = (e, f, r, h) => [x + e * r, y + h, z + f * r]; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { bar(c(e, f, 3, T.at(x+3*e,z+3*f)-y-.5), c(e, f, .7, 22), .11); bar(c(e, f, .7, 22), c(0, 0, 0, 30), .09); bar(c(e, f, 3, 0), c(-f, e, 1.7, 12), .06); bar(c(e, f, 1.7, 12), c(-f, e, .7, 22), .05); } for (const h of [18, 22.5, 26]) bar(c(-5, 0, 1, h), c(5, 0, 1, h + .01), .12); }

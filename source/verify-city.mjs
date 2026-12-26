@@ -397,6 +397,16 @@ assert(buildSquares(T).pos.every(Number.isFinite));
     }
   }
 }
+{
+  const {embassyPlaces,embassyShells,embassyWalls,embassyWallAt}=await import('../site/embassy.js');
+  for(const [x,z] of embassyShells) assert(hidden({cx:x,cz:z}),'Embassy shell '+[x,z]);
+  for(const ring of embassyWalls) assert(metroWall(ring.reduce((s,p)=>s+p[0],0)/ring.length,ring.reduce((s,p)=>s+p[1],0)/ring.length),'Embassy wall');
+  assert(PLACES.includes(embassyPlaces[0]));
+  const lines=JSON.parse(read('extras.json')).walls.map(w=>w[2]).filter(p=>embassyWallAt(p,-6400));
+  assert.equal(lines.length,3);
+  // Mapped drives and the footpath to the visitor building stay walkable.
+  for(const [x,z] of [[-3705,-6464.5],[-3617,-6410.5],[-3743,-6426],[-3724,-6396],[-3586,-6508],[-3580,-6515]]) assert(!metroWall(x,z),'Embassy path '+[x,z]);
+}
 const L=buildLandmarks(T,meta);
 if(output){
   // Bridge decks, parapets and piers intentionally share the road corridor.
