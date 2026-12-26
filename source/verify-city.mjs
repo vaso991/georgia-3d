@@ -16,7 +16,7 @@ const {stations,links,replace}=await import('../site/data/metro.js');
 const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
-const {buildVenues,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
+const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
 const {buildBanks,bankPlaces,bankWalls,bankList}=await import('../site/banks.js');
 const {attributes} = await import('../site/data/mapped.js');
@@ -29,7 +29,8 @@ const output = process.argv[2];
 const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
 let count=0, matches=0;
-const replacements=new Set(), swaps=[...replace,...[...replaced,...venueShells,...bankShells].map(p=>[...p,.12])];
+const {groceryReplacements}=await import('../site/data/grocers.js');
+const replacements=new Set(), swaps=[...groceryReplacements,...replace,...[...replaced,...venueShells,...bankShells].map(p=>[...p,.12])];
 for(const [i,n] of meta.files.entries()){
   const before=count;
   for(const c of readChunks(await unpack(read('b'+i+'.txt')),meta)){
@@ -99,6 +100,15 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
   buildVenues(kit,T);
   for(const values of [kit.pos,kit.col,kit.mat]) assert(values.length && values.every(Number.isFinite));
   assert.equal(new Set(venuePlaces.map(p=>p[0])).size,venuePlaces.length);
+  for(const [name,ka] of [['goodwill','გუდვილი'],['agrohub','აგროჰაბი']]) {
+    const shops=venueList(name);
+    assert.equal(shops.length,7);
+    assert.deepEqual(venueList(ka),shops);
+    for(const [title,,x,z,,,,a] of shops) {
+      assert(metroWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),title+' missing shop wall');
+      assert(!metroWall(x+2*Math.sin(a),z+2*Math.cos(a)),title+' entrance obstructed');
+    }
+  }
   for(const brand of ['McDonald’s','KFC','Wendy’s']) assert(venuePlaces.filter(p=>p[0].startsWith(brand)).length>8);
   for(const p of venuePlaces) assert(PLACES.includes(p) && p[2]>T.x0 && p[2]<T.x1 && p[3]>T.z0 && p[3]<T.z1);
   for(const [name,ring] of Object.entries(venueOutlines)) {
@@ -259,6 +269,37 @@ if(output){
   writeFileSync(join(output,'footprints.json'),JSON.stringify(buildings));
 }
 assert(buildSquares(T).pos.every(Number.isFinite));
+{
+  const {squarePlaces}=await import('../site/freedom.js');
+  const {squareReplacements}=await import('../site/data/freedom.js');
+  for(const place of squarePlaces) assert(PLACES.includes(place));
+  for(const [cx,cz] of squareReplacements) assert(hidden({cx,cz}));
+  for(const [x,z] of [[-1595,4054],[-1546,3934],[-1546,3978],[-1510,3961],[-1515.5,3972.2]])
+    assert(metroWall(x,z), 'Missing Freedom Square wall at '+[x,z]);
+  for(const [x,z] of [[-1581,4054],[-1546,3983],[-1522,3974],[-1509,3969]])
+    assert(!metroWall(x,z), 'Blocked Freedom Square path at '+[x,z]);
+}
+{
+  const {markets}=await import('../site/data/markets.js');
+  const {marketPlaces,marketList}=await import('../site/markets.js');
+  const {marketWall,marketPaving}=await import('../site/market-grid.js');
+  assert.equal(new Set(marketPlaces.map(p=>p[0])).size,markets.length);
+  assert.equal(new Set(markets.map(r=>r[10])).size,markets.length);
+  assert(marketPaving.flat(3).every(Number.isFinite));
+  for(const [brand,ka] of [['spar','სპარი'],['2 nabiji','ორი ნაბიჯი'],['nikora','ნიკორა'],['libre','ლიბრე']]) {
+    const shops=marketList(brand);
+    assert(shops.length>150);
+    assert.deepEqual(marketList(ka),shops);
+    assert(shops.every(p=>PLACES.includes(p)));
+  }
+  assert(marketList('nikora 985').some(p=>p[0].includes('Lermontov')));
+  for(const q of ['nikora xl','ნიკორა xl']) assert.equal(marketList(q).length,7);
+  for(const [,x,z,a,w,h,d,side,,,id] of markets) {
+    assert(w>2 && h>2 && d>=5 && Math.abs(side)<1,id);
+    assert(marketWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),id);
+    assert(!metroWall(x+1.1*Math.sin(a),z+1.1*Math.cos(a)),id);
+  }
+}
 const L=buildLandmarks(T,meta);
 if(output){
   // Bridge decks, parapets and piers intentionally share the road corridor.

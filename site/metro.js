@@ -1,3 +1,5 @@
+import {marketWall} from './market-grid.js';
+import {squareWalls} from './data/freedom.js';
 // Surface features only. Positions are in the same east/south frame as the city.
 import {stationArt} from './monuments.js';
 import * as THREE from 'three';
@@ -46,7 +48,7 @@ const rampSides=ramps.flatMap(([,x,z,a,,w])=>[
 const gateWalls=stations.flatMap(s=>s.entries.filter(e=>e[4]==='gate' && s.name!=='Ghrmaghele').flatMap(([,x,z,a,,w])=>s.name==='Gotsiridze'
   ? [rectangle(x,z,a,w/2+1.7,-3.9,-3.2),...[-1,1].map(e=>rectangle(...offset(x,z,a,e*(w/2+.95),0),a,.75,-3.8,.1))]
   : [rectangle(x,z,a,w/2+.3,-1.95,-.1)])).concat([-1,1].map(e=>rectangle(...offset(-2983.9,-1427.55,.81,e*6.9,49),.81,2.2,-10.5,8.5)));
-const footprints=[...buildings.map(b=>b[2]),...stations.filter(s=>s.hall).map(s=>s.hall),...areaWalls,...venueWalls,...bankWalls,...pits,...sides,...rampSides,...gateWalls];
+const footprints=[...squareWalls,...buildings.map(b=>b[2]),...stations.filter(s=>s.hall).map(s=>s.hall),...areaWalls,...venueWalls,...bankWalls,...pits,...sides,...rampSides,...gateWalls];
 const solids=footprints.map(ring=>{
   const xs=ring.map(p=>p[0]), zs=ring.map(p=>p[1]);
   return {ring,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
@@ -55,6 +57,7 @@ const solids=footprints.map(ring=>{
 // The original packed buildings under these halls are hidden. Retain
 // collision against the actual exterior for walking and roadside parking.
 export function metroWall(x,z) {
+  if(marketWall(x,z)) return true;
   for(const {ring,x0,x1,z0,z1} of solids) {
     if(x<x0 || x>x1 || z<z0 || z>z1) continue;
     let inside=false;

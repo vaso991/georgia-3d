@@ -1,7 +1,9 @@
+import {marketList} from './markets.js';
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
 import {venueBoards,venueCars,venueList} from './venues.js';
 import {bankList} from './banks.js';
+import {parkTrees} from './data/freedom.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
@@ -252,7 +254,9 @@ let roads = [], names = { names: [], search: [], addr: { s: [], a: [] } };
 function nearestStreet(x, z) { let best = 1e9, r = [x, z]; for (const q of roads) if (q.k < 5) for (let i = 0; i < q.m; i++) { const d = (q.c[i * 3] - x) ** 2 + (q.c[i * 3 + 2] - z) ** 2; if (d < best && !blocked(q.c[i * 3], q.c[i * 3 + 2])) { best = d; r = [q.c[i * 3], q.c[i * 3 + 2]]; } } return r; }
 const cellOf = (x, z) => grid.get(Math.floor((x - meta.x0) / meta.chunk) + ',' + Math.floor((z - meta.z0) / meta.chunk));
 function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]]) { const c = cellOf(x + a, z + b); if (!c) continue; const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const b of c.b) if (X > b.box[0] && X < b.box[2] && Z > b.box[1] && Z < b.box[3] && inside(b.rings[0], X, Z) && !b.rings.slice(1).some(r => inside(r, X, Z))) return b; } return null; }
-const hidden = b => HIDE.some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { if(roomWall(x,z) || metroWall(x,z)) return true; const b = buildingAt(x, z); return b && b.mh < 2.5 && !hidden(b); };
+const hidden = b => HIDE.some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
+  if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25) return true;
+  if(roomWall(x,z) || metroWall(x,z)) return true; const b = buildingAt(x, z); return b && b.mh < 2.5 && !hidden(b); };
 
 // ---------- names ----------
 const pool = [...Array(small ? 22 : 42)].map(() => { const s = document.createElement('span'); s.hidden = true; $('labels').append(s); return s; }); let labelsOn = true, hoods = [], streets = [];
@@ -278,7 +282,7 @@ function search(v) {
     found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
     return draw();
   }
-  const venues=[...venueList(q),...bankList(q,PLACES)];
+  const venues=[...marketList(q),...venueList(q),...bankList(q,PLACES)];
   if(venues.length) {
     found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+(p[9]?.kind??''),go:()=>goPlace(p)}));
     return draw();
@@ -464,6 +468,11 @@ async function trees(img, X) {
     if (onRoad(x,z) || blocked(x,z)) continue;
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k).push([x,z,s*(.9+rnd()*.25)]);
+  }
+  // Keep these hand-placed groups independent of the citywide random sequence.
+  for (const [x0,z0,x1,z1,count,s] of parkTrees) for (let i=0; i<count; i++) {
+    const t=i/(count-1);
+    add(x0+(x1-x0)*t,z0+(z1-z0)*t,s);
   }
   for (const p of X.pitch) for (let x0 = Math.min(...p.filter((_, i) => i % 2 === 0)), x1 = Math.max(...p.filter((_, i) => i % 2 === 0)), z0 = Math.min(...p.filter((_, i) => i % 2)), z1 = Math.max(...p.filter((_, i) => i % 2)), x = x0; x <= x1; x += 5) for (let z = z0; z <= z1; z += 5) block(x, z, .5);
   for (const a of X.pave) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const r = []; for (let i = 1; i < a.length; i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); z0 = Math.min(z0, a[i + 1]); z1 = Math.max(z1, a[i + 1]); r.push(a[i], a[i + 1]); } for (let x = x0; x <= x1; x += 5) for (let z = z0; z <= z1; z += 5) block(x, z, .5); }

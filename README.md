@@ -12,6 +12,9 @@ It opens http://localhost:8080. Opening `site/index.html` directly does not work
 To put it online, upload the contents of `site` to any static web host.
 
 ## Exploring the update
+
+At **Freedom Square**, search for **Courtyard by Marriott Tbilisi**, **Paragraph Freedom Square** or **Pushkin Park**. The garden includes a fountain, book stalls, the **Alexander Pushkin Bust** and the **Tourist Information Office**. The two hotels follow the city footprints, with approximate heights and façade details. The garden structures and planting are illustrative. See `site/freedom.js` and `site/data/freedom.js` for the models and positions.
+
 Search for **metro** or **მეტრო** to list all 23 stations by line. Pick a station, cycle through its entrances and choose **Street view** to walk nearby. Station Square has one entry per line.
 
 The metro layer models 52 surface entrances. Street stairs descend through real openings in the ground, and **Street view** lets you walk down to the passage. Rustaveli, Isani, Avlabari, 300 Aragveli, Liberty Square, Station Square, Marjanishvili, Tsereteli, Didube, Ghrmaghele, Gotsiridze and State University follow photographs or aerial views of the real stations. The other stations use the standard Tbilisi stair or a plain pavilion. Passages, tunnels and moving trains are outside this layer.
@@ -23,6 +26,14 @@ Station buildings are in `site/stations.js`, entrances and signs in `site/metro.
 Search for **McDonald's**, **KFC** or **Wendy's** to list every modelled restaurant, or **mall** for 23 shopping centres. Georgian names work too. Restaurants inside a shopping centre appear under the name of the centre. Tbilisi Outlet Village lies east of the modelled area.
 
 Restaurant and shopping centre models are in `site/venues.js`; outlines, paving and parking rows are in `site/data/venues.js`. Outlines start from OpenStreetMap contributors (ODbL) and were corrected against Google satellite views and street panoramas. No imagery is included. Heights, colours, roof plant, shop fronts and parked cars are approximate, and brand names and emblems are simplified drawings that identify the places.
+
+Search for **SPAR** (სპარი), **2 Nabiji** (ორი ნაბიჯი), **Nikora** (ნიკორა) or **Libre** (ლიბრე). Add a street or branch number to narrow the list, for example `spar leonidze` or `nikora 985`. This pass adds 916 storefronts across the map, ordered from Freedom Square outwards. The numbers in parentheses distinguish results on the same street. Only a № label refers to a published branch number. Search for **Nikora XL** (ნიკორა XL) to list the seven large-format stores, which have wider fronts modelled on their branch photographs.
+
+The fronts in `site/markets.js` use photo-based designs fitted to the mapped façades. References include [SPAR Georgia](https://spar-international.com/news/spar-georgia-celebrates-100th-store-opening/), [2 Nabiji on Marjanishvili](https://commons.wikimedia.org/wiki/File:Ori_Nabiji_Marjanishvili.jpg), [Nikora’s Tbilisi directory](https://www.nikorasupermarket.ge/ge/მაღაზიები?filter=1) and [Libre’s Tbilisi directory](https://www.libre.ge/filialebi/tbilisi). Positions in `site/data/markets.js` come from the December 2026 OpenStreetMap survey and Nikora’s published coordinates. A nearby street is a navigation aid. Most door positions, widths and window displays are estimates, and the listings may include former tenants.
+
+Search for **Goodwill** (გუდვილი) or **Agrohub** (აგროჰაბი) to see the seven Tbilisi locations of each chain. Standalone stores have their own buildings. Stores in malls and residential or office blocks use the host building with a modelled street frontage. Labels and doors for indoor tenants indicate the store from outside. Heights, roof details and door positions are approximate.
+
+The [Goodwill directory](https://www.goodwill.ge/en/about), [Agrohub branch photos](https://agrohub.com.ge/en/branches/) and [Studio 9 riverbank project](https://studio9.ge/projects/agrohub-tbilisi/) informed the models in `site/grocers.js`. Store locations, footprints and forecourts are in `site/data/grocers.js`.
 
 Search for **Bank of Georgia** or **TBC** to list all of their branches and service centres in the city, or for **Solo** and **Valuto** for those brands. Georgian names work too. Offices inside metro stations, shopping centres, hotels and public buildings have a wall sign with a cash machine, or a terminal beside the entrance.
 

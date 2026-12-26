@@ -1,3 +1,6 @@
+import {marketWall,marketPaving} from './market-grid.js';
+import {stores,forecourts} from './data/grocers.js';
+import {parkPaving} from './data/freedom.js';
 import {links, plazas, stations} from './data/metro.js';
 import {yards as stationYards} from './data/stationareas.js';
 import {yards as venueYards} from './data/venues.js';
@@ -7,7 +10,7 @@ import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...stationYards,...venueYards,...bankYards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
@@ -190,9 +193,17 @@ function offset(r, sgn, d) {
 }
 const ROOFS = [[.45, 1], [.66, 2], [.84, 8], [.89, 6], [.92, 7], [1, 0]]; // share of each roof kind, judged from satellite views
 
-// Balconies start above the shop front of a bank: extra height in metres over the usual three.
+// Balconies start above the bank or grocery storefront: extra height in metres over the usual three.
 const bankFronts=branches.filter(b=>!/^(totem|plate)/.test(b[1])).map(([,,x,z,a,w,h,o,,,ground])=>[x,z,a,w,ground+h+.3+(o.lift??0)+(o.two?2.8:0)]);
 function overShop(x,z,half,ground) {
+  if(marketWall(x,z,half+1)) return 3;
+  for(const [id,,,,X,Z,deg,w] of stores) {
+    const dx=x-X, dz=z-Z;
+    if(Math.abs(dx)>30 || Math.abs(dz)>30) continue;
+    const a=deg*Math.PI/180;
+    if(Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<3.5 && Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<w/2+half)
+      return id==="saburtalo" || id==="vake" ? 6 : 3;
+  }
   for(const [X,Z,a,w,top] of bankFronts) {
     const dx=x-X, dz=z-Z;
     if(Math.abs(dx)<40 && Math.abs(dz)<40 && Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<3.5 && Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<w/2+half) return Math.max(0,Math.ceil((top-ground-3)/3)*3);
@@ -443,7 +454,7 @@ export function buildFlat(T, X, crossingHeight) {
   for (const [n, p] of X.pitch.entries()) { const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
   const pavement=drape(T,P,I,S,Q,0,0);
   // Paved station approaches sit between the base paving and footways.
-  if(X.pave) for(const [kind,ring] of yards) for(const face of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(...p)),[])) {
+  if(X.pave) for(const [kind,ring] of [...yards,...marketPaving]) for(const face of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(...p)),[])) {
     clipToTerrain(T,face.map(i=>ring[i]),part=>{
       const first=nv, up=kind===9?.28:.255;
       for(const [x,z] of part) v(x,z,up,0,kind);

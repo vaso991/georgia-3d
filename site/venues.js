@@ -1,3 +1,5 @@
+import {buildGrocers,goodwillPlaces,agrohubPlaces} from './grocers.js';
+import {shells,storeRings} from './data/grocers.js';
 // McDonald's, KFC, Wendy's and the shopping centres of the city.
 // Shaped from aerial views and street panoramas; heights and roof plant are approximate.
 import * as THREE from 'three';
@@ -69,24 +71,28 @@ const badge=(k,name,u,y,v,w)=>sign(k,name,{M:arches,girl,kfc:bucketFace}[name],u
 
 export function venueBoards() {
   const size=2048, canvas=document.createElement('canvas'), pos=[], uv=[], slots=new Map();
-  canvas.width=canvas.height=size;
+  canvas.width=size;
   const c=canvas.getContext('2d');
   let x=0, y=0;
   // Badges first: they need more detail than lettering. Street names come last and are the smallest.
-  const row=key=>['M','girl','kfc'].includes(key)?190:key.startsWith('bank-')?96:key.startsWith('street-')?30:62;
+  const row=key=>key.startsWith('market-pane-')?144:['M','girl','kfc'].includes(key)?190:key.startsWith('bank-')?96:key.startsWith('street-')?30:62;
   let H=0;
-  for(const [key,{draw,ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
+  for(const [key,{ratio}] of [...art].sort((p,q)=>row(q[0])-row(p[0]))) {
     const rowH=row(key), w=Math.round(Math.min(rowH===96?768:512,rowH*ratio)), h=Math.min(rowH,Math.round(w/ratio));
     if(x+w+2>size || rowH!==H) { x=0; y+=H+2; H=rowH; }
-    c.save(); c.translate(x,y); c.beginPath(); c.rect(0,0,w,h); c.clip(); draw(c,w,h); c.restore();
     slots.set(key,[x,y,w,h]); x+=w+2;
   }
-  if(y+H>size) console.warn('Venue sign atlas is full: '+(y+H));
+  // Size the canvas after packing so new landmarks cannot clip the final rows.
+  canvas.height=y+H;
+  for(const [key,[x,y,w,h]] of slots) {
+    const {draw}=art.get(key);
+    c.save(); c.translate(x,y); c.beginPath(); c.rect(0,0,w,h); c.clip(); draw(c,w,h); c.restore();
+  }
   for(const [key,q] of signs) {
     const [X,Y,w,h]=slots.get(key);
     for(const i of [0,1,2,0,2,3]) {
       pos.push(...q[i]);
-      uv.push((X+.5+(i===1||i===2?w-1:0))/size,1-(Y+h-.5-(i>1?h-1:0))/size);
+      uv.push((X+.5+(i===1||i===2?w-1:0))/size,1-(Y+h-.5-(i>1?h-1:0))/canvas.height);
     }
   }
   const g=new THREE.BufferGeometry(), map=new THREE.CanvasTexture(canvas);
@@ -575,7 +581,6 @@ function pixel(k,T) {
   walls(k,T,ring,top,4,(l,h,a,i,x,z)=>{
     k.box(l,5.6,.1,0,0,.03,glass,5).box(l+.2,.5,.6,0,5.5,.2,white);
     bays(l,3.35,(u,b,j)=>{ for(let f=0;f<7;f++) { const y=6+f*3.55, t=pick(x+j*3.1,z+f*1.7,6), c=t===0?0xdfe3e2:t===1?0x24323a:t===2?0x6f8f9d:0x466170; k.box(b-.34,3.2,.12,u,y+.17,.03+(t%3)*.05,c,t?5:0); k.box(b,.16,.3,u,y-.05,.1,white); } k.box(.16,h-5.8,.3,u-b/2,5.8,.1,white); });
-    if(turn(a,166)<12) { k.box(l*.94,1.3,.2,0,4.2,.15,0xf0f0ec); facadeText(k,'გუდვილი  GOODWILL','#d0202c',0,4.35,.3,17,.06); k.box(4,3.2,.3,0,0,.1,dark,5); }
     if(turn(a,-104)<12) facadeText(k,'PIXEL','#ffffff',0,h-3.4,.4,8,.3);
   },99);
   const [cx,cz]=middle(ring); k.at(cx,cz,-14*RAD,top).box(20,3.2,18,0,0,0,0xa79f92).box(22,.3,20,0,3.2,0,0xbdb5a7); plant(k,ring,top,14,(x,z)=>Math.hypot(x-cx,z-cz)>15);
@@ -751,6 +756,7 @@ const food={kind:' · Restaurant'}, centre={kind:' · Shopping centre'};
 const near=1500, mc='მაკდონალდსი|McDonalds fast food restaurant ', kf='ქეი ეფ სი|Kentucky Fried Chicken fast food restaurant ', we='ვენდის|Wendys fast food restaurant ', ml='სავაჭრო ცენტრი|shopping mall centre ';
 const spot=(name,words,x,z,d,note,h,deg)=>[name,words,x,z,d,note,h,deg*RAD,500,food];
 export const venuePlaces=[
+  ...goodwillPlaces,...agrohubPlaces,
   ...[['26 May Square',-3423,1243,-104],['Isani',1714,5154,-60],['Tsereteli Avenue',-2671,251,60],['Balanchine Street',-3599,-6346,60],['Airport Highway',8713,4586,20],['Rustavi Highway',3001,6738,-40],['Embankment',-3795,-78,150],['Didube',-2929,-2194,180],['Dighomi',-4206,-4969,-50],['Dadiani Street',-1976,-493,75],['Kakheti Highway',6585,4732,172]].map(([n,x,z,a])=>spot('McDonald’s · '+n,mc+n,x,z,55,'Restaurant with its own forecourt.',5,a)),
   ...[['Rustaveli',-2499,2939,130],['Marjanishvili',-1910,2264,50],['City Mall Gldani',-437,-6702,-150],['Vake',-4384,2300,138],['Saakadze Square',-3688,596,124],['Vazha-Pshavela VI block',-7459,624,8],['Vazha-Pshavela Avenue',-6055,505,188]].map(([n,x,z,a])=>spot('McDonald’s · '+n,mc+n,x,z,n==='Vake'?18:26,'Restaurant at street level.',4,a)),
   ...[['Gamrekeli Street',-4149,941,100],['Goodwill Dighomi',-4545,-6545,-90],['Dadiani Street',-1678,538,-69],['Lubliana Street',-3772,-4940,90],['Saakadze Square',-3614,722,113],['Tbilisi Sea',4866,1976,32],['Isani Mall',1785,5192,75],['Vake',-4030,2344,166],['Gldani Plaza',-154,-7081.5,112]].map(([n,x,z,a])=>spot('KFC · '+n,kf+n,x,z,n==='Gldani Plaza'?22:26,'Restaurant at street level.',4,a)),
@@ -761,7 +767,7 @@ export const venuePlaces=[
   ['City Mall Saburtalo','სითი მოლი საბურთალო|'+ml+'McDonalds KFC Wendys',-6851,680,260,'Shopping centre behind folded glass fins; McDonald’s, KFC and Wendy’s are inside.',18,3.2,2200,centre],
   ['City Mall Gldani','სითი მოლი გლდანი|'+ml+'McDonalds KFC',-477,-6641,190,'Shopping centre near Akhmeteli Theatre; McDonald’s and KFC are inside.',12,-2.6,2000,centre],
   ['Hualing Tbilisi Sea Plaza','ჰუალინგი თბილისის ზღვა|'+ml+'Tbilisi Sea Plaza',3305,2385,420,'Wholesale and shopping centre, about 500 metres long.',17,.55,2600,centre],
-  ...[['Karvasla','ქარვასლა',-1460,1210,150,21,-70,'Shopping centre near Station Square.'],['Pixel Centre','პიქსელი',-4147,2346,110,31,150,'Glass office and shopping block with Goodwill.'],['Merani','მერანი',-2240,3085,110,18,140,'Shopping centre on Rustaveli Avenue.'],['Istanbul Mall','სტამბოლი მოლი',-2438,585,70,12,-25,'Shopping centre by the Dinamo Arena.'],['Didube Plaza','დიდუბე პლაზა',-3282,-925,170,15,113,'Shopping centre on Tsereteli Avenue.'],['Gldani Plaza','გლდანი პლაზა',-172,-7091,110,13,57,'Shopping centre with KFC.'],['Gldani Mall','გლდანი მოლი',-344,-6891,120,14,100,'Shopping centre by Akhmeteli Theatre Metro.'],['Varketili Mall','ვარკეთილი მოლი',4139,4374,130,14,150,'Shopping centre near Varketili Metro.'],['Dighomi Mall','დიღომი მოლი',-3280,-3565,85,20,-70,'Shopping centre on Beliashvili Street.'],['Axis Palace','აქსის პალასი',-4231,955,130,8,20,'Shops between the street blocks.'],['Isani Mall','ისანი მოლი',1756,5214,130,11,-79,'Shopping centre near Isani Metro, with KFC.'],['Samgori Mall','სამგორი მოლი',2830,4906,110,10,20,'Shopping centre by Samgori Metro.'],['Homemart Vake','ჰომმარტი',-5200,2055,95,14,-13,'Shopping centre with Carrefour and Wendy’s.'],['Goodwill Dighomi','გუდვილი დიღომი',-4498,-6562,190,10,-80,'Hypermarket with KFC.'],['Ideal Trade Center','იდეალი',-4193,-5020,120,13,-90,'Shopping centre beside McDonald’s in Dighomi.'],['Golden Ark','ოქროს კიდობანი',-2247,751,80,11,29,'Shopping centre near the Dinamo Arena.'],['Kidobani','კიდობანი',-2306,643,90,13,118,'Shopping centre near the Dinamo Arena.'],['Tbilisi Central Mall','თბილისი ცენტრალი',-1724,1006,170,18,-60,'Shops in the railway station building.']].map(([n,ka,x,z,d,h,a,t])=>[n,ka+'|'+ml+n,x,z,d,t,h,a*RAD,near,centre])
+  ...[['Karvasla','ქარვასლა',-1460,1210,150,21,-70,'Shopping centre near Station Square.'],['Pixel Centre','პიქსელი',-4147,2346,110,31,150,'Glass office and shopping block with Goodwill.'],['Merani','მერანი',-2240,3085,110,18,140,'Shopping centre on Rustaveli Avenue.'],['Istanbul Mall','სტამბოლი მოლი',-2438,585,70,12,-25,'Shopping centre by the Dinamo Arena.'],['Didube Plaza','დიდუბე პლაზა',-3282,-925,170,15,113,'Shopping centre on Tsereteli Avenue.'],['Gldani Plaza','გლდანი პლაზა',-172,-7091,110,13,57,'Shopping centre with KFC.'],['Gldani Mall','გლდანი მოლი',-344,-6891,120,14,100,'Shopping centre by Akhmeteli Theatre Metro.'],['Varketili Mall','ვარკეთილი მოლი',4139,4374,130,14,150,'Shopping centre near Varketili Metro.'],['Dighomi Mall','დიღომი მოლი',-3280,-3565,85,20,-70,'Shopping centre on Beliashvili Street.'],['Axis Palace','აქსის პალასი',-4231,955,130,8,20,'Shops between the street blocks.'],['Isani Mall','ისანი მოლი',1756,5214,130,11,-79,'Shopping centre near Isani Metro, with KFC.'],['Samgori Mall','სამგორი მოლი',2830,4906,110,10,20,'Shopping centre by Samgori Metro.'],['Homemart Vake','ჰომმარტი',-5200,2055,95,14,-13,'Shopping centre with Carrefour and Wendy’s.'],['Ideal Trade Center','იდეალი',-4193,-5020,120,13,-90,'Shopping centre beside McDonald’s in Dighomi.'],['Golden Ark','ოქროს კიდობანი',-2247,751,80,11,29,'Shopping centre near the Dinamo Arena.'],['Kidobani','კიდობანი',-2306,643,90,13,118,'Shopping centre near the Dinamo Arena.'],['Tbilisi Central Mall','თბილისი ცენტრალი',-1724,1006,170,18,-60,'Shops in the railway station building.']].map(([n,ka,x,z,d,h,a,t])=>[n,ka+'|'+ml+n,x,z,d,t,h,a*RAD,near,centre])
 ];
 
 // Full list for a search by brand or for shopping centres; other searches use the common index.
@@ -772,10 +778,12 @@ const groups=[
   [['mall','malls','shopping mall','shopping malls','shopping centre','shopping center','მოლი','სავაჭრო ცენტრი']]
 ];
 export function venueList(query) {
+  if(['goodwill','good will','გუდვილი','გუდვილ'].includes(query)) return goodwillPlaces;
+  if(['agrohub','agro hub','აგროჰაბი','აგროჰაბ'].includes(query)) return agrohubPlaces;
   const group=groups.find(([words])=>words.includes(query));
   if(!group) return [];
   const [,brand]=group, own=p=>p[9]===food, named=p=>p[1].includes(brand);
-  if(!brand) return venuePlaces.filter(p=>!own(p));
+  if(!brand) return venuePlaces.filter(p=>p[9]===centre || p===goodwillPlaces[0]);
   // Restaurants inside a shopping centre come last, under the name of the centre.
   const shops=venuePlaces.filter(p=>own(p) && p[0].replace(/[’']/g,'').startsWith(brand));
   return [...shops,...venuePlaces.filter(p=>!own(p) && named(p) && /inside|food court/.test(p[5]) && !shops.some(s=>s[0].endsWith(p[0])))];
@@ -784,10 +792,10 @@ export function venueList(query) {
 const each=([,x0,z0,x1,z1,,n],fn)=>{for(let i=0;i<n;i++){const t=n>1?i/(n-1):0;fn(x0+(x1-x0)*t,z0+(z1-z0)*t,i);}};
 export const venueCars=[];
 for(const row of rows) each(row,(x,z,i)=>{ if(pick(x,z,9)) venueCars.push([x,z,row[5]+(pick(z,x,2)&&i%3===0?PI:0)]); });
-export const venueWalls=[...Object.values(outlines),Array.from({length:20},(_,i)=>[ramp[0]+Math.cos(i*PI/10)*RAMP,ramp[1]+Math.sin(i*PI/10)*RAMP]),Array.from({length:14},(_,i)=>[6419+Math.cos(i*PI/7)*5.4,4497+Math.sin(i*PI/7)*5.4])];
+export const venueWalls=[...Object.values(shells),...storeRings(.52),...Object.values(outlines),Array.from({length:20},(_,i)=>[ramp[0]+Math.cos(i*PI/10)*RAMP,ramp[1]+Math.sin(i*PI/10)*RAMP]),Array.from({length:14},(_,i)=>[6419+Math.cos(i*PI/7)*5.4,4497+Math.sin(i*PI/7)*5.4])];
 
 // Trees keep clear of the windows of these restaurants.
-export const venueFronts=fronts.map(([,x,z,a,w])=>[[-w/2,0],[w/2,0],[w/2,10],[-w/2,10]].map(p=>offset(x,z,a,...p)));
+export const venueFronts=storeRings(12,1.5).concat(fronts.map(([,x,z,a,w])=>[[-w/2,0],[w/2,0],[w/2,10],[-w/2,10]].map(p=>offset(x,z,a,...p))));
 
 export function buildVenues(k,T) {
   signs.length=0; art.clear();
@@ -800,6 +808,7 @@ export function buildVenues(k,T) {
   for(const f of fronts) storefront(k,T,f);
   tbilisiMall(k,T); eastPoint(k,T); cityMall(k,T); cityMallGldani(k,T); hualing(k,T); karvasla(k,T); pixel(k,T); merani(k,T);
   istanbul(k,T); didubePlaza(k,T); gldaniPlaza(k,T); varketiliMall(k,T); dighomiMall(k,T); axis(k,T); isaniMall(k,T); homemart(k,T); goodwill(k,T); ideal(k,T); goldenArk(k,T);
+  buildGrocers(k,T,sign);
   plainCentre(k,T,'kidobani',{h:12.6,floors:3,wall:0xdfe0dc,title:'კიდობანი  KIDOBANI',facing:118,colour:'#c5202c'});
   plainCentre(k,T,'navne',{h:10.4,floors:3,wall:0xc9c4b8,title:'ნავნე  NAVNE',facing:57,colour:'#2b2b2b'});
   plainCentre(k,T,'eurasia',{h:12,floors:3,wall:0xc7b7a2,roof:0x9b4b3f,title:'ევრაზია  EURASIA',facing:-123,colour:'#8e2430'});

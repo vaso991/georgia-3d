@@ -1,5 +1,6 @@
 // Sculptural details are stylized for the city viewer. Dimensions are in metres.
 import * as THREE from 'three';
+import {write} from './venues.js';
 
 const tau = 2 * Math.PI, stone = 0xc8bfb0, bronze = 0x465956, patina = 0x647872;
 const gold = 0xf1b937, ochre = 0xbc771b, glint = 0xffda68;
@@ -27,9 +28,9 @@ function sweep(k, color, points, n = 10) {
   k.quads([cap(0), ...rows, cap(rows.length-1)], color);
 }
 
-function slab(k, color, outline, thickness) {
+function slab(k, color, outline, thickness, material=0) {
   const shape = new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x,y)));
-  k.add(new THREE.ExtrudeGeometry(shape, {depth:thickness, bevelEnabled:false}).translate(0,0,-thickness/2), color);
+  k.add(new THREE.ExtrudeGeometry(shape, {depth:thickness, bevelEnabled:false}).translate(0,0,-thickness/2), color,material);
 }
 
 export function chronicle(k) {
@@ -152,7 +153,8 @@ export function aragvians(k) {
 }
 
 // Horses face local -X. The king's horse stands, Saint George's rears.
-function equestrian(k, saint) {
+function equestrian(k, rider) {
+  const saint=rider==='george', david=rider==='david';
   const metal=saint?gold:bronze, high=saint?glint:patina, low=saint?ochre:0x334442;
   const body=(...args)=>oval(k,metal,...args);
   const limb=points=>sweep(k,metal,points);
@@ -177,23 +179,37 @@ function equestrian(k, saint) {
       .beam([-3.21,chest+.86,s*.32],[-1.92,chest+.19,s*.82],.042,low)
       .beam([-1.92,chest+.19,s*.82],[-.64,4.18,.58],.045,low);
     const z=s*.47, h=saint ? .52 : 0, x=2.15+s*.21;
-    limb([[1.36,rump,z,.61],[1.04,rump-.67,z,.43],[x-.38,1.05-h*.55,z,.24],
+    if (david && s>0) {
+      // The near hind hoof swings forward under the belly.
+      limb([[1.36,rump,z,.61],[.95,2.04,z,.41],[1.36,1.12,z,.22],[.59,.64,z,.14],[.49,.4,z,.19]]);
+      body(.46,.31,z,.24,.17,.21,.93);
+    } else {
+      limb([[1.36,rump,z,.61],[1.04,rump-.67,z,.43],[x-.38,1.05-h*.55,z,.24],
       [x,.32,z,.15],[x-.07,.13,z,.22]]);
-    body(x-.13,.14,z,.31,.17,.24);
+      body(x-.13,.14,z,.31,.17,.24);
+    }
     if (saint) {
       limb([[-1.46,chest,z,.46],[-2.59,3.81+s*.15,z,.29],[-3.49,3.27+s*.35,z,.14],[-3.67,3.01+s*.35,z,.19]]);
       body(-3.72,2.99+s*.35,z,.26,.16,.2,.72);
     } else {
-      const u=-1.33+s*.23;
-      limb([[-1.5,2.74,z,.42],[u-.19,1.79,z,.31],[u,1.34,z,.23],[u+.23,.43,z,.14],[u+.14,.14,z,.21]]);
-      body(u+.08,.14,z,.29,.15,.24);
+      if (david && s>0) {
+        limb([[-1.46,2.76,z,.43],[-1.78,2.12,z,.36],[-2.84,2.28,z,.22],
+          [-2.89,1.47,z,.14],[-2.8,1.19,z,.18]]);
+        body(-2.76,1.06,z,.25,.17,.21,1.07);
+      } else {
+        const u=-1.33+s*.23;
+        limb([[-1.5,2.74,z,.42],[u-.19,1.79,z,.31],[u,1.34,z,.23],[u+.23,.43,z,.14],[u+.14,.14,z,.21]]);
+        body(u+.08,.14,z,.29,.15,.24);
+      }
     }
     // Saddlecloth, bent knee and boot.
     oval(k,low,.18,2.96,s*.76,.99,.78,.18);
     limb([[.12,3.69,s*.41,.38],[-.88,3.15,s*.94,.31],[-.53,2.16,s*.99,.18]]);
     body(-.7,2.13,s*.99,.39,.16,.2);
   }
-  limb([[2.09,rump+.34,0,.25],[2.96,rump+.39,0,.23],[3.43,rump+.12,0,.19],
+  if (david) {
+    sweep(k,low,[[2.05,3.18,0,.23],[2.56,2.92,0,.26],[2.64,2.1,0,.34],[2.79,1.68,0,.08]]);
+  } else limb([[2.09,rump+.34,0,.25],[2.96,rump+.39,0,.23],[3.43,rump+.12,0,.19],
     [3.56,rump-.98,0,.24],[3.93,rump-1.27,0,.07]]);
   limb([[.07,3.28,0,.73,.72],[.06,4.06,0,.49,.58],[-.12,4.95,0,.58,.83],[-.22,5.26,0,.33]]);
   body(-.28,5.68,0,.45,.57,.44);
@@ -216,6 +232,24 @@ function equestrian(k, saint) {
       k.sub(0,0,s*.37,0,()=>slab(k,gold,[[-1.61,.22],[-2.11,1.75],[-.96,1.49],[.05,.39]],.17));
       k.beam([-3.86,1,-.94+s*.16],[-4.15,1.46,-.94+s*.33],.07,gold);
     }
+  } else if (david) {
+    // Bent elbow, raised index finger and the roll held across the reins.
+    limb([[-.11,4.94,-.62,.32],[-.93,5.48,-1.03,.23],[-1.14,6.45,-1.13,.15]]);
+    body(-1.16,6.56,-1.13,.21,.23,.17);
+    k.beam([-1.23,6.58,-1.17],[-1.29,6.99,-1.17],.062,high,8)
+      .beam([-1.18,6.5,-1.06],[-1.35,6.67,-.87],.073,metal);
+    limb([[-.1,4.95,.63,.32],[.05,4.28,.99,.24],[-.71,4.2,.69,.16]]);
+    body(-.73,4.21,.69,.21,.16,.18);
+    k.beam([-1.24,4.22,.52],[-.3,4.24,.87],.095,high,10);
+    sweep(k,low,[[.08,5.18,0,.16,.65],[.64,4.91,0,.2,.88],[.91,3.91,0,.2,.85],[1.4,3.41,0,.12,.69]]);
+    for(const side of [-1,1]) {
+      oval(k,low,-.57,5.79,side*.24,.11,.048,.09);
+      k.beam([-.3,5.95,side*.39],[-.12,5.44,side*.47],.055,high);
+      k.beam([-.4,5.03,side*.66],[-.65,4.67,0],.047,high);
+    }
+    oval(k,low,-.62,5.32,0,.24,.32,.28);
+    k.cyl(.42,.46,.23,-.23,6.07,0,high,14).cyl(.07,.07,.25,-.23,6.29,0,high,8);
+    for(let i=0;i<10;i++) k.cyl(.018,.095,.18,-.23+.36*Math.cos(i*tau/10),6.28,.36*Math.sin(i*tau/10),high,6);
   } else {
     limb([[-.1,4.96,-.6,.32],[-.31,5.94,-.84,.23],[-.47,6.88,-.84,.15]]);
     body(-.5,7.08,-.84,.18,.34,.13,.19);
@@ -226,10 +260,21 @@ function equestrian(k, saint) {
   }
 }
 
+// Dighomi, Marshal Gelovani Avenue (41.76156 N, 44.76862 E).
+// Profile reference https://equestrianstatue.org/wp-content/uploads/2016/04/IMG_0154-2-419x630-1.jpeg
+export function davidTheBuilder(k) {
+  // The front faces +Z. Only the sides flare, keeping the inscription vertical.
+  slab(k,0x687477,[[-1.53,-1],[1.53,-1],[2.19,6.25],[-2.19,6.25]],6.1,1);
+  k.box(3.2,.21,5.7,0,6.25,0,0x87908b).box(2.45,.12,5.28,0,6.46,0,bronze);
+  write(k,'დავით აღმაშენებელი','#232926','',0,5.01,3.065,3.85,.46);
+  write(k,'DAVID THE BUILDER','#232926','',0,4.54,3.065,3.47,.35,'Georgia');
+  k.sub(0,6.58,.22,Math.PI/2,()=>equestrian(k,'david'));
+}
+
 export function gorgasali(k) {
   k.box(9,6.2,5.7,0,-2,0,stone,1).box(8.5,1.98,5.25,0,4.2,0,0xd2cbbb,1)
     .box(7.4,.45,3.6,0,6.18,0,0x655f58);
-  k.sub(0,6.63,0,0,()=>equestrian(k,false));
+  k.sub(0,6.63,0,0,()=>equestrian(k,'vakhtang'));
 }
 
 export function freedom(k) {
@@ -246,7 +291,7 @@ export function freedom(k) {
       oval(k,gold,s*1.51,29.84,1.93,.24,.24,.16);
     }
   });
-  k.sub(0,33.13,0,0,()=>equestrian(k,true));
+  k.sub(0,33.13,0,0,()=>equestrian(k,'george'));
 }
 
 export function victory(k) {
