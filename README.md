@@ -20,6 +20,10 @@ The surroundings of all 23 stations are modelled in more detail: forecourts, mar
 
 Station buildings are in `site/stations.js`, entrances and signs in `site/metro.js`. The detailed surroundings are in `site/areas.js`, with outlines and parking rows in `site/data/stationareas.js`; yards and small shops there were traced against aerial views and compared with street panoramas. Mapped data in `site/data/metro.js` uses OpenStreetMap contributors’ Georgia extract via Geofabrik (ODbL). Entrance positions and nearby buildings were compared with Yandex Maps and Google satellite views, which added four entrances and three small buildings. Shapes follow photographs on Wikimedia Commons. No map tiles or photographs are included. Coordinates are local metres; heights, paving and artwork are approximate. The 300 Aragveli pavilion also uses the [Tbilisi Architecture Archive description](https://taa.net.ge/en/archive-geo/metro-station-300-aragveli/).
 
+Search for **McDonald's**, **KFC** or **Wendy's** to list every modelled restaurant, or **mall** for 23 shopping centres. Georgian names work too. Restaurants inside a shopping centre appear under the name of the centre. Tbilisi Outlet Village lies east of the modelled area.
+
+Restaurant and shopping centre models are in `site/venues.js`; outlines, paving and parking rows are in `site/data/venues.js`. Outlines start from OpenStreetMap contributors (ODbL) and were corrected against Google satellite views and street panoramas. No imagery is included. Heights, colours, roof plant, shop fronts and parked cars are approximate, and brand names and emblems are simplified drawings that identify the places.
+
 Search for **Tbilisi Reservoir Memorial** to visit the Chronicle of Georgia. Search for **Museum of Ethnography** or **Tropical Greenhouse** and select **Walk inside**. Press Escape to return to flight.
 
 The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**. Try the time slider after sunset. **Mtatsminda Park** includes five additional rides. **Lilo Mall** includes a new eastern terrain strip and market aisles.

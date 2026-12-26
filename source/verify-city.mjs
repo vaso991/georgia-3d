@@ -15,6 +15,8 @@ const {metroWall,metroStep,cuts,nearestCuts,buildMetro}=await import('../site/me
 const {stations,links,replace}=await import('../site/data/metro.js');
 const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
+const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
+const {buildVenues,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {attributes} = await import('../site/data/mapped.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
@@ -25,7 +27,7 @@ const output = process.argv[2];
 const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
 let count=0, matches=0;
-const replacements=new Set(), swaps=[...replace,...replaced.map(p=>[...p,.12])];
+const replacements=new Set(), swaps=[...replace,...[...replaced,...venueShells].map(p=>[...p,.12])];
 for(const [i,n] of meta.files.entries()){
   const before=count;
   for(const c of readChunks(await unpack(read('b'+i+'.txt')),meta)){
@@ -89,10 +91,31 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
   buildMetro(kit,T);
   for(const values of [kit.pos,kit.col,kit.mat,kit.gpos]) assert(values.length && values.every(Number.isFinite));
 }
-// Vehicles in the station yards stay clear of carriageways and walls.
+// Restaurants and shopping centres build cleanly and can be found by name.
 {
-  assert(parkedCars.length>100 && areaWalls.every(w=>w.length>3 && w.flat().every(Number.isFinite)));
-  const parked=parkedCars.map(([x,z,a])=>[x,z,a,2]);
+  const {Kit}=await import('../site/landmarks.js'), kit=new Kit(T);
+  buildVenues(kit,T);
+  for(const values of [kit.pos,kit.col,kit.mat]) assert(values.length && values.every(Number.isFinite));
+  assert.equal(new Set(venuePlaces.map(p=>p[0])).size,venuePlaces.length);
+  for(const brand of ['McDonald’s','KFC','Wendy’s']) assert(venuePlaces.filter(p=>p[0].startsWith(brand)).length>8);
+  for(const p of venuePlaces) assert(PLACES.includes(p) && p[2]>T.x0 && p[2]<T.x1 && p[3]>T.z0 && p[3]<T.z1);
+  for(const [name,ring] of Object.entries(venueOutlines)) {
+    if(name==='mRustaveli') continue; // Keeps its mapped walls.
+    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) {
+      if(r.br[i] || r.br[i-1]) continue;
+      for(const [x,z] of ring) {
+        const ax=r.c[3*i-3], az=r.c[3*i-1];
+        if(Math.abs(ax-x)>400 || Math.abs(az-z)>400) continue;
+        const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
+        assert(Math.hypot(ax+t*dx-x,az+t*dz-z)>r.w/2,`${name} stands on a road at ${x},${z}`);
+      }
+    }
+  }
+}
+// Vehicles in the station and shopping yards stay clear of carriageways and walls.
+{
+  assert(parkedCars.length>100 && venueCars.length>500 && [...areaWalls,...venueWalls].every(w=>w.length>3 && w.flat().every(Number.isFinite)));
+  const parked=[...parkedCars,...venueCars].map(([x,z,a])=>[x,z,a,2]);
   for(const [kind,x0,z0,x1,z1,a,n] of rows) if(kind!=='car') for(let i=0;i<n;i++) {
     const t=n>1?i/(n-1):0; parked.push([x0+(x1-x0)*t,z0+(z1-z0)*t,a,kind==='coach'?5.5:kind==='bus'?6:2.6]);
   }

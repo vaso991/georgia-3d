@@ -2,6 +2,7 @@
 // Shaped from aerial views, street panoramas and public photographs. Heights are approximate.
 import * as THREE from 'three';
 import {shops, outlines, rows, kiosks, stalls, lamps, fronts, oval, vazhaSite, vents} from './data/stationareas.js';
+import {fronts as venueFronts} from './data/venues.js';
 
 const PI=Math.PI, glass=0x35505f, steel=0x4b555b, white=0xecebe5, stone=0xcfc7b7, concrete=0xa3a4a1, asphaltTop=.27;
 const paints=[0xa8362f,0x34618c,0xc29238,0x3f7557,0x5f4e78,0xc9c6bc,0x2b3238,0xae5f36];
@@ -388,7 +389,12 @@ function furniture(k,T) {
   for(const [x,z,h] of lamps) lamp(k,T,x,z,h);
   for(const [x,z,a,l] of fronts) {
     const n=Math.max(1,Math.round(l/4.6));
-    for(let i=0;i<n;i++) shopBay(k,T,x,z,a,(i+.5-n/2)*l/n,l/n,true);
+    for(let i=0;i<n;i++) {
+      const u=(i+.5-n/2)*l/n, p=offset(x,z,a,u,0);
+      // Named restaurants bring their own shop front.
+      if(venueFronts.some(([,X,Z,A,w])=>{ const dx=p[0]-X, dz=p[1]-Z; return Math.cos(a-A)>.9 && Math.abs(dx*Math.sin(A)+dz*Math.cos(A))<2 && Math.abs(dx*Math.cos(A)-dz*Math.sin(A))<w/2+l/n/2; })) continue;
+      shopBay(k,T,x,z,a,u,l/n,true);
+    }
   }
 }
 function stationBlocks(k,T) {

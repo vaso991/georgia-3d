@@ -1,5 +1,6 @@
 import {metroBoards,metroPlaces,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
+import {venueBoards,venueCars,venueList} from './venues.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
@@ -276,6 +277,11 @@ function search(v) {
     found=metroPlaces.map(p=>({a:p[0],b:p[1].split('|')[0]+' · '+p[5],go:()=>goPlace(p)}));
     return draw();
   }
+  const venues=venueList(q);
+  if(venues.length) {
+    found=venues.map(p=>({a:p[0],b:p[1].split('|')[0]+p[9].kind,go:()=>goPlace(p)}));
+    return draw();
+  }
   for (const e of index) { const i = e.k.indexOf(q); if (i >= 0) o.push([i === 0 ? 0 : e.k[i - 1] === ' ' ? 1 : 3, e]); } o.sort((a, b) => a[0] + a[1].w - b[0] - b[1].w); found = o.slice(0, 12).map(x => x[1]);
   const m = q.match(/^(.*?)[\s,]+(\d+\S*)$/) || q.match(/^(\d+\S*)[\s,]+(.*)$/)?.map((x, i, a) => i ? a[3 - i] : x);
   if (m) { const ids = new Set(); names.addr.s.forEach((s, i) => { if (s && norm(s).includes(m[1])) ids.add(i); }); const al = index.filter(e => e.t === 1 && e.k.includes(m[1])).slice(0, 4).map(e => e.ka).filter(Boolean); names.addr.s.forEach((s, i) => { if (al.includes(s)) ids.add(i); });
@@ -545,8 +551,8 @@ async function trees(img, X) {
       }
     }
   }
-  // Cars in the yards and squares around the metro stations.
-  for(const [x,z,a] of parkedCars) {
+  // Cars around the metro stations, restaurants and shopping centres.
+  for(const [x,z,a] of [...parkedCars,...venueCars]) {
     if(!seatCar(mm,(X,Z)=>T.at(X,Z)+.27,x,z,Math.sin(a),Math.cos(a),.97+rnd()*.06,.97+rnd()*.15,.92+rnd()*.15)) continue;
     const key=Math.floor(x/220)+','+Math.floor(z/220);
     if(!pk.has(key)) pk.set(key,[]);
@@ -633,8 +639,8 @@ async function start() {
   roads = readRoads(await rd); railMask(roads); names = JSON.parse(new TextDecoder().decode(await nm)); say('Laying out the streets', .4); await breathe();
   for (const c of [...roadCells(roads), { ox: 0, oz: 0, sq: 1 }, { ox: 0, oz: 0, sq: 2 }]) { const d = c.sq === 2 ? buildFlat(T, await ex, crossingSampler(roads,(await ex).cross)) : c.sq ? buildSquares(T) : buildRoads(c.list, T, c.ox, c.oz, recordSurface), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('aR', new THREE.BufferAttribute(d.inf, 4)); g.setAttribute('aS', new THREE.BufferAttribute(d.siz, 2)); g.setIndex(new THREE.BufferAttribute(d.idx, 1)); g.computeVertexNormals(); const m = new THREE.Mesh(g, roadM); m.position.set(c.ox, 0, c.oz); m.receiveShadow = true; m.userData.minor = c.minor; g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(function () { this.array = null; }); scene.add(m); roadMeshes.push(m); }
   scene.add(metroBoards(T));
-  const L = buildLandmarks(T, meta), lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(L.pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(L.col, v => Math.min(255, v * 255 + .5)), 3, true)); lg.setAttribute('aM', new THREE.BufferAttribute(L.mat, 3)); lg.computeVertexNormals(); const lm = new THREE.Mesh(lg, lmM); lm.castShadow = lm.receiveShadow = true; const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(L.glass, 3)); gg.computeVertexNormals(); scene.add(lm, new THREE.Mesh(gg, glassM)); const up = buildUpright(T, await ex), ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(up.pos, 3)); ug.setAttribute('color', new THREE.BufferAttribute(up.col, 3)); ug.setAttribute('aM', new THREE.BufferAttribute(up.mat, 3)); ug.computeVertexNormals(); const um = new THREE.Mesh(ug, lmM); um.receiveShadow = true; scene.add(um); cables(); traffic();
-  hoods = names.search.filter(s => s[4] === 0); const kn = ['Neighbourhood', 'Street']; index = [...PLACES.map(p => ({ a: p[0], b: p[1].split('|')[0] + (p[9]?.entries ? ' · Metro line '+p[9].line : ' · Landmark'), k: norm(p[0] + ' ' + p[1]), w: -1, go: () => goPlace(p) })), ...names.search.map(s => ({ a: s[0], b: [s[1] !== s[0] && s[1], s[4] < 2 ? kn[s[4]] : s[5][0].toUpperCase() + s[5].slice(1)].filter(Boolean).join(' · '), k: norm(s.slice(0, 2).join(' ') + ' ' + (s[4] < 2 ? s[5] : '')), t: s[4], ka: s[1], w: s[4] === 0 ? .2 : s[4] === 1 ? .4 : .5, go: () => { look(s[2], s[3], s[4] === 0 ? 1100 : s[4] === 1 ? 260 : 220); if (s[4] === 2) pin(s[2], s[3]); else pinM.visible = false; } }))];
+  const L = buildLandmarks(T, meta); scene.add(venueBoards()); const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(L.pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(L.col, v => Math.min(255, v * 255 + .5)), 3, true)); lg.setAttribute('aM', new THREE.BufferAttribute(L.mat, 3)); lg.computeVertexNormals(); const lm = new THREE.Mesh(lg, lmM); lm.castShadow = lm.receiveShadow = true; const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(L.glass, 3)); gg.computeVertexNormals(); scene.add(lm, new THREE.Mesh(gg, glassM)); const up = buildUpright(T, await ex), ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(up.pos, 3)); ug.setAttribute('color', new THREE.BufferAttribute(up.col, 3)); ug.setAttribute('aM', new THREE.BufferAttribute(up.mat, 3)); ug.computeVertexNormals(); const um = new THREE.Mesh(ug, lmM); um.receiveShadow = true; scene.add(um); cables(); traffic();
+  hoods = names.search.filter(s => s[4] === 0); const kn = ['Neighbourhood', 'Street']; index = [...PLACES.map(p => ({ a: p[0], b: p[1].split('|')[0] + (p[9]?.entries ? ' · Metro line '+p[9].line : p[9]?.kind || ' · Landmark'), k: norm(p[0] + ' ' + p[1]), w: -1, go: () => goPlace(p) })), ...names.search.map(s => ({ a: s[0], b: [s[1] !== s[0] && s[1], s[4] < 2 ? kn[s[4]] : s[5][0].toUpperCase() + s[5].slice(1)].filter(Boolean).join(' · '), k: norm(s.slice(0, 2).join(' ') + ' ' + (s[4] < 2 ? s[5] : '')), t: s[4], ka: s[1], w: s[4] === 0 ? .2 : s[4] === 1 ? .4 : .5, go: () => { look(s[2], s[3], s[4] === 0 ? 1100 : s[4] === 1 ? 260 : 220); if (s[4] === 2) pin(s[2], s[3]); else pinM.visible = false; } }))];
   for (const r of roads) if (r.id < 65535 && r.k < 5) for (let i = Math.min(6, r.m >> 1); i < r.m; i += 24) streets.push([names.names[r.id][0], r.c[i * 3], r.c[i * 3 + 1], r.c[i * 3 + 2]]);
   worship = names.search.filter(s => s[4] === 2 && /place of worship|church/.test(s[5]) && !/mosque|synagogue|jehovah|baptist|evangel|catholic/i.test(s[0])).map(s => [s[2], s[3]]); const files = meta.files.map((_, i) => bin(`b${i}.txt`)); files.forEach(p => p.catch(() => {}));
   let n = 0; for (let i = 0; i < files.length; i++) {
