@@ -6,7 +6,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 const {unpack,readChunks,readRoads,roundCorners,Terrain}=await import('../site/geo.js');
 const {buildLandmarks}=await import('../site/landmarks.js');
 const read=f=>readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8'), meta=JSON.parse(read('meta.json'));
-const T=new Terrain(meta,await unpack(read('terrain.txt'))), roads=readRoads(await unpack(read('roads.txt'))), sizes=[10,7,4,2], outlines=[];
+const T=new Terrain(meta,await unpack(read('terrain.txt')),await unpack(read('ground.txt'))), roads=readRoads(await unpack(read('roads.txt'))), sizes=[10,7,4,2], outlines=[];
 for(const size of sizes) {
   for(const r of roads) delete r.corners;
   roundCorners(roads,()=>size/10);

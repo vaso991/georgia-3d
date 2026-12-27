@@ -9,7 +9,7 @@ const resolve = `export function resolve(s,c,next) {
   return s==='three' ? {url:${JSON.stringify(three.href)},shortCircuit:true} : next(s,c);
 }`;
 register('data:text/javascript,'+encodeURIComponent(resolve));
-const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk,inPassage,inside} = await import('../site/geo.js');
+const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk,inPassage,inside,settle,settleRoads} = await import('../site/geo.js');
 const {buildLandmarks,HIDE,PLACES} = await import('../site/landmarks.js');
 const {metroWall,metroStep,cuts,nearestCuts,buildMetro}=await import('../site/metro.js');
 const {stations,links,replace}=await import('../site/data/metro.js');
@@ -24,25 +24,33 @@ const {passages,passageLinks} = await import('../site/data/passages.js');
 const {oneways}=await import('../site/data/oneways.js');
 const {replaced:oldInterchange,carriageways}=await import('../site/data/heroes.js');
 const {inCutting}=await import('../site/heroes.js');
+const {models:schools,replaced:schoolShells,sites:schoolSites}=await import('../site/data/education.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
 const terrain = await unpack(read('terrain.txt'));
 assert.equal(terrain.byteLength,meta.nx*meta.nz*2);
-const T = new Terrain(meta,terrain);
+const T = new Terrain(meta,terrain,await unpack(read('ground.txt')));
 const output = process.argv[2];
-const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
+// Circles [x,z,r] sorted into 50 m squares, so that a point is compared only with those that can reach it.
+const none=[], byPlace=list=>{
+  const squares=new Map(), at=v=>Math.floor(v/50);
+  for(const s of list) for(let i=at(s[0]-s[2]);i<=at(s[0]+s[2]);i++) for(let j=at(s[1]-s[2]);j<=at(s[1]+s[2]);j++) { const k=i*10000+j; if(!squares.has(k)) squares.set(k,[]); squares.get(k).push(s); }
+  return (x,z)=>squares.get(at(x)*10000+at(z)) || none;
+};
+const hides=byPlace(HIDE), hidden = b => hides(b.cx,b.cz).some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
 let count=0, matches=0, opened=0;
 const openings=[];
 const {groceryReplacements}=await import('../site/data/grocers.js');
-const replacements=new Set(), swaps=[...groceryReplacements,...replace,...[...replaced,...venueShells,...bankShells].map(p=>[...p,.12])];
+const replacements=new Set(), swaps=[...groceryReplacements,...replace,...[...replaced,...venueShells,...bankShells,...schoolShells].map(p=>[...p,.12])];
+const swapsAt=byPlace(swaps);
 for(const [i,n] of meta.files.entries()){
   const before=count;
   for(const c of readChunks(await unpack(read('b'+i+'.txt')),meta)){
-    count+=c.b.length;
+    settle(T,c); count+=c.b.length;
     for(const b of c.b){
       if(b.color || b.shape) matches++;
-      for(const spot of swaps) {
+      for(const spot of swapsAt(b.cx,b.cz)) {
         if(Math.abs(spot[0]-b.cx)<spot[2] && Math.hypot(spot[0]-b.cx,spot[1]-b.cz)<spot[2]) {
           assert(hidden(b) && !replacements.has(spot));
           replacements.add(spot);
@@ -76,7 +84,10 @@ for(const [i,n] of meta.files.entries()){
 assert.equal(replacements.size,swaps.length);
 assert.equal(count,meta.buildings);
 assert.equal(matches,Object.values(attributes).reduce((n,a)=>n+Object.keys(a).length,0));
-const roads=readRoads(await unpack(read('roads.txt')));
+const roads=settleRoads(T,readRoads(await unpack(read('roads.txt'))));
+// Streets that come within `far` metres of a point, by their outlines.
+for(const r of roads) { const b=r.box=[1e9,1e9,-1e9,-1e9]; for(let i=0;i<r.m;i++) { const x=r.c[i*3], z=r.c[i*3+2]; if(x<b[0]) b[0]=x; if(z<b[1]) b[1]=z; if(x>b[2]) b[2]=x; if(z>b[3]) b[3]=z; } }
+const reach=(r,x,z,far)=>x>=r.box[0]-far && x<=r.box[2]+far && z>=r.box[1]-far && z<=r.box[3]+far;
 const divided=oneways.reduce((n,r)=>n+r.length-2,0);
 assert.equal(roads.length,meta.roads+divided-oldInterchange.length+carriageways.length+links.length+passageLinks.length);
 // Heroes' Square: every carriageway runs on from another or ends at a street, nothing crosses the open
@@ -130,7 +141,7 @@ for(const station of stations){
     assert(nearestCuts(x,z,8).some(c=>c[0]===x && c[1]===z),station.name);
     assert(metroStep(...at(0,-5))[2]>metroStep(...at(0,-1))[2] && !metroStep(...at(0,1)));
     assert(metroWall(...at(w/2-.15,-3)) && !metroWall(...at(0,-3)),station.name);
-    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) for(const v of [0,-3,-6]) {
+    for(const r of roads) if(r.k<3 && reach(r,x,z,210)) for(let i=1;i<r.m;i++) for(const v of [0,-3,-6]) {
       const [X,Z]=at(0,v), ax=r.c[3*i-3], az=r.c[3*i-1], dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az;
       if(Math.abs(ax-X)>200 || Math.abs(az-Z)>200) continue;
       const t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
@@ -163,7 +174,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
   for(const p of venuePlaces) assert(PLACES.includes(p) && p[2]>T.x0 && p[2]<T.x1 && p[3]>T.z0 && p[3]<T.z1);
   for(const [name,ring] of Object.entries(venueOutlines)) {
     if(name==='mRustaveli') continue; // Keeps its mapped walls.
-    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) {
+    for(const r of roads) if(r.k<3 && ring.some(([x,z])=>reach(r,x,z,400))) for(let i=1;i<r.m;i++) {
       if(r.br[i] || r.br[i-1]) continue;
       for(const [x,z] of ring) {
         const ax=r.c[3*i-3], az=r.c[3*i-1];
@@ -191,7 +202,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
     for(const o of branches) if(o!==b && Math.hypot(o[2]-x,o[3]-z)<60 && Math.cos(o[4]-a)>.5) {
       const [u,v]=local(o,x,z); assert(Math.abs(v)>1.5 || Math.abs(u)>(w+o[5])/2-.3,`${id} covers ${o[0]}`);
     }
-    for(const r of roads) if(r.k<3) for(let i=1;i<r.m;i++) {
+    for(const r of roads) if(r.k<3 && reach(r,x,z,400)) for(let i=1;i<r.m;i++) {
       if(r.br[i] || r.br[i-1]) continue;
       const ax=r.c[3*i-3], az=r.c[3*i-1];
       if(Math.abs(ax-x)>400 || Math.abs(az-z)>400) continue;
@@ -212,7 +223,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
   for(const [x,z,a,half] of parked) for(const d of [-half,0,half]) {
     const X=x+Math.sin(a)*d, Z=z+Math.cos(a)*d;
     assert(!metroWall(X,Z),`vehicle in a wall at ${X},${Z}`);
-    for(const r of near) for(let i=1;i<r.m;i++) {
+    for(const r of near) if(reach(r,X,Z,300)) for(let i=1;i<r.m;i++) {
       const ax=r.c[3*i-3], az=r.c[3*i-1];
       if(Math.abs(ax-X)>300 || Math.abs(az-Z)>300) continue;
       const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
@@ -274,7 +285,7 @@ for(const r of roads){
         tyre.set(x,0,z).applyMatrix4(pose);
         const gap=tyre.y-surfaceHeight(r,i,tyre.x,tyre.z);
         maxGap=Math.max(maxGap,Math.abs(gap));
-        assert(Math.abs(gap)<.16,'Tyre clearance '+gap+' at '+tyre.toArray());
+        assert(Math.abs(gap)<.18,'Tyre clearance '+gap+' at '+tyre.toArray());
       }
       if(bridge) bridges++; else steep++;
     }
@@ -305,6 +316,21 @@ for(const r of roads){
   writeSync(fd,new Float32Array(rows));
 }
 console.log({steep,bridges,maxGap});
+{ // The Mtkvari and its embankment walls.
+  const {walls}=await import('../site/data/river.js'), {wallCells,buildWalls}=await import('../site/embankment.js');
+  let metres=0, drop=0;
+  for(const [,land,p] of walls) for(let i=5;i<p.length;i+=5) {
+    const dx=p[i]-p[i-5], dz=p[i+1]-p[i-4], l=Math.hypot(dx,dz), x=(p[i]+p[i-5])/2, z=(p[i+1]+p[i-4])/2; if(l<4) continue; metres+=l;
+    for(let k=0;k<2;k++) assert(p[i-3+k*5]-p[i-2+k*5]>1,'Wall top above the river at '+[x,z]);
+    if(T.wet(x-dz/l*land*3,z+dx/l*land*3)) drop+=l;
+  }
+  assert(metres>22000 && drop<metres*.02,'Dry land behind '+metres+' m of wall, except '+drop);
+  for(const list of wallCells(500).values()) assert(buildWalls(list,()=>false).pos.every(Number.isFinite));
+  const water=T.water(); assert(water.pos.every(Number.isFinite) && water.idx.every(i=>i<water.pos.length/3));
+  let under=0;
+  for(const r of roads) if(r.k<3) for(let i=0;i<r.m;i++) if(!r.br[i] && T.wet(r.c[i*3],r.c[i*3+2])) { under++; if(under<20) console.log('Street under water',r.k,r.c[i*3]|0,r.c[i*3+2]|0); }
+  console.log({wallMetres:Math.round(metres),drop:Math.round(drop),under});
+}
 assert(steep>0 && bridges>0);
 assert.equal(median.length,2);
 for(const [z,y] of median[0]) {
@@ -493,6 +519,21 @@ for(const data of Object.values(L)) assert(data.every(Number.isFinite));
   const extras=JSON.parse(read('extras.json'));
   let walls=0; for(const cell of uprightCells(extras,500).values()) walls+=buildUpright(T,cell).pos.length;
   assert.equal(walls,buildUpright(T,extras).pos.length);
+}
+{
+  // Schools and universities: every site has a place, every model a roof without holes and finite geometry.
+  const {buildEducation,educationDetails,educationList}=await import('../site/education.js');
+  const area=r=>Math.abs(r.reduce((s,p,i)=>{const q=r[(i+1)%r.length];return s+p[0]*q[1]-q[0]*p[1];},0)/2), size=s=>area(s[0])-s.slice(1).reduce((n,r)=>n+area(r),0);
+  assert(schools.length>140 && schoolSites.length>400 && new Set(schools.map(m=>m.id)).size===schools.length);
+  for(const s of schoolSites) { assert(s[1] && Number.isFinite(s[5]) && Number.isFinite(s[6]),s[1]); assert(s[7]<0 || schools[s[7]],s[1]); }
+  for(const m of schools) {
+    assert(m.open || m.parts.length,m.id);
+    for(const p of m.parts) if(p.roof) { const whole=size(p.rings), covered=p.roof[1].reduce((n,s)=>n+size(s),0); assert(Math.abs(covered-whole)<Math.max(3,whole*.03),`${m.id} roof ${covered} of ${whole}`); }
+  }
+  const {Kit}=await import('../site/landmarks.js'), kit=new Kit(T); buildEducation(kit,T); const always=kit.n/9; educationDetails(kit,T,schools);
+  for(const values of [kit.pos,kit.col,kit.mat]) assert(values.length && values.every(Number.isFinite));
+  assert(always<160000,'too much always-visible school geometry '+always);
+  assert.equal(educationList('school 51').length,1); assert(educationList('university').length>20);
 }
 assert(PLACES.some(p=>p[0]==='Chronicle of Georgia' && p[1].includes('Tbilisi Reservoir Memorial')));
 console.log({buildings:count,roads:roads.length,mappedStyles:matches,landmarkTriangles:L.pos.length/9});

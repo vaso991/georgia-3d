@@ -1,0 +1,5568 @@
+{
+ "date": "2026-12-27",
+ "coordinates": "local metres, x east, z south",
+ "chainage": "metres along each bank, in the direction of flow; restarts at Ortachala dam",
+ "accuracy": {
+  "position": "about 3 m; built from the drawn water edge, riverside paths and mapped walls",
+  "wall_height": "estimated by eye and angle from street panoramas, about 30-40 percent uncertain, varies with river level",
+  "parapet_height": "estimate",
+  "colour": "estimate from photographs"
+ },
+ "check": "0 intersections with ground-level carriageways, paths or buildings in the snapshot",
+ "stretches": [
+  {
+   "id": "uL13000",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    13000,
+    14640
+   ],
+   "start": "Nona Gaprindashvili Street, north end",
+   "end": "Shota Shalikashvili Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 6,
+   "height_range_m": [
+    4,
+    8
+   ],
+   "parapet": {
+    "type": "concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "weathered grey"
+   },
+   "between_road_and_edge": "pavement, grass strip and trees",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "Trees grow on a ledge between the wall foot and the water.",
+   "model_water_height_m": [
+    399.4,
+    400.0,
+    401.0
+   ],
+   "model_road_height_at_river_side_m": [
+    403.9,
+    405.8,
+    408.1
+   ],
+   "model_road_above_water_m": 5.8,
+   "wall_top_edge": [
+    [
+     [
+      -3116.4,
+      -4044.8
+     ],
+     [
+      -3106.0,
+      -4006.5
+     ],
+     [
+      -3095.3,
+      -3937.6
+     ],
+     [
+      -3089.4,
+      -3867.9
+     ],
+     [
+      -3087.8,
+      -3838.1
+     ],
+     [
+      -3087.9,
+      -3818.6
+     ],
+     [
+      -3090.1,
+      -3769.0
+     ],
+     [
+      -3092.2,
+      -3759.2
+     ],
+     [
+      -3092.8,
+      -3729.2
+     ],
+     [
+      -3093.4,
+      -3719.5
+     ],
+     [
+      -3094.8,
+      -3709.5
+     ],
+     [
+      -3094.7,
+      -3699.3
+     ],
+     [
+      -3096.2,
+      -3669.4
+     ],
+     [
+      -3102.6,
+      -3579.9
+     ],
+     [
+      -3109.2,
+      -3500.1
+     ],
+     [
+      -3110.4,
+      -3489.8
+     ],
+     [
+      -3110.7,
+      -3479.9
+     ],
+     [
+      -3110.3,
+      -3470.8
+     ],
+     [
+      -3112.9,
+      -3461.8
+     ],
+     [
+      -3113.3,
+      -3451.3
+     ],
+     [
+      -3117.9,
+      -3411.5
+     ],
+     [
+      -3118.4,
+      -3401.6
+     ],
+     [
+      -3122.5,
+      -3370.7
+     ],
+     [
+      -3124.6,
+      -3349.0
+     ],
+     [
+      -3133.0,
+      -3341.3
+     ],
+     [
+      -3142.4,
+      -3335.0
+     ],
+     [
+      -3153.0,
+      -3329.8
+     ],
+     [
+      -3158.0,
+      -3321.3
+     ],
+     [
+      -3168.8,
+      -3293.5
+     ],
+     [
+      -3199.0,
+      -3167.0
+     ],
+     [
+      -3214.0,
+      -3119.2
+     ],
+     [
+      -3201.5,
+      -3083.9
+     ],
+     [
+      -3257.3,
+      -2943.5
+     ],
+     [
+      -3275.3,
+      -2897.5
+     ],
+     [
+      -3296.6,
+      -2840.7
+     ],
+     [
+      -3318.6,
+      -2784.5
+     ],
+     [
+      -3327.1,
+      -2766.5
+     ],
+     [
+      -3359.5,
+      -2703.7
+     ],
+     [
+      -3374.7,
+      -2677.5
+     ],
+     [
+      -3413.3,
+      -2618.9
+     ],
+     [
+      -3437.2,
+      -2586.3
+     ],
+     [
+      -3450.9,
+      -2571.4
+     ],
+     [
+      -3494.4,
+      -2530.1
+     ],
+     [
+      -3497.1,
+      -2518.9
+     ],
+     [
+      -3501.4,
+      -2504.9
+     ]
+    ]
+   ],
+   "wall_length_m": 1651,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -3.9,
+    0.5,
+    13.3
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [401.3, 402.5, 404.3]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 14611,
+     "at": [
+      -3488.3,
+      -2537.3
+     ],
+     "deck_height_m": 412.3
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.763779,44.783050,3a,90y,285h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.758404,44.782043,3a,90y,312h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.753825,44.779622,3a,90y,264h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.758404,44.782043,3a,30y,295h,87t/data=!3m1!1e1?hl=en",
+    "https://www.openstreetmap.org/way/971059481",
+    "https://www.openstreetmap.org/way/971059480"
+   ]
+  },
+  {
+   "id": "uL14640",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    14640,
+    18000
+   ],
+   "start": "Shota Shalikashvili Bridge",
+   "end": "Vakhushti Bagrationi Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    5,
+    9
+   ],
+   "parapet": {
+    "type": "concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "light grey to buff"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    395.3,
+    397.2,
+    398.8
+   ],
+   "model_road_height_at_river_side_m": [
+    397.5,
+    400.9,
+    404.2
+   ],
+   "model_road_above_water_m": 3.6,
+   "wall_top_edge": [
+    [
+     [
+      -3505.7,
+      -2498.9
+     ],
+     [
+      -3513.5,
+      -2491.7
+     ],
+     [
+      -3554.4,
+      -2461.7
+     ],
+     [
+      -3571.6,
+      -2451.0
+     ],
+     [
+      -3589.8,
+      -2442.1
+     ],
+     [
+      -3597.8,
+      -2436.2
+     ],
+     [
+      -3605.0,
+      -2429.2
+     ],
+     [
+      -3618.5,
+      -2414.6
+     ],
+     [
+      -3641.3,
+      -2394.9
+     ],
+     [
+      -3680.7,
+      -2349.7
+     ],
+     [
+      -3708.8,
+      -2308.3
+     ],
+     [
+      -3773.5,
+      -2207.2
+     ],
+     [
+      -3790.1,
+      -2182.3
+     ],
+     [
+      -3822.7,
+      -2131.9
+     ],
+     [
+      -3855.1,
+      -2081.4
+     ],
+     [
+      -3908.0,
+      -1996.5
+     ],
+     [
+      -3929.7,
+      -1963.0
+     ],
+     [
+      -3956.1,
+      -1920.5
+     ],
+     [
+      -3972.9,
+      -1895.6
+     ],
+     [
+      -4006.6,
+      -1834.3
+     ],
+     [
+      -4012.9,
+      -1815.3
+     ],
+     [
+      -4041.3,
+      -1751.4
+     ],
+     [
+      -4056.5,
+      -1693.5
+     ],
+     [
+      -4065.0,
+      -1664.7
+     ],
+     [
+      -4074.3,
+      -1605.3
+     ],
+     [
+      -4078.3,
+      -1585.6
+     ],
+     [
+      -4080.4,
+      -1565.7
+     ],
+     [
+      -4081.5,
+      -1545.6
+     ],
+     [
+      -4080.5,
+      -1455.5
+     ],
+     [
+      -4080.2,
+      -1445.4
+     ],
+     [
+      -4074.4,
+      -1385.6
+     ],
+     [
+      -4073.2,
+      -1375.6
+     ],
+     [
+      -4071.4,
+      -1365.8
+     ],
+     [
+      -4059.4,
+      -1307.2
+     ],
+     [
+      -4059.1,
+      -1297.4
+     ],
+     [
+      -4059.6,
+      -1277.4
+     ],
+     [
+      -4052.0,
+      -1258.6
+     ],
+     [
+      -4048.8,
+      -1249.1
+     ],
+     [
+      -4043.5,
+      -1229.9
+     ],
+     [
+      -4037.3,
+      -1210.9
+     ],
+     [
+      -4034.8,
+      -1201.1
+     ],
+     [
+      -4026.4,
+      -1162.0
+     ],
+     [
+      -4017.2,
+      -1123.1
+     ],
+     [
+      -4000.5,
+      -1055.2
+     ],
+     [
+      -3990.2,
+      -1016.5
+     ],
+     [
+      -3974.6,
+      -952.1
+     ]
+    ],
+    [
+     [
+      -3974.0,
+      -949.7
+     ],
+     [
+      -3919.6,
+      -724.9
+     ],
+     [
+      -3912.1,
+      -695.9
+     ],
+     [
+      -3900.7,
+      -668.3
+     ],
+     [
+      -3875.9,
+      -602.8
+     ],
+     [
+      -3865.8,
+      -574.6
+     ],
+     [
+      -3837.0,
+      -499.9
+     ],
+     [
+      -3828.3,
+      -471.0
+     ],
+     [
+      -3809.5,
+      -425.3
+     ],
+     [
+      -3800.3,
+      -396.8
+     ],
+     [
+      -3796.5,
+      -387.5
+     ],
+     [
+      -3783.3,
+      -360.2
+     ],
+     [
+      -3757.5,
+      -295.3
+     ],
+     [
+      -3722.3,
+      -212.5
+     ],
+     [
+      -3717.5,
+      -203.8
+     ],
+     [
+      -3706.8,
+      -186.9
+     ],
+     [
+      -3676.9,
+      -134.9
+     ],
+     [
+      -3656.5,
+      -100.7
+     ],
+     [
+      -3650.2,
+      -92.4
+     ]
+    ],
+    [
+     [
+      -3648.5,
+      -90.0
+     ],
+     [
+      -3638.6,
+      -76.9
+     ],
+     [
+      -3618.6,
+      -54.5
+     ],
+     [
+      -3587.5,
+      -15.8
+     ],
+     [
+      -3539.0,
+      34.0
+     ],
+     [
+      -3510.1,
+      61.0
+     ],
+     [
+      -3478.5,
+      85.6
+     ],
+     [
+      -3441.3,
+      119.1
+     ],
+     [
+      -3387.0,
+      163.3
+     ],
+     [
+      -3366.2,
+      185.0
+     ],
+     [
+      -3351.1,
+      198.1
+     ],
+     [
+      -3336.9,
+      212.2
+     ],
+     [
+      -3313.7,
+      231.4
+     ],
+     [
+      -3299.2,
+      245.5
+     ],
+     [
+      -3266.2,
+      283.2
+     ],
+     [
+      -3236.1,
+      323.2
+     ],
+     [
+      -3223.6,
+      338.9
+     ],
+     [
+      -3208.6,
+      365.0
+     ],
+     [
+      -3201.5,
+      371.9
+     ],
+     [
+      -3195.3,
+      379.5
+     ],
+     [
+      -3192.3,
+      389.0
+     ],
+     [
+      -3181.2,
+      405.6
+     ]
+    ]
+   ],
+   "wall_length_m": 3355,
+   "gaps": [
+    {
+     "frm": [
+      -3974.6,
+      -952.1
+     ],
+     "to": [
+      -3974.0,
+      -949.7
+     ],
+     "length_m": 2.5
+    },
+    {
+     "frm": [
+      -3650.2,
+      -92.4
+     ],
+     "to": [
+      -3648.5,
+      -90.0
+     ],
+     "length_m": 3.0
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -1.7,
+    0.1,
+    3.3
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [396.5, 399.0, 402.4]",
+   "bridges": [],
+   "sources": [
+    "https://www.google.com/maps/@41.749330,44.774403,3a,90y,335h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.744599,44.771249,3a,90y,309h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.739332,44.772177,3a,90y,293h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.734241,44.774220,3a,90y,260h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.729674,44.777777,3a,90y,249h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.748288,44.772027,3a,30y,133h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.728370,44.777903,3a,30y,23h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uL18000",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    18000,
+    19250
+   ],
+   "start": "Vakhushti Bagrationi Bridge",
+   "end": "Queen Tamar Avenue bridge",
+   "reality": "vertical wall with a vegetated slope at its foot",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    5,
+    9
+   ],
+   "parapet": {
+    "type": "solid concrete under the bridge, then concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "Boat pier and steps near z 860.",
+   "model_water_height_m": [
+    392.5,
+    393.9,
+    394.9
+   ],
+   "model_road_height_at_river_side_m": [
+    396.5,
+    397.4,
+    398.9
+   ],
+   "model_road_above_water_m": 3.5,
+   "wall_top_edge": [
+    [
+     [
+      -3180.5,
+      405.1
+     ],
+     [
+      -3169.2,
+      421.7
+     ],
+     [
+      -3137.7,
+      484.3
+     ],
+     [
+      -3118.7,
+      519.5
+     ],
+     [
+      -3107.4,
+      547.2
+     ],
+     [
+      -3082.6,
+      601.9
+     ],
+     [
+      -3074.9,
+      620.3
+     ],
+     [
+      -3067.7,
+      639.1
+     ],
+     [
+      -3061.9,
+      658.2
+     ],
+     [
+      -3052.2,
+      686.7
+     ],
+     [
+      -3033.8,
+      743.8
+     ],
+     [
+      -3027.2,
+      762.8
+     ],
+     [
+      -3025.2,
+      772.7
+     ],
+     [
+      -3022.5,
+      792.7
+     ],
+     [
+      -3020.0,
+      802.2
+     ],
+     [
+      -3015.8,
+      811.5
+     ]
+    ],
+    [
+     [
+      -3009.2,
+      826.2
+     ],
+     [
+      -3007.8,
+      829.3
+     ],
+     [
+      -2999.6,
+      836.1
+     ],
+     [
+      -2989.1,
+      853.7
+     ],
+     [
+      -2966.5,
+      897.0
+     ],
+     [
+      -2951.7,
+      923.6
+     ],
+     [
+      -2940.3,
+      952.0
+     ],
+     [
+      -2918.4,
+      996.5
+     ],
+     [
+      -2903.7,
+      1021.8
+     ],
+     [
+      -2854.2,
+      1120.1
+     ],
+     [
+      -2831.1,
+      1164.5
+     ],
+     [
+      -2821.4,
+      1181.8
+     ],
+     [
+      -2815.9,
+      1212.6
+     ],
+     [
+      -2790.9,
+      1256.0
+     ],
+     [
+      -2788.2,
+      1265.5
+     ],
+     [
+      -2787.5,
+      1275.5
+     ],
+     [
+      -2786.2,
+      1285.3
+     ],
+     [
+      -2779.1,
+      1303.9
+     ],
+     [
+      -2762.4,
+      1328.7
+     ],
+     [
+      -2744.0,
+      1340.4
+     ],
+     [
+      -2735.5,
+      1346.8
+     ],
+     [
+      -2731.9,
+      1355.7
+     ],
+     [
+      -2726.9,
+      1363.8
+     ],
+     [
+      -2721.1,
+      1371.7
+     ],
+     [
+      -2707.9,
+      1387.5
+     ],
+     [
+      -2685.8,
+      1421.9
+     ],
+     [
+      -2681.4,
+      1431.3
+     ],
+     [
+      -2673.7,
+      1449.6
+     ],
+     [
+      -2668.9,
+      1458.2
+     ],
+     [
+      -2652.9,
+      1483.7
+     ],
+     [
+      -2634.5,
+      1519.5
+     ]
+    ]
+   ],
+   "wall_length_m": 1238,
+   "gaps": [
+    {
+     "frm": [
+      -3015.8,
+      811.5
+     ],
+     "to": [
+      -3009.2,
+      826.2
+     ],
+     "length_m": 16.1
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    0.5,
+    4.2,
+    13.0
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [394.3, 396.0, 397.5]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 18093,
+     "at": [
+      -3142.3,
+      476.1
+     ],
+     "deck_height_m": 411.7
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 19156,
+     "at": [
+      -2690.6,
+      1428.4
+     ],
+     "deck_height_m": 403.8
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.725586,44.782494,3a,90y,282h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.720724,44.785417,3a,90y,267h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.719214,44.785014,3a,30y,65h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uL19250",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    19250,
+    21470
+   ],
+   "start": "Queen Tamar Avenue bridge",
+   "end": "Guram Dochanashvili (Dry) Bridge",
+   "reality": "vertical wall partly hidden by trees",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    3,
+    6
+   ],
+   "parapet": {
+    "type": "low parapet; type not seen close up",
+    "height_m": 0.9,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "tree strip 5-15 m wide",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "No street-level picture on this bank; seen from the other bank and from above. A second, higher retaining wall runs beside the road near s 20850.",
+   "model_water_height_m": [
+    389.9,
+    390.5,
+    391.3
+   ],
+   "model_road_height_at_river_side_m": [
+    392.4,
+    394.1,
+    396.5
+   ],
+   "model_road_above_water_m": 3.6,
+   "wall_top_edge": [
+    [
+     [
+      -2634.5,
+      1519.5
+     ],
+     [
+      -2621.1,
+      1546.3
+     ],
+     [
+      -2605.0,
+      1583.1
+     ],
+     [
+      -2591.4,
+      1609.8
+     ],
+     [
+      -2577.9,
+      1647.5
+     ],
+     [
+      -2569.0,
+      1676.2
+     ],
+     [
+      -2559.3,
+      1704.5
+     ],
+     [
+      -2546.4,
+      1763.1
+     ],
+     [
+      -2544.4,
+      1772.9
+     ],
+     [
+      -2543.1,
+      1782.7
+     ],
+     [
+      -2537.8,
+      1832.4
+     ],
+     [
+      -2537.2,
+      1852.3
+     ],
+     [
+      -2531.6,
+      1962.1
+     ],
+     [
+      -2530.0,
+      1971.9
+     ],
+     [
+      -2525.4,
+      1991.3
+     ],
+     [
+      -2522.3,
+      2000.8
+     ],
+     [
+      -2500.6,
+      2056.7
+     ],
+     [
+      -2491.1,
+      2085.2
+     ],
+     [
+      -2474.3,
+      2120.2
+     ]
+    ],
+    [
+     [
+      -2473.8,
+      2121.4
+     ],
+     [
+      -2460.8,
+      2148.3
+     ],
+     [
+      -2445.8,
+      2185.0
+     ],
+     [
+      -2441.5,
+      2204.6
+     ],
+     [
+      -2437.6,
+      2213.9
+     ],
+     [
+      -2433.3,
+      2223.0
+     ],
+     [
+      -2428.4,
+      2231.8
+     ],
+     [
+      -2416.4,
+      2247.8
+     ],
+     [
+      -2402.0,
+      2261.6
+     ],
+     [
+      -2388.1,
+      2276.0
+     ],
+     [
+      -2327.7,
+      2342.7
+     ],
+     [
+      -2314.4,
+      2357.8
+     ],
+     [
+      -2301.8,
+      2373.4
+     ],
+     [
+      -2288.3,
+      2388.5
+     ],
+     [
+      -2282.1,
+      2396.4
+     ],
+     [
+      -2254.5,
+      2438.3
+     ],
+     [
+      -2229.1,
+      2481.5
+     ],
+     [
+      -2214.7,
+      2507.9
+     ],
+     [
+      -2193.4,
+      2541.7
+     ],
+     [
+      -2176.5,
+      2566.4
+     ],
+     [
+      -2140.0,
+      2626.2
+     ],
+     [
+      -2118.1,
+      2659.7
+     ],
+     [
+      -2103.1,
+      2685.7
+     ],
+     [
+      -2083.5,
+      2708.2
+     ],
+     [
+      -2077.4,
+      2716.0
+     ],
+     [
+      -2066.2,
+      2732.1
+     ],
+     [
+      -2060.2,
+      2739.3
+     ],
+     [
+      -2038.6,
+      2758.5
+     ],
+     [
+      -2022.6,
+      2769.5
+     ],
+     [
+      -2014.1,
+      2774.3
+     ],
+     [
+      -2006.0,
+      2779.6
+     ],
+     [
+      -1989.7,
+      2791.4
+     ],
+     [
+      -1920.6,
+      2831.6
+     ],
+     [
+      -1910.9,
+      2834.8
+     ],
+     [
+      -1893.4,
+      2844.6
+     ],
+     [
+      -1885.8,
+      2851.3
+     ],
+     [
+      -1851.7,
+      2871.7
+     ],
+     [
+      -1843.2,
+      2876.3
+     ],
+     [
+      -1825.2,
+      2885.0
+     ],
+     [
+      -1807.9,
+      2895.6
+     ],
+     [
+      -1773.3,
+      2915.4
+     ],
+     [
+      -1764.6,
+      2919.5
+     ],
+     [
+      -1688.7,
+      2944.2
+     ],
+     [
+      -1564.5,
+      2982.8
+     ],
+     [
+      -1554.8,
+      2986.0
+     ],
+     [
+      -1536.6,
+      2994.1
+     ],
+     [
+      -1469.2,
+      3012.3
+     ],
+     [
+      -1441.1,
+      3023.0
+     ],
+     [
+      -1383.7,
+      3040.6
+     ],
+     [
+      -1337.6,
+      3060.5
+     ],
+     [
+      -1328.5,
+      3065.1
+     ],
+     [
+      -1302.4,
+      3080.1
+     ]
+    ]
+   ],
+   "wall_length_m": 2216,
+   "gaps": [
+    {
+     "frm": [
+      -2474.3,
+      2120.2
+     ],
+     "to": [
+      -2473.8,
+      2121.4
+     ],
+     "length_m": 1.3
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -1.2,
+    2.6,
+    6.5
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [391.8, 393.0, 394.1]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 20291,
+     "at": [
+      -2253.7,
+      2447.4
+     ],
+     "deck_height_m": 398.8
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 21469,
+     "at": [
+      -1316.9,
+      3075.6
+     ],
+     "deck_height_m": 394.0
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.704847,44.794181,3a,30y,70h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.71594,44.78879,180m/data=!3m1!1e3?hl=en",
+    "https://www.google.com/maps/@41.71082,44.79,180m/data=!3m1!1e3?hl=en",
+    "https://www.google.com/maps/@41.706,44.794,180m/data=!3m1!1e3?hl=en",
+    "https://www.google.com/maps/@41.703,44.8,180m/data=!3m1!1e3?hl=en",
+    "https://www.openstreetmap.org/way/1293613606"
+   ]
+  },
+  {
+   "id": "uL21470",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    21470,
+    22230
+   ],
+   "start": "Guram Dochanashvili (Dry) Bridge",
+   "end": "Nikoloz Baratashvili Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    3,
+    6
+   ],
+   "parapet": {
+    "type": "solid concrete and concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    388.7,
+    389.1,
+    389.7
+   ],
+   "model_road_height_at_river_side_m": [
+    389.7,
+    391.2,
+    393.2
+   ],
+   "model_road_above_water_m": 2.2,
+   "wall_top_edge": [
+    [
+     [
+      -1301.6,
+      3078.7
+     ],
+     [
+      -1275.6,
+      3093.8
+     ],
+     [
+      -1224.7,
+      3126.1
+     ],
+     [
+      -1192.5,
+      3149.3
+     ],
+     [
+      -1174.7,
+      3158.4
+     ],
+     [
+      -1123.7,
+      3190.5
+     ],
+     [
+      -1099.1,
+      3207.8
+     ],
+     [
+      -1073.9,
+      3224.6
+     ],
+     [
+      -1052.8,
+      3246.5
+     ],
+     [
+      -1039.4,
+      3261.5
+     ],
+     [
+      -1011.1,
+      3303.1
+     ],
+     [
+      -999.2,
+      3319.2
+     ],
+     [
+      -990.0,
+      3337.0
+     ],
+     [
+      -981.4,
+      3355.1
+     ],
+     [
+      -974.0,
+      3384.0
+     ],
+     [
+      -967.9,
+      3413.2
+     ],
+     [
+      -966.4,
+      3423.0
+     ],
+     [
+      -963.4,
+      3452.8
+     ],
+     [
+      -958.5,
+      3492.5
+     ],
+     [
+      -955.3,
+      3512.4
+     ],
+     [
+      -949.6,
+      3541.6
+     ],
+     [
+      -949.6,
+      3561.5
+     ],
+     [
+      -939.7,
+      3600.6
+     ],
+     [
+      -938.4,
+      3610.6
+     ],
+     [
+      -938.3,
+      3630.5
+     ],
+     [
+      -933.4,
+      3649.9
+     ],
+     [
+      -930.0,
+      3679.6
+     ]
+    ]
+   ],
+   "wall_length_m": 761,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -1.9,
+    0.7,
+    5.0
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [389.2, 390.5, 392.5]",
+   "bridges": [
+    {
+     "name": "Guram Dochanashvili Bridge",
+     "chainage_m": 21480,
+     "at": [
+      -1306.6,
+      3081.6
+     ],
+     "deck_height_m": 395.3
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 22228,
+     "at": [
+      -933.0,
+      3664.3
+     ],
+     "deck_height_m": 393.1
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.700550,44.807793,3a,90y,255h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.699439,44.808478,3a,90y,234h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.700550,44.807793,3a,30y,238h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uL22230",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    22230,
+    22950
+   ],
+   "start": "Nikoloz Baratashvili Bridge",
+   "end": "Metekhi Bridge",
+   "reality": "low vertical quay wall; upper retaining wall behind the boat quay",
+   "wall_height_above_water_m": 3,
+   "height_range_m": [
+    2,
+    4
+   ],
+   "parapet": {
+    "type": "stone or concrete edge at Rike Park; upper wall railing not confirmed",
+    "height_m": 0.9,
+    "colour": "buff"
+   },
+   "between_road_and_edge": "Rike Park promenade; south part has a lower quay with boats",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "Stairs down to the water at both ends of the lower quay; keep them open.",
+   "model_water_height_m": [
+    388.5,
+    388.6,
+    388.9
+   ],
+   "model_road_height_at_river_side_m": [
+    389.6,
+    390.3,
+    392.6
+   ],
+   "model_road_above_water_m": 1.7,
+   "wall_top_edge": [
+    [
+     [
+      -932.0,
+      3680.0
+     ],
+     [
+      -928.5,
+      3689.2
+     ],
+     [
+      -924.7,
+      3739.0
+     ],
+     [
+      -922.2,
+      3748.3
+     ],
+     [
+      -922.7,
+      3758.2
+     ],
+     [
+      -921.6,
+      3768.3
+     ],
+     [
+      -919.5,
+      3778.1
+     ],
+     [
+      -918.1,
+      3807.7
+     ],
+     [
+      -918.5,
+      3817.5
+     ],
+     [
+      -921.3,
+      3837.3
+     ],
+     [
+      -919.7,
+      3857.4
+     ],
+     [
+      -919.5,
+      3864.9
+     ]
+    ],
+    [
+     [
+      -919.4,
+      3865.9
+     ],
+     [
+      -919.4,
+      3867.4
+     ],
+     [
+      -921.4,
+      3887.3
+     ],
+     [
+      -924.1,
+      3907.2
+     ],
+     [
+      -924.7,
+      3917.2
+     ],
+     [
+      -924.4,
+      3937.2
+     ],
+     [
+      -928.9,
+      3976.8
+     ],
+     [
+      -931.9,
+      4026.7
+     ],
+     [
+      -935.4,
+      4066.6
+     ],
+     [
+      -940.0,
+      4106.2
+     ],
+     [
+      -935.5,
+      4145.7
+     ],
+     [
+      -933.1,
+      4155.2
+     ],
+     [
+      -923.8,
+      4172.8
+     ],
+     [
+      -911.2,
+      4199.9
+     ],
+     [
+      -906.0,
+      4208.3
+     ],
+     [
+      -900.4,
+      4216.1
+     ],
+     [
+      -893.4,
+      4221.7
+     ],
+     [
+      -877.6,
+      4232.7
+     ],
+     [
+      -855.0,
+      4252.4
+     ],
+     [
+      -848.1,
+      4259.0
+     ],
+     [
+      -832.5,
+      4270.2
+     ],
+     [
+      -818.6,
+      4285.8
+     ],
+     [
+      -812.4,
+      4294.3
+     ],
+     [
+      -797.3,
+      4307.4
+     ],
+     [
+      -793.4,
+      4316.5
+     ],
+     [
+      -787.9,
+      4324.7
+     ],
+     [
+      -790.4,
+      4333.8
+     ]
+    ]
+   ],
+   "wall_length_m": 714,
+   "gaps": [
+    {
+     "frm": [
+      -919.5,
+      3864.9
+     ],
+     "to": [
+      -919.4,
+      3865.9
+     ],
+     "length_m": 1.0
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -2.0,
+    0.1,
+    8.4
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [388.9, 389.6, 391.1]",
+   "bridges": [
+    {
+     "name": "ნიკოლოზ ბარათაშვილის ხიდი",
+     "chainage_m": 22234,
+     "at": [
+      -932.2,
+      3670.2
+     ],
+     "deck_height_m": 393.1
+    },
+    {
+     "name": "მშვიდობის ხიდი",
+     "chainage_m": 22677,
+     "at": [
+      -940.6,
+      4109.5
+     ],
+     "deck_height_m": 391.7
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.694783,44.807850,3a,30y,113h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.692,44.8092,180m/data=!3m1!1e3?hl=en",
+    "https://www.openstreetmap.org/way/241228294",
+    "https://www.openstreetmap.org/way/241228290"
+   ]
+  },
+  {
+   "id": "uL22950",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    22950,
+    23790
+   ],
+   "start": "Metekhi Bridge",
+   "end": "Avlabari cliff, south end",
+   "reality": "natural rock cliff with houses on top",
+   "wall_height_above_water_m": null,
+   "height_range_m": null,
+   "parapet": null,
+   "between_road_and_edge": "houses and gardens; no road at the water",
+   "wall_needed": false,
+   "confidence": "high",
+   "note": "No embankment wall. Do not add one.",
+   "model_water_height_m": [
+    388.9,
+    390.6,
+    392.1
+   ],
+   "model_road_height_at_river_side_m": [
+    396.7,
+    418.4,
+    423.5
+   ],
+   "model_road_above_water_m": 27.9,
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 23013,
+     "at": [
+      -808.4,
+      4377.0
+     ],
+     "deck_height_m": 394.4
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.6897,44.816,180m/data=!3m1!1e3?hl=en",
+    "https://www.openstreetmap.org/way/1129267297"
+   ]
+  },
+  {
+   "id": "uL23790",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    23790,
+    24450
+   ],
+   "start": "Avlabari cliff, south end",
+   "end": "Noe Zhordania Embankment at 300 Aragveli",
+   "reality": "low vertical wall",
+   "wall_height_above_water_m": 2,
+   "height_range_m": [
+    1,
+    4
+   ],
+   "parapet": {
+    "type": "low solid concrete edge",
+    "height_m": 0.9,
+    "colour": "light grey"
+   },
+   "between_road_and_edge": "narrow verge or pavement",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "",
+   "model_water_height_m": [
+    388.1,
+    388.7,
+    389.9
+   ],
+   "model_road_height_at_river_side_m": [
+    391.6,
+    393.4,
+    401.8
+   ],
+   "model_road_above_water_m": 4.7,
+   "wall_top_edge": [
+    [
+     [
+      -71.9,
+      4547.8
+     ],
+     [
+      -62.9,
+      4552.3
+     ],
+     [
+      -54.9,
+      4558.2
+     ],
+     [
+      -24.6,
+      4584.3
+     ],
+     [
+      -16.4,
+      4589.9
+     ],
+     [
+      10.3,
+      4603.6
+     ],
+     [
+      18.7,
+      4609.1
+     ],
+     [
+      27.6,
+      4613.8
+     ],
+     [
+      35.8,
+      4619.8
+     ],
+     [
+      43.4,
+      4626.4
+     ],
+     [
+      64.5,
+      4648.1
+     ],
+     [
+      70.6,
+      4656.3
+     ],
+     [
+      85.4,
+      4682.6
+     ],
+     [
+      91.0,
+      4690.9
+     ],
+     [
+      97.4,
+      4698.0
+     ],
+     [
+      106.1,
+      4702.6
+     ],
+     [
+      135.6,
+      4708.2
+     ],
+     [
+      142.3,
+      4715.4
+     ],
+     [
+      160.1,
+      4739.6
+     ],
+     [
+      166.6,
+      4746.8
+     ],
+     [
+      182.7,
+      4758.9
+     ],
+     [
+      187.4,
+      4767.6
+     ],
+     [
+      202.7,
+      4804.6
+     ],
+     [
+      205.6,
+      4814.2
+     ],
+     [
+      202.0,
+      4823.4
+     ],
+     [
+      196.7,
+      4831.9
+     ],
+     [
+      193.7,
+      4840.9
+     ],
+     [
+      199.0,
+      4849.2
+     ],
+     [
+      218.6,
+      4872.2
+     ],
+     [
+      228.3,
+      4889.8
+     ],
+     [
+      243.6,
+      4915.6
+     ],
+     [
+      283.3,
+      4985.2
+     ],
+     [
+      292.0,
+      5003.3
+     ],
+     [
+      306.4,
+      5030.0
+     ],
+     [
+      310.3,
+      5039.3
+     ]
+    ]
+   ],
+   "wall_length_m": 660,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    0.5,
+    0.5,
+    2.9
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [390.8, 392.7, 396.1]",
+   "bridges": [],
+   "sources": [
+    "https://www.google.com/maps/@41.685127,44.821965,3a,30y,58h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.6875,44.8215,180m/data=!3m1!1e3?hl=en",
+    "https://www.openstreetmap.org/way/1530093154"
+   ]
+  },
+  {
+   "id": "uL24450",
+   "bank": "left",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    24450,
+    24860
+   ],
+   "start": "300 Aragveli",
+   "end": "Ortachala dam",
+   "reality": "dam apron and fenced bank",
+   "wall_height_above_water_m": 3,
+   "height_range_m": [
+    2,
+    6
+   ],
+   "parapet": {
+    "type": "fence",
+    "height_m": 1.5,
+    "colour": "not confirmed"
+   },
+   "between_road_and_edge": "path and dam grounds",
+   "wall_needed": false,
+   "confidence": "low",
+   "note": "Not confirmed by a photograph.",
+   "model_water_height_m": [
+    387.9,
+    388.3,
+    388.9
+   ],
+   "model_road_height_at_river_side_m": [
+    393.0,
+    394.9,
+    395.3
+   ],
+   "model_road_above_water_m": 6.6,
+   "bridges": [],
+   "sources": []
+  },
+  {
+   "id": "uR12700",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    12700,
+    14330
+   ],
+   "start": "Akaki Beliashvili Street, north",
+   "end": "Shota Shalikashvili Bridge",
+   "reality": "natural bank with trees",
+   "wall_height_above_water_m": null,
+   "height_range_m": null,
+   "parapet": null,
+   "between_road_and_edge": "yards, workshops and trees; road is 30-80 m away",
+   "wall_needed": false,
+   "confidence": "medium",
+   "note": "No wall seen from the road.",
+   "model_water_height_m": [
+    399.3,
+    399.9,
+    401.2
+   ],
+   "model_road_height_at_river_side_m": [
+    408.3,
+    412.7,
+    416.9
+   ],
+   "model_road_above_water_m": 12.8,
+   "bridges": [],
+   "sources": [
+    "https://www.google.com/maps/@41.757163,44.779613,3a,90y,141h,82t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR14330",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    14330,
+    15750
+   ],
+   "start": "Shota Shalikashvili Bridge",
+   "end": "Akaki Bakradze Street, south end",
+   "reality": "vertical wall set back behind a vegetated foot",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    5,
+    9
+   ],
+   "parapet": {
+    "type": "open concrete balusters",
+    "height_m": 1.0,
+    "colour": "buff"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    397.7,
+    398.1,
+    399.2
+   ],
+   "model_road_height_at_river_side_m": [
+    400.8,
+    402.4,
+    404.9
+   ],
+   "model_road_above_water_m": 4.4,
+   "wall_top_edge": [
+    [
+     [
+      -3504.1,
+      -2613.5
+     ],
+     [
+      -3516.5,
+      -2597.7
+     ],
+     [
+      -3523.3,
+      -2590.4
+     ],
+     [
+      -3552.2,
+      -2563.0
+     ],
+     [
+      -3559.8,
+      -2556.5
+     ],
+     [
+      -3582.9,
+      -2555.2
+     ],
+     [
+      -3595.2,
+      -2552.7
+     ],
+     [
+      -3633.9,
+      -2520.9
+     ],
+     [
+      -3664.0,
+      -2493.4
+     ],
+     [
+      -3686.3,
+      -2471.3
+     ],
+     [
+      -3733.1,
+      -2417.3
+     ],
+     [
+      -3739.6,
+      -2407.7
+     ],
+     [
+      -3744.9,
+      -2389.5
+     ],
+     [
+      -3773.8,
+      -2349.3
+     ],
+     [
+      -3780.2,
+      -2341.6
+     ],
+     [
+      -3794.0,
+      -2326.6
+     ],
+     [
+      -3809.0,
+      -2300.2
+     ],
+     [
+      -3830.4,
+      -2266.0
+     ],
+     [
+      -3835.5,
+      -2256.7
+     ],
+     [
+      -3842.1,
+      -2237.1
+     ],
+     [
+      -3845.8,
+      -2229.2
+     ],
+     [
+      -3851.9,
+      -2223.4
+     ],
+     [
+      -3859.1,
+      -2217.8
+     ],
+     [
+      -3866.0,
+      -2210.6
+     ],
+     [
+      -3873.1,
+      -2201.7
+     ],
+     [
+      -3878.8,
+      -2191.6
+     ],
+     [
+      -3886.7,
+      -2172.8
+     ],
+     [
+      -3899.1,
+      -2150.4
+     ],
+     [
+      -3906.1,
+      -2144.5
+     ],
+     [
+      -3914.1,
+      -2135.1
+     ],
+     [
+      -3919.7,
+      -2124.2
+     ]
+    ],
+    [
+     [
+      -3921.0,
+      -2121.7
+     ],
+     [
+      -3923.5,
+      -2116.8
+     ],
+     [
+      -3940.0,
+      -2092.8
+     ],
+     [
+      -3994.2,
+      -2008.7
+     ],
+     [
+      -4011.7,
+      -1984.0
+     ],
+     [
+      -4017.3,
+      -1975.3
+     ],
+     [
+      -4031.9,
+      -1948.8
+     ],
+     [
+      -4057.6,
+      -1905.8
+     ],
+     [
+      -4061.9,
+      -1896.8
+     ],
+     [
+      -4069.3,
+      -1878.1
+     ],
+     [
+      -4073.5,
+      -1869.2
+     ],
+     [
+      -4085.0,
+      -1852.3
+     ],
+     [
+      -4095.3,
+      -1823.6
+     ],
+     [
+      -4099.2,
+      -1814.8
+     ],
+     [
+      -4104.2,
+      -1805.8
+     ],
+     [
+      -4107.4,
+      -1795.7
+     ],
+     [
+      -4112.6,
+      -1776.1
+     ],
+     [
+      -4118.8,
+      -1756.6
+     ],
+     [
+      -4126.4,
+      -1727.0
+     ],
+     [
+      -4137.5,
+      -1690.0
+     ],
+     [
+      -4139.9,
+      -1680.3
+     ],
+     [
+      -4143.4,
+      -1660.6
+     ],
+     [
+      -4147.6,
+      -1630.7
+     ],
+     [
+      -4153.8,
+      -1600.4
+     ],
+     [
+      -4161.2,
+      -1529.7
+     ],
+     [
+      -4161.6,
+      -1489.4
+     ],
+     [
+      -4160.3,
+      -1459.4
+     ],
+     [
+      -4160.3,
+      -1429.0
+     ],
+     [
+      -4158.5,
+      -1408.8
+     ]
+    ]
+   ],
+   "wall_length_m": 1431,
+   "gaps": [
+    {
+     "frm": [
+      -3919.7,
+      -2124.2
+     ],
+     "to": [
+      -3921.0,
+      -2121.7
+     ],
+     "length_m": 2.8
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    3.7,
+    8.9,
+    17.1
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [399.3, 400.2, 402.4]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 14373,
+     "at": [
+      -3525.6,
+      -2587.4
+     ],
+     "deck_height_m": 412.3
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.752722,44.776170,3a,90y,168h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.748288,44.772027,3a,90y,150h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.743976,44.769898,3a,90y,51h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.748288,44.772027,3a,30y,133h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR15750",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    15750,
+    17970
+   ],
+   "start": "Akaki Bakradze Street, south end",
+   "end": "Vakhushti Bagrationi Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    5,
+    9
+   ],
+   "parapet": {
+    "type": "concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees; cast-iron lamp posts stand on the parapet",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    395.3,
+    396.4,
+    397.4
+   ],
+   "model_road_height_at_river_side_m": [
+    396.9,
+    399.1,
+    401.8
+   ],
+   "model_road_above_water_m": 2.8,
+   "wall_top_edge": [
+    [
+     [
+      -4157.9,
+      -1408.8
+     ],
+     [
+      -4151.9,
+      -1359.1
+     ],
+     [
+      -4149.9,
+      -1349.1
+     ],
+     [
+      -4143.1,
+      -1330.0
+     ],
+     [
+      -4141.8,
+      -1320.1
+     ],
+     [
+      -4141.4,
+      -1310.1
+     ],
+     [
+      -4140.2,
+      -1300.3
+     ],
+     [
+      -4132.3,
+      -1261.1
+     ],
+     [
+      -4124.5,
+      -1232.2
+     ],
+     [
+      -4112.5,
+      -1183.6
+     ],
+     [
+      -4104.3,
+      -1154.8
+     ],
+     [
+      -4099.8,
+      -1135.2
+     ],
+     [
+      -4094.6,
+      -1105.8
+     ],
+     [
+      -4092.4,
+      -1096.1
+     ],
+     [
+      -4052.7,
+      -930.7
+     ],
+     [
+      -4042.8,
+      -892.1
+     ],
+     [
+      -4026.4,
+      -824.0
+     ],
+     [
+      -4015.7,
+      -795.6
+     ],
+     [
+      -4003.9,
+      -726.7
+     ],
+     [
+      -4001.6,
+      -717.0
+     ],
+     [
+      -3995.6,
+      -697.9
+     ],
+     [
+      -3976.4,
+      -641.1
+     ],
+     [
+      -3964.7,
+      -613.5
+     ],
+     [
+      -3946.3,
+      -567.0
+     ],
+     [
+      -3899.8,
+      -445.6
+     ],
+     [
+      -3886.0,
+      -408.1
+     ],
+     [
+      -3874.2,
+      -380.6
+     ],
+     [
+      -3863.3,
+      -352.7
+     ],
+     [
+      -3852.5,
+      -324.6
+     ],
+     [
+      -3842.4,
+      -296.4
+     ],
+     [
+      -3815.7,
+      -231.7
+     ],
+     [
+      -3808.4,
+      -213.1
+     ],
+     [
+      -3804.3,
+      -204.0
+     ],
+     [
+      -3766.8,
+      -133.5
+     ],
+     [
+      -3731.2,
+      -73.5
+     ],
+     [
+      -3708.4,
+      -40.7
+     ],
+     [
+      -3690.1,
+      -16.9
+     ],
+     [
+      -3672.6,
+      7.3
+     ],
+     [
+      -3639.6,
+      44.5
+     ],
+     [
+      -3625.4,
+      58.4
+     ],
+     [
+      -3597.7,
+      87.3
+     ],
+     [
+      -3561.6,
+      121.9
+     ],
+     [
+      -3554.2,
+      128.4
+     ],
+     [
+      -3538.6,
+      140.7
+     ],
+     [
+      -3508.2,
+      166.8
+     ],
+     [
+      -3477.2,
+      192.0
+     ],
+     [
+      -3431.5,
+      230.9
+     ],
+     [
+      -3386.7,
+      270.8
+     ],
+     [
+      -3366.2,
+      292.8
+     ],
+     [
+      -3326.1,
+      337.3
+     ],
+     [
+      -3302.7,
+      369.8
+     ],
+     [
+      -3271.3,
+      408.7
+     ],
+     [
+      -3255.3,
+      434.0
+     ],
+     [
+      -3235.1,
+      468.5
+     ],
+     [
+      -3215.2,
+      503.2
+     ],
+     [
+      -3201.1,
+      529.8
+     ]
+    ]
+   ],
+   "wall_length_m": 2219,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -2.4,
+    -0.9,
+    0.4
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [396.6, 398.1, 400.6]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 17957,
+     "at": [
+      -3213.6,
+      509.6
+     ],
+     "deck_height_m": 411.7
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.737855,44.771345,3a,90y,114h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.732715,44.773670,3a,90y,91h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.728370,44.777903,3a,90y,40h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.734241,44.774220,3a,30y,243h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.729674,44.777777,3a,30y,232h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR17970",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    17970,
+    19030
+   ],
+   "start": "Vakhushti Bagrationi Bridge",
+   "end": "Queen Tamar Avenue bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    5,
+    9
+   ],
+   "parapet": {
+    "type": "concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees; cast-iron lamp posts on the parapet",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    392.8,
+    394.1,
+    394.6
+   ],
+   "model_road_height_at_river_side_m": [
+    395.6,
+    397.7,
+    402.6
+   ],
+   "model_road_above_water_m": 3.7,
+   "wall_top_edge": [
+    [
+     [
+      -3201.7,
+      530.1
+     ],
+     [
+      -3191.4,
+      547.3
+     ],
+     [
+      -3185.3,
+      566.4
+     ],
+     [
+      -3180.2,
+      585.6
+     ],
+     [
+      -3169.0,
+      613.3
+     ],
+     [
+      -3162.3,
+      632.1
+     ],
+     [
+      -3157.1,
+      651.5
+     ],
+     [
+      -3151.2,
+      670.7
+     ],
+     [
+      -3140.9,
+      698.8
+     ],
+     [
+      -3123.2,
+      756.2
+     ],
+     [
+      -3095.4,
+      831.1
+     ],
+     [
+      -3091.3,
+      840.2
+     ],
+     [
+      -3077.3,
+      866.7
+     ],
+     [
+      -3061.2,
+      892.0
+     ],
+     [
+      -3040.4,
+      937.4
+     ],
+     [
+      -3002.0,
+      1007.6
+     ],
+     [
+      -2987.9,
+      1034.1
+     ],
+     [
+      -2974.7,
+      1061.0
+     ],
+     [
+      -2936.5,
+      1131.2
+     ],
+     [
+      -2900.3,
+      1202.7
+     ],
+     [
+      -2890.3,
+      1219.9
+     ],
+     [
+      -2876.4,
+      1246.4
+     ],
+     [
+      -2872.0,
+      1255.4
+     ],
+     [
+      -2859.9,
+      1282.8
+     ],
+     [
+      -2840.6,
+      1317.8
+     ],
+     [
+      -2808.6,
+      1380.2
+     ],
+     [
+      -2803.8,
+      1388.9
+     ],
+     [
+      -2793.3,
+      1405.9
+     ],
+     [
+      -2783.3,
+      1423.2
+     ],
+     [
+      -2773.9,
+      1440.8
+     ],
+     [
+      -2751.1,
+      1485.3
+     ]
+    ]
+   ],
+   "wall_length_m": 1060,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -0.6,
+    0.1,
+    1.8
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [394.9, 397.4, 400.4]",
+   "bridges": [
+    {
+     "name": "Vakhushti Bagrationi Bridge",
+     "chainage_m": 17973,
+     "at": [
+      -3204.7,
+      523.7
+     ],
+     "deck_height_m": 411.7
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 19019,
+     "at": [
+      -2760.6,
+      1465.6
+     ],
+     "deck_height_m": 403.8
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.724096,44.781947,3a,90y,91h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.719214,44.785014,3a,90y,82h,82t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR19030",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    19030,
+    20160
+   ],
+   "start": "Queen Tamar Avenue bridge",
+   "end": "Galaktion Tabidze Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 6,
+   "height_range_m": [
+    4,
+    8
+   ],
+   "parapet": {
+    "type": "concrete balusters between solid concrete panels",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "pavement with grass strip and trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "A higher retaining wall carries the upper road near s 19790.",
+   "model_water_height_m": [
+    390.6,
+    390.8,
+    392.0
+   ],
+   "model_road_height_at_river_side_m": [
+    392.6,
+    393.6,
+    395.1
+   ],
+   "model_road_above_water_m": 2.7,
+   "wall_top_edge": [
+    [
+     [
+      -2751.2,
+      1485.4
+     ],
+     [
+      -2692.4,
+      1601.3
+     ],
+     [
+      -2675.2,
+      1637.4
+     ],
+     [
+      -2657.4,
+      1683.9
+     ],
+     [
+      -2643.7,
+      1721.5
+     ],
+     [
+      -2632.0,
+      1749.1
+     ],
+     [
+      -2620.9,
+      1787.8
+     ],
+     [
+      -2619.0,
+      1797.0
+     ],
+     [
+      -2619.8,
+      1816.6
+     ],
+     [
+      -2619.3,
+      1826.7
+     ],
+     [
+      -2608.7,
+      1895.3
+     ],
+     [
+      -2606.4,
+      1913.6
+     ],
+     [
+      -2602.9,
+      1933.0
+     ],
+     [
+      -2601.8,
+      1942.4
+     ],
+     [
+      -2602.0,
+      1973.1
+     ],
+     [
+      -2598.6,
+      1993.9
+     ],
+     [
+      -2594.3,
+      2013.5
+     ],
+     [
+      -2589.4,
+      2044.7
+     ],
+     [
+      -2580.8,
+      2064.8
+     ],
+     [
+      -2575.1,
+      2074.0
+     ],
+     [
+      -2567.4,
+      2080.4
+     ],
+     [
+      -2562.2,
+      2087.5
+     ],
+     [
+      -2559.3,
+      2096.8
+     ],
+     [
+      -2557.2,
+      2106.7
+     ],
+     [
+      -2549.9,
+      2125.5
+     ],
+     [
+      -2540.7,
+      2143.8
+     ],
+     [
+      -2537.6,
+      2153.6
+     ],
+     [
+      -2537.4,
+      2162.6
+     ],
+     [
+      -2535.8,
+      2165.1
+     ]
+    ],
+    [
+     [
+      -2533.5,
+      2168.5
+     ],
+     [
+      -2532.7,
+      2169.7
+     ],
+     [
+      -2526.4,
+      2177.6
+     ],
+     [
+      -2520.9,
+      2186.4
+     ],
+     [
+      -2518.0,
+      2196.5
+     ],
+     [
+      -2513.8,
+      2216.3
+     ],
+     [
+      -2510.8,
+      2225.9
+     ],
+     [
+      -2503.2,
+      2255.1
+     ],
+     [
+      -2499.0,
+      2264.3
+     ],
+     [
+      -2475.6,
+      2297.1
+     ],
+     [
+      -2443.0,
+      2335.1
+     ],
+     [
+      -2402.6,
+      2379.6
+     ],
+     [
+      -2375.1,
+      2408.6
+     ],
+     [
+      -2342.2,
+      2446.1
+     ],
+     [
+      -2328.8,
+      2460.7
+     ],
+     [
+      -2322.8,
+      2468.4
+     ],
+     [
+      -2309.2,
+      2495.0
+     ]
+    ]
+   ],
+   "wall_length_m": 1127,
+   "gaps": [
+    {
+     "frm": [
+      -2535.8,
+      2165.1
+     ],
+     "to": [
+      -2533.5,
+      2168.5
+     ],
+     "length_m": 4.1
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    0.5,
+    2.1,
+    14.8
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [391.9, 392.7, 393.5]",
+   "bridges": [
+    {
+     "name": "თამარ მეფის გამზირი",
+     "chainage_m": 19030,
+     "at": [
+      -2755.5,
+      1474.8
+     ],
+     "deck_height_m": 402.3
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 20155,
+     "at": [
+      -2314.6,
+      2479.2
+     ],
+     "deck_height_m": 398.8
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.714424,44.788094,3a,90y,116h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.710428,44.789360,3a,90y,19h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.707500,44.792098,3a,90y,16h,80t/data=!3m1!1e1?hl=en",
+    "https://www.openstreetmap.org/way/1293613613"
+   ]
+  },
+  {
+   "id": "uR20160",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    20160,
+    21050
+   ],
+   "start": "Galaktion Tabidze Bridge",
+   "end": "Zviad Gamsakhurdia Embankment above the Dry Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 5,
+   "height_range_m": [
+    4,
+    7
+   ],
+   "parapet": {
+    "type": "concrete posts with solid panels",
+    "height_m": 0.9,
+    "colour": "beige"
+   },
+   "between_road_and_edge": "pavement and grass strip with young trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "Two flights of steps at the bridge.",
+   "model_water_height_m": [
+    390.1,
+    390.3,
+    391.0
+   ],
+   "model_road_height_at_river_side_m": [
+    392.0,
+    394.2,
+    398.8
+   ],
+   "model_road_above_water_m": 3.9,
+   "wall_top_edge": [
+    [
+     [
+      -2309.0,
+      2494.9
+     ],
+     [
+      -2289.6,
+      2529.8
+     ],
+     [
+      -2280.4,
+      2547.6
+     ],
+     [
+      -2227.6,
+      2632.6
+     ],
+     [
+      -2208.1,
+      2667.4
+     ],
+     [
+      -2195.5,
+      2683.1
+     ],
+     [
+      -2188.1,
+      2690.1
+     ],
+     [
+      -2182.7,
+      2698.9
+     ],
+     [
+      -2169.8,
+      2726.1
+     ],
+     [
+      -2159.0,
+      2754.2
+     ],
+     [
+      -2132.6,
+      2796.8
+     ],
+     [
+      -2125.8,
+      2804.2
+     ],
+     [
+      -2097.0,
+      2831.9
+     ],
+     [
+      -2072.3,
+      2848.9
+     ],
+     [
+      -2056.3,
+      2860.7
+     ],
+     [
+      -2030.1,
+      2874.9
+     ],
+     [
+      -2021.5,
+      2880.1
+     ],
+     [
+      -1988.5,
+      2902.8
+     ],
+     [
+      -1945.8,
+      2928.9
+     ],
+     [
+      -1919.8,
+      2943.7
+     ],
+     [
+      -1872.6,
+      2960.2
+     ],
+     [
+      -1835.5,
+      2974.5
+     ],
+     [
+      -1816.4,
+      2980.0
+     ],
+     [
+      -1778.3,
+      2992.6
+     ],
+     [
+      -1741.1,
+      3007.5
+     ],
+     [
+      -1712.6,
+      3017.2
+     ],
+     [
+      -1693.3,
+      3025.2
+     ]
+    ],
+    [
+     [
+      -1688.3,
+      3027.2
+     ],
+     [
+      -1675.6,
+      3032.5
+     ],
+     [
+      -1657.0,
+      3039.4
+     ]
+    ]
+   ],
+   "wall_length_m": 885,
+   "gaps": [
+    {
+     "frm": [
+      -1693.3,
+      3025.2
+     ],
+     "to": [
+      -1688.3,
+      3027.2
+     ],
+     "length_m": 5.4
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -3.5,
+    -0.9,
+    0.8
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [390.4, 392.4, 394.9]",
+   "bridges": [
+    {
+     "name": "Galaktion Tabidze Bridge",
+     "chainage_m": 20167,
+     "at": [
+      -2309.2,
+      2489.9
+     ],
+     "deck_height_m": 398.3
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.704847,44.794181,3a,90y,87h,82t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR21050",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    21050,
+    21400
+   ],
+   "start": "Zviad Gamsakhurdia Embankment",
+   "end": "Guram Dochanashvili (Dry) Bridge",
+   "reality": "vertical wall beside buildings and garden",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    3,
+    6
+   ],
+   "parapet": {
+    "type": "not confirmed",
+    "height_m": 0.9,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "trees and a gallery building; road is 35-50 m away",
+   "wall_needed": true,
+   "confidence": "low",
+   "note": "",
+   "model_water_height_m": [
+    389.9,
+    390.2,
+    390.5
+   ],
+   "model_road_height_at_river_side_m": [
+    395.6,
+    396.7,
+    399.0
+   ],
+   "model_road_above_water_m": 6.5,
+   "wall_top_edge": [
+    [
+     [
+      -1657.8,
+      3041.5
+     ],
+     [
+      -1611.1,
+      3059.4
+     ],
+     [
+      -1545.4,
+      3083.5
+     ],
+     [
+      -1499.3,
+      3103.0
+     ],
+     [
+      -1489.4,
+      3104.7
+     ],
+     [
+      -1479.9,
+      3107.2
+     ],
+     [
+      -1470.7,
+      3111.2
+     ],
+     [
+      -1461.3,
+      3114.5
+     ],
+     [
+      -1432.5,
+      3122.8
+     ],
+     [
+      -1377.3,
+      3146.3
+     ],
+     [
+      -1367.6,
+      3148.8
+     ],
+     [
+      -1357.5,
+      3150.6
+     ],
+     [
+      -1347.9,
+      3153.5
+     ],
+     [
+      -1339.5,
+      3158.8
+     ],
+     [
+      -1330.4,
+      3162.7
+     ]
+    ]
+   ],
+   "wall_length_m": 350,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -1.1,
+    0.5,
+    0.5
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [390.4, 392.4, 393.1]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 21370,
+     "at": [
+      -1369.8,
+      3148.7
+     ],
+     "deck_height_m": 394.0
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.7022,44.801,180m/data=!3m1!1e3?hl=en"
+   ]
+  },
+  {
+   "id": "uR21400",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    21400,
+    22075
+   ],
+   "start": "Guram Dochanashvili (Dry) Bridge",
+   "end": "Nikoloz Baratashvili Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 3,
+   "height_range_m": [
+    2,
+    5
+   ],
+   "parapet": {
+    "type": "concrete balusters",
+    "height_m": 1.0,
+    "colour": "buff"
+   },
+   "between_road_and_edge": "Dedaena Park, then the Public Service Hall car park",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    388.7,
+    389.0,
+    389.8
+   ],
+   "model_road_height_at_river_side_m": [
+    389.6,
+    390.3,
+    390.9
+   ],
+   "model_road_above_water_m": 1.3,
+   "wall_top_edge": [
+    [
+     [
+      -1330.4,
+      3162.7
+     ],
+     [
+      -1321.2,
+      3166.6
+     ],
+     [
+      -1303.5,
+      3176.3
+     ],
+     [
+      -1278.7,
+      3193.4
+     ],
+     [
+      -1216.5,
+      3225.6
+     ],
+     [
+      -1207.5,
+      3229.9
+     ],
+     [
+      -1179.5,
+      3241.4
+     ],
+     [
+      -1171.0,
+      3247.0
+     ],
+     [
+      -1138.0,
+      3269.7
+     ],
+     [
+      -1130.0,
+      3276.0
+     ],
+     [
+      -1107.7,
+      3296.3
+     ],
+     [
+      -1100.7,
+      3303.4
+     ],
+     [
+      -1094.1,
+      3311.0
+     ],
+     [
+      -1082.0,
+      3327.2
+     ],
+     [
+      -1076.8,
+      3335.7
+     ],
+     [
+      -1063.2,
+      3362.6
+     ],
+     [
+      -1054.7,
+      3380.7
+     ],
+     [
+      -1051.8,
+      3390.4
+     ],
+     [
+      -1042.9,
+      3429.2
+     ],
+     [
+      -1041.1,
+      3438.8
+     ],
+     [
+      -1041.0,
+      3448.6
+     ],
+     [
+      -1041.7,
+      3458.6
+     ],
+     [
+      -1041.5,
+      3468.6
+     ],
+     [
+      -1039.6,
+      3478.6
+     ],
+     [
+      -1033.9,
+      3498.0
+     ],
+     [
+      -1031.8,
+      3507.7
+     ],
+     [
+      -1028.5,
+      3527.3
+     ],
+     [
+      -1021.4,
+      3556.3
+     ],
+     [
+      -1017.2,
+      3576.0
+     ],
+     [
+      -1015.7,
+      3585.9
+     ],
+     [
+      -1013.6,
+      3616.0
+     ],
+     [
+      -1004.0,
+      3685.4
+     ]
+    ]
+   ],
+   "wall_length_m": 672,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -2.6,
+    -1.1,
+    1.2
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [389.2, 389.9, 391.7]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 22070,
+     "at": [
+      -1005.2,
+      3672.9
+     ],
+     "deck_height_m": 393.1
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.700550,44.807793,3a,30y,238h,87t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.698907,44.808599,3a,90y,254h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.701,44.806,180m/data=!3m1!1e3?hl=en"
+   ]
+  },
+  {
+   "id": "uR22075",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    22075,
+    22860
+   ],
+   "start": "Nikoloz Baratashvili Bridge",
+   "end": "Metekhi Bridge",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    3,
+    6
+   ],
+   "parapet": {
+    "type": "turned balusters with stone lamp columns",
+    "height_m": 1.0,
+    "colour": "beige stone"
+   },
+   "between_road_and_edge": "narrow pavement, few or no trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "Peace Bridge lands here; steps at both sides of it.",
+   "model_water_height_m": [
+    388.6,
+    388.6,
+    389.1
+   ],
+   "model_road_height_at_river_side_m": [
+    389.8,
+    390.7,
+    392.6
+   ],
+   "model_road_above_water_m": 2.1,
+   "wall_top_edge": [
+    [
+     [
+      -1002.7,
+      3695.3
+     ],
+     [
+      -996.6,
+      3734.8
+     ],
+     [
+      -992.7,
+      3784.6
+     ],
+     [
+      -994.1,
+      3834.6
+     ],
+     [
+      -996.0,
+      3874.4
+     ],
+     [
+      -1000.9,
+      3893.7
+     ],
+     [
+      -1001.8,
+      3903.7
+     ],
+     [
+      -1006.5,
+      3963.5
+     ],
+     [
+      -1006.5,
+      3973.4
+     ],
+     [
+      -1005.3,
+      3993.4
+     ],
+     [
+      -1007.3,
+      4013.4
+     ],
+     [
+      -1008.4,
+      4033.1
+     ],
+     [
+      -1011.5,
+      4053.0
+     ],
+     [
+      -1013.5,
+      4093.0
+     ],
+     [
+      -1013.8,
+      4103.1
+     ],
+     [
+      -1013.1,
+      4113.2
+     ],
+     [
+      -1008.8,
+      4142.9
+     ],
+     [
+      -1006.5,
+      4162.7
+     ],
+     [
+      -1004.6,
+      4172.5
+     ],
+     [
+      -992.4,
+      4200.2
+     ],
+     [
+      -987.7,
+      4219.5
+     ],
+     [
+      -978.7,
+      4237.0
+     ],
+     [
+      -973.8,
+      4245.6
+     ],
+     [
+      -957.5,
+      4270.5
+     ],
+     [
+      -933.7,
+      4302.4
+     ],
+     [
+      -927.4,
+      4310.0
+     ],
+     [
+      -913.6,
+      4324.2
+     ],
+     [
+      -900.1,
+      4339.2
+     ],
+     [
+      -855.3,
+      4393.1
+     ],
+     [
+      -849.6,
+      4401.5
+     ],
+     [
+      -840.0,
+      4419.1
+     ]
+    ]
+   ],
+   "wall_length_m": 779,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -2.7,
+    -0.3,
+    1.5
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [389.2, 390.1, 391.0]",
+   "bridges": [
+    {
+     "name": "ნიკოლოზ ბარათაშვილის ხიდი",
+     "chainage_m": 22075,
+     "at": [
+      -1004.7,
+      3678.6
+     ],
+     "deck_height_m": 393.1
+    },
+    {
+     "name": "მშვიდობის ხიდი",
+     "chainage_m": 22512,
+     "at": [
+      -1011.3,
+      4112.9
+     ],
+     "deck_height_m": 391.7
+    },
+    {
+     "name": "bridge",
+     "chainage_m": 22854,
+     "at": [
+      -850.4,
+      4403.3
+     ],
+     "deck_height_m": 394.4
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.694783,44.807850,3a,90y,130h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.691192,44.808677,3a,90y,342h,80t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "uR22860",
+   "bank": "right",
+   "reach": "above Ortachala dam",
+   "chainage_m": [
+    22860,
+    24450
+   ],
+   "start": "Metekhi Bridge",
+   "end": "Vakhtang Gorgasali Street at Ortachala",
+   "reality": "vertical wall",
+   "wall_height_above_water_m": 7,
+   "height_range_m": [
+    4,
+    9
+   ],
+   "parapet": {
+    "type": "solid low parapet",
+    "height_m": 0.9,
+    "colour": "grey-buff"
+   },
+   "between_road_and_edge": "pavement 3-5 m with a row of plane trees",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "Boat pier and steps immediately below Metekhi Bridge.",
+   "model_water_height_m": [
+    388.1,
+    389.9,
+    391.2
+   ],
+   "model_road_height_at_river_side_m": [
+    390.5,
+    392.0,
+    394.1
+   ],
+   "model_road_above_water_m": 2.1,
+   "wall_top_edge": [
+    [
+     [
+      -831.5,
+      4427.7
+     ],
+     [
+      -806.1,
+      4468.7
+     ],
+     [
+      -800.6,
+      4476.6
+     ],
+     [
+      -794.1,
+      4483.3
+     ],
+     [
+      -786.3,
+      4488.0
+     ],
+     [
+      -768.2,
+      4495.3
+     ],
+     [
+      -751.9,
+      4503.4
+     ],
+     [
+      -748.0,
+      4503.5
+     ]
+    ],
+    [
+     [
+      -737.6,
+      4503.7
+     ],
+     [
+      -726.2,
+      4504.0
+     ]
+    ],
+    [
+     [
+      -715.1,
+      4505.4
+     ],
+     [
+      -712.5,
+      4505.8
+     ],
+     [
+      -683.8,
+      4513.4
+     ],
+     [
+      -654.3,
+      4515.3
+     ],
+     [
+      -624.5,
+      4519.3
+     ],
+     [
+      -594.8,
+      4525.2
+     ],
+     [
+      -545.4,
+      4533.0
+     ],
+     [
+      -406.9,
+      4553.6
+     ],
+     [
+      -367.1,
+      4559.0
+     ],
+     [
+      -298.6,
+      4573.2
+     ],
+     [
+      -269.2,
+      4579.9
+     ],
+     [
+      -230.4,
+      4590.4
+     ],
+     [
+      -145.1,
+      4619.8
+     ],
+     [
+      -135.8,
+      4623.7
+     ],
+     [
+      -91.4,
+      4647.1
+     ],
+     [
+      -74.4,
+      4657.8
+     ],
+     [
+      -24.6,
+      4691.6
+     ],
+     [
+      -17.1,
+      4698.5
+     ],
+     [
+      -4.8,
+      4714.5
+     ],
+     [
+      21.3,
+      4744.7
+     ],
+     [
+      33.5,
+      4760.5
+     ],
+     [
+      46.4,
+      4776.0
+     ],
+     [
+      49.9,
+      4785.4
+     ],
+     [
+      54.4,
+      4794.1
+     ],
+     [
+      59.6,
+      4802.5
+     ],
+     [
+      83.9,
+      4834.2
+     ],
+     [
+      127.6,
+      4889.1
+     ],
+     [
+      132.7,
+      4897.7
+     ],
+     [
+      168.4,
+      4969.2
+     ],
+     [
+      188.8,
+      5003.7
+     ],
+     [
+      221.1,
+      5054.1
+     ],
+     [
+      269.4,
+      5117.8
+     ],
+     [
+      288.8,
+      5140.5
+     ],
+     [
+      303.4,
+      5154.2
+     ],
+     [
+      317.5,
+      5165.3
+     ],
+     [
+      325.7,
+      5165.2
+     ],
+     [
+      325.7,
+      5165.2
+     ]
+    ],
+    [
+     [
+      334.9,
+      5163.7
+     ],
+     [
+      335.9,
+      5163.5
+     ],
+     [
+      338.6,
+      5166.2
+     ]
+    ],
+    [
+     [
+      343.3,
+      5171.1
+     ],
+     [
+      344.6,
+      5172.4
+     ],
+     [
+      345.1,
+      5192.6
+     ],
+     [
+      348.5,
+      5201.4
+     ],
+     [
+      355.1,
+      5208.8
+     ],
+     [
+      362.6,
+      5215.6
+     ],
+     [
+      378.2,
+      5228.1
+     ],
+     [
+      386.4,
+      5234.0
+     ]
+    ]
+   ],
+   "wall_length_m": 1535,
+   "gaps": [
+    {
+     "frm": [
+      -748.0,
+      4503.5
+     ],
+     "to": [
+      -737.6,
+      4503.7
+     ],
+     "length_m": 10.4
+    },
+    {
+     "frm": [
+      -726.2,
+      4504.0
+     ],
+     "to": [
+      -715.1,
+      4505.4
+     ],
+     "length_m": 11.1
+    },
+    {
+     "frm": [
+      325.7,
+      5165.2
+     ],
+     "to": [
+      334.9,
+      5163.7
+     ],
+     "length_m": 9.3
+    },
+    {
+     "frm": [
+      338.6,
+      5166.2
+     ],
+     "to": [
+      343.3,
+      5171.1
+     ],
+     "length_m": 6.8
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -4.9,
+    -2.3,
+    -0.7
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [388.5, 390.7, 392.2]",
+   "bridges": [
+    {
+     "name": "Metekhi Bridge",
+     "chainage_m": 22864,
+     "at": [
+      -844.8,
+      4412.2
+     ],
+     "deck_height_m": 395.2
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.687889,44.819242,3a,90y,320h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.685127,44.821965,3a,90y,83h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.685127,44.821965,3a,30y,58h,87t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "lL0",
+   "bank": "left",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    0,
+    330
+   ],
+   "start": "Ortachala dam",
+   "end": "Leuville Embankment, west end",
+   "reality": "retaining wall beside the riverside path",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    2,
+    6
+   ],
+   "parapet": {
+    "type": "not confirmed",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "riverside path",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "",
+   "model_water_height_m": [
+    377.2,
+    377.4,
+    378.9
+   ],
+   "model_road_height_at_river_side_m": [
+    378.3,
+    379.4,
+    389.8
+   ],
+   "model_road_above_water_m": 2.0,
+   "wall_top_edge": [
+    [
+     [
+      569.7,
+      5184.6
+     ],
+     [
+      578.0,
+      5179.2
+     ],
+     [
+      588.4,
+      5177.5
+     ],
+     [
+      598.4,
+      5180.1
+     ],
+     [
+      647.8,
+      5187.7
+     ],
+     [
+      687.4,
+      5191.4
+     ],
+     [
+      717.2,
+      5191.6
+     ],
+     [
+      816.8,
+      5184.3
+     ],
+     [
+      866.9,
+      5180.0
+     ],
+     [
+      877.7,
+      5181.3
+     ],
+     [
+      885.5,
+      5189.9
+     ],
+     [
+      880.4,
+      5199.3
+     ]
+    ]
+   ],
+   "wall_length_m": 334,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    1.0,
+    1.9,
+    2.6
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [378.0, 379.4, 384.4]",
+   "bridges": [],
+   "sources": [
+    "https://www.google.com/maps/@41.6832,44.83,180m/data=!3m1!1e3?hl=en",
+    "https://www.openstreetmap.org/way/1596117552"
+   ]
+  },
+  {
+   "id": "lL330",
+   "bank": "left",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    330,
+    1455
+   ],
+   "start": "Leuville Embankment, west end",
+   "end": "Dimitri Gulia Bridge",
+   "reality": "natural or sloped bank with dense trees",
+   "wall_height_above_water_m": 5,
+   "height_range_m": [
+    3,
+    8
+   ],
+   "parapet": {
+    "type": "low roadside kerb only",
+    "height_m": 0.2,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "shrubs and trees 5-25 m wide",
+   "wall_needed": false,
+   "confidence": "medium",
+   "note": "No river wall can be seen from the road.",
+   "model_water_height_m": [
+    374.6,
+    375.9,
+    377.3
+   ],
+   "model_road_height_at_river_side_m": [
+    380.1,
+    381.5,
+    384.9
+   ],
+   "model_road_above_water_m": 5.5,
+   "bridges": [
+    {
+     "name": "დიმიტრი გულიას ხიდი",
+     "chainage_m": 1440,
+     "at": [
+      1446.6,
+      5946.5
+     ],
+     "deck_height_m": 377.3
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.681276,44.836443,3a,90y,253h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.680488,44.836971,3a,90y,200h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.677815,44.837406,3a,90y,217h,80t/data=!3m1!1e1?hl=en"
+   ]
+  },
+  {
+   "id": "lL1455",
+   "bank": "left",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    1455,
+    2740
+   ],
+   "start": "Dimitri Gulia Bridge",
+   "end": "Arthur Leist Street riverside",
+   "reality": "retaining wall",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    2,
+    7
+   ],
+   "parapet": {
+    "type": "not confirmed",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "riverside footpath",
+   "wall_needed": true,
+   "confidence": "low",
+   "note": "Wall is on OpenStreetMap; no picture found.",
+   "model_water_height_m": [
+    371.1,
+    372.5,
+    374.1
+   ],
+   "model_road_height_at_river_side_m": [
+    379.3,
+    379.8,
+    380.7
+   ],
+   "model_road_above_water_m": 7.3,
+   "wall_top_edge": [
+    [
+     [
+      1451.6,
+      5967.1
+     ],
+     [
+      1464.3,
+      6036.0
+     ],
+     [
+      1468.3,
+      6064.9
+     ],
+     [
+      1473.3,
+      6083.3
+     ]
+    ],
+    [
+     [
+      1475.3,
+      6094.8
+     ],
+     [
+      1478.5,
+      6113.6
+     ],
+     [
+      1486.7,
+      6152.7
+     ],
+     [
+      1487.4,
+      6155.3
+     ]
+    ],
+    [
+     [
+      1489.6,
+      6164.1
+     ],
+     [
+      1491.7,
+      6172.1
+     ],
+     [
+      1494.7,
+      6181.5
+     ],
+     [
+      1506.5,
+      6209.0
+     ],
+     [
+      1512.8,
+      6217.7
+     ],
+     [
+      1514.5,
+      6227.3
+     ],
+     [
+      1524.2,
+      6241.9
+     ],
+     [
+      1547.3,
+      6273.4
+     ],
+     [
+      1553.4,
+      6280.6
+     ],
+     [
+      1567.1,
+      6294.8
+     ],
+     [
+      1568.4,
+      6318.3
+     ],
+     [
+      1568.2,
+      6330.6
+     ],
+     [
+      1575.4,
+      6337.2
+     ],
+     [
+      1583.2,
+      6343.5
+     ],
+     [
+      1591.5,
+      6348.7
+     ],
+     [
+      1628.5,
+      6342.1
+     ],
+     [
+      1644.0,
+      6351.1
+     ],
+     [
+      1670.9,
+      6362.4
+     ],
+     [
+      1680.2,
+      6365.8
+     ],
+     [
+      1698.0,
+      6371.6
+     ],
+     [
+      1706.3,
+      6373.7
+     ],
+     [
+      1725.4,
+      6377.8
+     ],
+     [
+      1744.2,
+      6381.2
+     ],
+     [
+      1882.2,
+      6403.9
+     ],
+     [
+      1991.4,
+      6419.8
+     ],
+     [
+      2040.8,
+      6427.4
+     ],
+     [
+      2050.4,
+      6429.5
+     ],
+     [
+      2060.2,
+      6429.8
+     ],
+     [
+      2079.6,
+      6433.3
+     ],
+     [
+      2109.4,
+      6436.6
+     ],
+     [
+      2129.2,
+      6440.0
+     ],
+     [
+      2158.7,
+      6443.8
+     ],
+     [
+      2168.8,
+      6444.6
+     ],
+     [
+      2188.3,
+      6448.3
+     ],
+     [
+      2198.1,
+      6449.2
+     ],
+     [
+      2287.3,
+      6461.6
+     ],
+     [
+      2305.9,
+      6464.5
+     ]
+    ],
+    [
+     [
+      2312.6,
+      6465.5
+     ],
+     [
+      2326.8,
+      6467.6
+     ],
+     [
+      2406.1,
+      6478.2
+     ],
+     [
+      2436.1,
+      6480.8
+     ]
+    ]
+   ],
+   "wall_length_m": 1253,
+   "gaps": [
+    {
+     "frm": [
+      1473.3,
+      6083.3
+     ],
+     "to": [
+      1475.3,
+      6094.8
+     ],
+     "length_m": 11.7
+    },
+    {
+     "frm": [
+      1487.4,
+      6155.3
+     ],
+     "to": [
+      1489.6,
+      6164.1
+     ],
+     "length_m": 9.1
+    },
+    {
+     "frm": [
+      2305.9,
+      6464.5
+     ],
+     "to": [
+      2312.6,
+      6465.5
+     ],
+     "length_m": 6.8
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    0.3,
+    2.2,
+    18.1
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [373.2, 375.2, 377.7]",
+   "bridges": [],
+   "sources": [
+    "https://www.openstreetmap.org/way/1428145167",
+    "https://www.openstreetmap.org/way/1428145169"
+   ]
+  },
+  {
+   "id": "lL2800",
+   "bank": "left",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    2800,
+    3480
+   ],
+   "start": "Arthur Leist Street riverside",
+   "end": "Riverside path end",
+   "reality": "retaining wall",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    2,
+    7
+   ],
+   "parapet": {
+    "type": "not confirmed",
+    "height_m": 1.0,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "riverside footpath",
+   "wall_needed": true,
+   "confidence": "low",
+   "note": "Wall is on OpenStreetMap; no picture found.",
+   "model_water_height_m": [
+    368.6,
+    370.0,
+    371.4
+   ],
+   "model_road_height_at_river_side_m": [
+    377.0,
+    377.0,
+    378.1
+   ],
+   "model_road_above_water_m": 7.0,
+   "wall_top_edge": [
+    [
+     [
+      2498.6,
+      6489.5
+     ],
+     [
+      2504.1,
+      6491.9
+     ],
+     [
+      2510.4,
+      6492.6
+     ]
+    ],
+    [
+     [
+      2520.1,
+      6494.2
+     ],
+     [
+      2523.5,
+      6494.9
+     ],
+     [
+      2568.1,
+      6501.2
+     ]
+    ],
+    [
+     [
+      2568.6,
+      6501.3
+     ],
+     [
+      2586.3,
+      6503.8
+     ]
+    ],
+    [
+     [
+      2589.1,
+      6504.2
+     ],
+     [
+      2604.5,
+      6506.4
+     ]
+    ],
+    [
+     [
+      2609.6,
+      6507.1
+     ],
+     [
+      2939.3,
+      6553.9
+     ],
+     [
+      3127.1,
+      6581.5
+     ],
+     [
+      3137.1,
+      6582.8
+     ],
+     [
+      3147.3,
+      6582.8
+     ],
+     [
+      3157.8,
+      6581.8
+     ],
+     [
+      3168.1,
+      6581.7
+     ]
+    ]
+   ],
+   "wall_length_m": 658,
+   "gaps": [
+    {
+     "frm": [
+      2510.4,
+      6492.6
+     ],
+     "to": [
+      2520.1,
+      6494.2
+     ],
+     "length_m": 9.8
+    },
+    {
+     "frm": [
+      2568.1,
+      6501.2
+     ],
+     "to": [
+      2568.6,
+      6501.3
+     ],
+     "length_m": 0.5
+    },
+    {
+     "frm": [
+      2586.3,
+      6503.8
+     ],
+     "to": [
+      2589.1,
+      6504.2
+     ],
+     "length_m": 2.8
+    },
+    {
+     "frm": [
+      2604.5,
+      6506.4
+     ],
+     "to": [
+      2609.6,
+      6507.1
+     ],
+     "length_m": 5.1
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    1.8,
+    2.6,
+    3.3
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [369.2, 372.9, 374.5]",
+   "bridges": [],
+   "sources": [
+    "https://www.openstreetmap.org/way/1173070660"
+   ]
+  },
+  {
+   "id": "lL3480",
+   "bank": "left",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    3480,
+    9400
+   ],
+   "start": "Riverside path end",
+   "end": "Ponichala",
+   "reality": "natural bank",
+   "wall_height_above_water_m": null,
+   "height_range_m": null,
+   "parapet": null,
+   "between_road_and_edge": "trees and fields",
+   "wall_needed": false,
+   "confidence": "medium",
+   "note": "No wall mapped.",
+   "model_water_height_m": [
+    356.1,
+    362.6,
+    367.0
+   ],
+   "model_road_height_at_river_side_m": [
+    366.5,
+    371.4,
+    375.8
+   ],
+   "model_road_above_water_m": 8.7,
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 6474,
+     "at": [
+      5764.6,
+      7595.0
+     ],
+     "deck_height_m": 369.1
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "lR0",
+   "bank": "right",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    0,
+    460
+   ],
+   "start": "Ortachala dam",
+   "end": "Tsolikauri 3rd Lane",
+   "reality": "vertical wall below houses",
+   "wall_height_above_water_m": 4,
+   "height_range_m": [
+    2,
+    7
+   ],
+   "parapet": {
+    "type": "not confirmed",
+    "height_m": 0.9,
+    "colour": "grey"
+   },
+   "between_road_and_edge": "houses; no main road",
+   "wall_needed": true,
+   "confidence": "low",
+   "note": "Seen only from above, by its straight edge and shadow.",
+   "model_water_height_m": [
+    377.8,
+    378.3,
+    379.5
+   ],
+   "model_road_height_at_river_side_m": [
+    381.1,
+    382.8,
+    388.5
+   ],
+   "model_road_above_water_m": 4.5,
+   "wall_top_edge": [
+    [
+     [
+      570.2,
+      5186.2
+     ],
+     [
+      560.4,
+      5235.3
+     ],
+     [
+      559.4,
+      5245.2
+     ],
+     [
+      560.5,
+      5255.0
+     ],
+     [
+      557.8,
+      5264.6
+     ],
+     [
+      556.4,
+      5274.6
+     ],
+     [
+      563.6,
+      5280.9
+     ],
+     [
+      583.4,
+      5282.9
+     ],
+     [
+      602.8,
+      5287.7
+     ],
+     [
+      642.4,
+      5293.4
+     ],
+     [
+      652.4,
+      5294.5
+     ],
+     [
+      672.4,
+      5293.7
+     ],
+     [
+      682.4,
+      5294.6
+     ],
+     [
+      692.2,
+      5295.7
+     ],
+     [
+      702.1,
+      5298.4
+     ],
+     [
+      712.3,
+      5300.4
+     ],
+     [
+      722.6,
+      5301.2
+     ],
+     [
+      782.2,
+      5296.4
+     ],
+     [
+      792.2,
+      5296.3
+     ],
+     [
+      822.3,
+      5299.3
+     ],
+     [
+      851.8,
+      5286.3
+     ],
+     [
+      881.7,
+      5285.1
+     ],
+     [
+      901.6,
+      5282.8
+     ],
+     [
+      921.8,
+      5283.5
+     ]
+    ]
+   ],
+   "wall_length_m": 463,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -2.8,
+    0.5,
+    5.3
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [379.0, 381.9, 384.2]",
+   "bridges": [],
+   "sources": [
+    "https://www.google.com/maps/@41.6832,44.83,180m/data=!3m1!1e3?hl=en"
+   ]
+  },
+  {
+   "id": "lR460",
+   "bank": "right",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    460,
+    1420
+   ],
+   "start": "Tsolikauri 3rd Lane",
+   "end": "Dimitri Gulia Bridge",
+   "reality": "natural or mixed bank",
+   "wall_height_above_water_m": null,
+   "height_range_m": null,
+   "parapet": null,
+   "between_road_and_edge": "yards and trees",
+   "wall_needed": false,
+   "confidence": "low",
+   "note": "",
+   "model_water_height_m": [
+    374.4,
+    375.6,
+    377.5
+   ],
+   "model_road_height_at_river_side_m": [
+    377.9,
+    381.1,
+    383.4
+   ],
+   "model_road_above_water_m": 5.4,
+   "bridges": [
+    {
+     "name": "დიმიტრი გულიას ხიდი",
+     "chainage_m": 1413,
+     "at": [
+      1356.4,
+      5963.4
+     ],
+     "deck_height_m": 377.3
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "lR1420",
+   "bank": "right",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    1420,
+    2790
+   ],
+   "start": "Dimitri Gulia Bridge",
+   "end": "Right Embankment, east part",
+   "reality": "retaining wall",
+   "wall_height_above_water_m": 6,
+   "height_range_m": [
+    4,
+    9
+   ],
+   "parapet": {
+    "type": "concrete balusters",
+    "height_m": 1.0,
+    "colour": "light grey"
+   },
+   "between_road_and_edge": "narrow pavement or verge, bushes",
+   "wall_needed": true,
+   "confidence": "high",
+   "note": "",
+   "model_water_height_m": [
+    372.9,
+    373.5,
+    374.2
+   ],
+   "model_road_height_at_river_side_m": [
+    373.6,
+    376.5,
+    378.4
+   ],
+   "model_road_above_water_m": 3.0,
+   "wall_top_edge": [
+    [
+     [
+      1357.1,
+      5971.1
+     ],
+     [
+      1362.9,
+      6000.6
+     ],
+     [
+      1402.6,
+      6216.9
+     ],
+     [
+      1407.4,
+      6236.3
+     ],
+     [
+      1412.9,
+      6255.4
+     ],
+     [
+      1420.0,
+      6274.2
+     ],
+     [
+      1427.8,
+      6292.6
+     ],
+     [
+      1436.3,
+      6310.5
+     ],
+     [
+      1452.7,
+      6335.5
+     ],
+     [
+      1458.8,
+      6343.2
+     ],
+     [
+      1478.4,
+      6365.9
+     ],
+     [
+      1492.2,
+      6380.0
+     ],
+     [
+      1499.5,
+      6386.6
+     ],
+     [
+      1515.0,
+      6399.2
+     ],
+     [
+      1539.1,
+      6416.9
+     ],
+     [
+      1565.7,
+      6429.7
+     ],
+     [
+      1592.9,
+      6441.6
+     ],
+     [
+      1611.5,
+      6448.1
+     ],
+     [
+      1630.4,
+      6453.3
+     ],
+     [
+      1788.3,
+      6478.4
+     ],
+     [
+      1956.5,
+      6502.5
+     ],
+     [
+      2054.9,
+      6517.2
+     ],
+     [
+      2074.9,
+      6519.5
+     ],
+     [
+      2371.7,
+      6564.1
+     ],
+     [
+      2372.7,
+      6564.4
+     ]
+    ],
+    [
+     [
+      2383.9,
+      6566.1
+     ],
+     [
+      2390.0,
+      6565.4
+     ]
+    ]
+   ],
+   "wall_length_m": 1354,
+   "gaps": [
+    {
+     "frm": [
+      2372.7,
+      6564.4
+     ],
+     "to": [
+      2383.9,
+      6566.1
+     ],
+     "length_m": 11.3
+    }
+   ],
+   "distance_to_drawn_water_edge_m": [
+    -5.7,
+    -4.0,
+    -0.5
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [373.3, 375.4, 376.6]",
+   "bridges": [
+    {
+     "name": "დიმიტრი გულიას ხიდი",
+     "chainage_m": 1420,
+     "at": [
+      1357.5,
+      5970.7
+     ],
+     "deck_height_m": 377.5
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.672907,44.837332,3a,90y,87h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.673213,44.837058,3a,90y,9h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.670902,44.847643,3a,90y,42h,82t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.671421,44.843013,3a,90y,289h,80t/data=!3m1!1e1?hl=en",
+    "https://www.openstreetmap.org/way/1104384751"
+   ]
+  },
+  {
+   "id": "lR2790",
+   "bank": "right",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    2790,
+    3760
+   ],
+   "start": "Right Embankment, east part",
+   "end": "Rustavi Highway, west end",
+   "reality": "retaining wall or steep bank with roadside railing",
+   "wall_height_above_water_m": 5,
+   "height_range_m": [
+    3,
+    8
+   ],
+   "parapet": {
+    "type": "metal railing",
+    "height_m": 1.0,
+    "colour": "pale yellow-grey"
+   },
+   "between_road_and_edge": "verge with bushes 10-40 m wide",
+   "wall_needed": true,
+   "confidence": "medium",
+   "note": "",
+   "model_water_height_m": [
+    368.2,
+    370.3,
+    371.8
+   ],
+   "model_road_height_at_river_side_m": [
+    374.9,
+    377.8,
+    379.3
+   ],
+   "model_road_above_water_m": 7.4,
+   "wall_top_edge": [
+    [
+     [
+      2398.9,
+      6568.4
+     ],
+     [
+      2400.9,
+      6568.3
+     ],
+     [
+      2421.0,
+      6570.8
+     ],
+     [
+      2430.3,
+      6572.8
+     ],
+     [
+      2476.6,
+      6579.6
+     ],
+     [
+      2484.5,
+      6581.4
+     ],
+     [
+      2504.3,
+      6584.5
+     ],
+     [
+      2575.0,
+      6593.5
+     ],
+     [
+      2633.4,
+      6602.0
+     ],
+     [
+      2653.0,
+      6603.9
+     ],
+     [
+      2661.8,
+      6607.6
+     ],
+     [
+      2671.9,
+      6607.5
+     ],
+     [
+      2681.5,
+      6609.5
+     ],
+     [
+      2711.2,
+      6612.8
+     ],
+     [
+      2730.4,
+      6617.2
+     ],
+     [
+      2740.4,
+      6617.7
+     ],
+     [
+      2750.8,
+      6619.3
+     ],
+     [
+      2760.1,
+      6619.9
+     ],
+     [
+      2768.9,
+      6622.0
+     ],
+     [
+      2788.6,
+      6625.6
+     ],
+     [
+      2819.4,
+      6621.3
+     ],
+     [
+      2849.4,
+      6622.5
+     ],
+     [
+      2859.2,
+      6623.6
+     ],
+     [
+      2898.6,
+      6630.4
+     ],
+     [
+      2948.4,
+      6634.3
+     ],
+     [
+      2958.2,
+      6636.4
+     ],
+     [
+      2987.1,
+      6644.5
+     ],
+     [
+      3026.8,
+      6649.9
+     ],
+     [
+      3066.7,
+      6652.1
+     ],
+     [
+      3086.5,
+      6650.1
+     ],
+     [
+      3106.5,
+      6650.7
+     ],
+     [
+      3116.3,
+      6651.5
+     ],
+     [
+      3165.8,
+      6659.0
+     ],
+     [
+      3175.3,
+      6663.7
+     ],
+     [
+      3195.4,
+      6672.6
+     ],
+     [
+      3205.6,
+      6672.1
+     ],
+     [
+      3215.6,
+      6669.6
+     ],
+     [
+      3225.5,
+      6663.9
+     ],
+     [
+      3235.9,
+      6659.9
+     ],
+     [
+      3246.3,
+      6659.9
+     ],
+     [
+      3256.2,
+      6661.6
+     ],
+     [
+      3314.7,
+      6674.9
+     ],
+     [
+      3323.6,
+      6680.8
+     ],
+     [
+      3333.0,
+      6684.8
+     ],
+     [
+      3342.4,
+      6689.6
+     ]
+    ]
+   ],
+   "wall_length_m": 963,
+   "gaps": [],
+   "distance_to_drawn_water_edge_m": [
+    -3.1,
+    0.5,
+    14.1
+   ],
+   "wall_top_height_to_use": "pavement or road level beside the edge after the regrading in uneven.json; current model ground there: [369.0, 371.4, 375.1]",
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 2795,
+     "at": [
+      2393.2,
+      6568.8
+     ],
+     "deck_height_m": 374.2
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.670488,44.851028,3a,90y,11h,80t/data=!3m1!1e1?hl=en",
+    "https://www.google.com/maps/@41.669558,44.856906,3a,90y,354h,80t/data=!3m1!1e1?hl=en",
+    "https://www.openstreetmap.org/way/1428145171",
+    "https://www.openstreetmap.org/way/1104384771"
+   ]
+  },
+  {
+   "id": "lR3760",
+   "bank": "right",
+   "reach": "below Ortachala dam",
+   "chainage_m": [
+    3760,
+    9400
+   ],
+   "start": "Rustavi Highway, west end",
+   "end": "Ponichala",
+   "reality": "natural bank",
+   "wall_height_above_water_m": null,
+   "height_range_m": null,
+   "parapet": null,
+   "between_road_and_edge": "trees and fields; road is 80-140 m away",
+   "wall_needed": false,
+   "confidence": "medium",
+   "note": "City Hall announced a new wall for a damaged section of the Rustavi-Ortachala highway; position not identified.",
+   "model_water_height_m": [
+    356.7,
+    362.9,
+    366.9
+   ],
+   "model_road_height_at_river_side_m": [
+    366.9,
+    375.1,
+    380.7
+   ],
+   "model_road_above_water_m": 12.2,
+   "bridges": [
+    {
+     "name": "bridge",
+     "chainage_m": 6481,
+     "at": [
+      5767.2,
+      7666.5
+     ],
+     "deck_height_m": 369.1
+    }
+   ],
+   "sources": [
+    "https://www.google.com/maps/@41.662929,44.876638,3a,90y,45h,82t/data=!3m1!1e1?hl=en"
+   ]
+  }
+ ]
+}

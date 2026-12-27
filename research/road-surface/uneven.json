@@ -1,0 +1,4226 @@
+{
+ "date": "2026-12-27",
+ "coordinates": "local metres, x east, z south; road_index is the position in readRoads() of the snapshot taken 21:24 and may shift",
+ "snapshot": "git 5477c0a plus uncommitted edits at 21:24",
+ "limits": {
+  "grade_change_over_20m": {
+   "0": 0.04,
+   "1": 0.05,
+   "2": 0.06,
+   "3": 0.08
+  },
+  "sideways_tilt": {
+   "0": 0.06,
+   "1": 0.06,
+   "2": 0.08,
+   "3": 0.1
+  },
+  "step_m": 0.08,
+  "severity": "grade change / limit + 0.6 x tilt / limit"
+ },
+ "city_now": {
+  "0": {
+   "km": 282,
+   "grade": 10.1,
+   "tilt": 45.1,
+   "either": 47.8,
+   "bump_over_30cm": 18.5
+  },
+  "1": {
+   "km": 642,
+   "grade": 5.0,
+   "tilt": 45.8,
+   "either": 47.1,
+   "bump_over_30cm": 15.8
+  },
+  "2": {
+   "km": 1687,
+   "grade": 3.5,
+   "tilt": 33.0,
+   "either": 34.0,
+   "bump_over_30cm": 15.5
+  },
+  "3": {
+   "km": 2152,
+   "grade": 2.5,
+   "tilt": 16.3,
+   "either": 17.3,
+   "bump_over_30cm": 16.7
+  }
+ },
+ "city_after_trial": {
+  "0": {
+   "grade": 5.0,
+   "tilt": 14.0,
+   "either": 15.2,
+   "bump_over_30cm": 4.5
+  },
+  "1": {
+   "grade": 1.0,
+   "tilt": 3.2,
+   "either": 3.7,
+   "bump_over_30cm": 3.9
+  },
+  "2": {
+   "grade": 1.0,
+   "tilt": 1.7,
+   "either": 2.4,
+   "bump_over_30cm": 7.1
+  },
+  "3": {
+   "grade": 1.1,
+   "tilt": 1.8,
+   "either": 2.6,
+   "bump_over_30cm": 13.2
+  }
+ },
+ "river_roads": {
+  "what": "class 0-1 within 45 m of the bank, x -5000..3000, z -4000..7000, 40 km of carriageway",
+  "now": {
+   "grade": 23.6,
+   "tilt": 85.7,
+   "either": 87.4
+  },
+  "blur_30m_grid_only": {
+   "grade": 4.9,
+   "tilt": 84.6,
+   "either": 85.7
+  },
+  "graded": {
+   "grade": 17.2,
+   "tilt": 41.0,
+   "either": 43.8
+  },
+  "graded_with_side_ties": {
+   "grade": 5.6,
+   "tilt": 15.3,
+   "either": 16.9
+  }
+ },
+ "units": "percent of road length unless marked",
+ "site_counts": {
+  "total": 17719,
+  "by_class": {
+   "2": 6282,
+   "3": 7136,
+   "0": 1416,
+   "1": 2885
+  }
+ },
+ "worst_river_roads": [
+  {
+   "rank": 1,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -2974.4,
+   "z": 1082.8,
+   "lat": 41.720251,
+   "lon": 44.784256,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.533,
+   "bump_or_sag_m": -6.22,
+   "worst_sideways_tilt": 0.763,
+   "severity": 19.41,
+   "distance_to_river_m": 10,
+   "distance_to_deck_m": 438,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.557,
+    "worst_sideways_tilt": 0.757
+   },
+   "road_index": 5916
+  },
+  {
+   "rank": 2,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -1862.3,
+   "z": 2974.3,
+   "lat": 41.703221,
+   "lon": 44.79762,
+   "length_m": 134,
+   "worst_grade_change_in_20m": 0.425,
+   "bump_or_sag_m": -5.15,
+   "worst_sideways_tilt": 0.717,
+   "severity": 17.34,
+   "distance_to_river_m": 6,
+   "distance_to_deck_m": 82,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.08,
+    "worst_sideways_tilt": 0.12
+   },
+   "road_index": 1180
+  },
+  {
+   "rank": 3,
+   "street": "Noe Zhordania Embankment",
+   "road_class": 0,
+   "x": 52.5,
+   "z": 4628.0,
+   "lat": 41.688332,
+   "lon": 44.820631,
+   "length_m": 128,
+   "worst_grade_change_in_20m": 0.544,
+   "bump_or_sag_m": -4.44,
+   "worst_sideways_tilt": 0.571,
+   "severity": 16.67,
+   "distance_to_river_m": 8,
+   "distance_to_deck_m": 79,
+   "includes_deck": true,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.147,
+    "worst_sideways_tilt": 0.271
+   },
+   "road_index": 3751
+  },
+  {
+   "rank": 4,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -2766.2,
+   "z": 1474.8,
+   "lat": 41.716722,
+   "lon": 44.786758,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.377,
+   "bump_or_sag_m": -4.49,
+   "worst_sideways_tilt": 0.521,
+   "severity": 14.28,
+   "distance_to_river_m": 10,
+   "distance_to_deck_m": 6,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.082,
+    "worst_sideways_tilt": 0.181
+   },
+   "road_index": 5916
+  },
+  {
+   "rank": 5,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -2869.0,
+   "z": 1278.1,
+   "lat": 41.718493,
+   "lon": 44.785522,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.333,
+   "bump_or_sag_m": -2.81,
+   "worst_sideways_tilt": 0.64,
+   "severity": 13.16,
+   "distance_to_river_m": 7,
+   "distance_to_deck_m": 216,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.289,
+    "worst_sideways_tilt": 0.532
+   },
+   "road_index": 5916
+  },
+  {
+   "rank": 6,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 2091.8,
+   "z": 6548.2,
+   "lat": 41.671044,
+   "lon": 44.845138,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.333,
+   "bump_or_sag_m": -3.34,
+   "worst_sideways_tilt": 0.531,
+   "severity": 12.42,
+   "distance_to_river_m": 21,
+   "distance_to_deck_m": 869,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.082,
+    "worst_sideways_tilt": 0.327
+   },
+   "road_index": 12687
+  },
+  {
+   "rank": 7,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -931.7,
+   "z": 4322.4,
+   "lat": 41.691084,
+   "lon": 44.808803,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.371,
+   "bump_or_sag_m": -3.93,
+   "worst_sideways_tilt": 0.257,
+   "severity": 11.69,
+   "distance_to_river_m": 9,
+   "distance_to_deck_m": 112,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.012,
+    "worst_sideways_tilt": 0.02
+   },
+   "road_index": 2321
+  },
+  {
+   "rank": 8,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 2301.6,
+   "z": 6579.1,
+   "lat": 41.670766,
+   "lon": 44.847659,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.324,
+   "bump_or_sag_m": -3.08,
+   "worst_sideways_tilt": 0.498,
+   "severity": 11.14,
+   "distance_to_river_m": 21,
+   "distance_to_deck_m": 858,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.135,
+    "worst_sideways_tilt": 0.339
+   },
+   "road_index": 12687
+  },
+  {
+   "rank": 9,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 1884.1,
+   "z": 6517.2,
+   "lat": 41.671323,
+   "lon": 44.842642,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.243,
+   "bump_or_sag_m": -2.83,
+   "worst_sideways_tilt": 0.537,
+   "severity": 10.8,
+   "distance_to_river_m": 20,
+   "distance_to_deck_m": 705,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.102,
+    "worst_sideways_tilt": 0.328
+   },
+   "road_index": 12687
+  },
+  {
+   "rank": 10,
+   "street": "გალაკტიონ ტაბიძის ხიდი",
+   "road_class": 1,
+   "x": -2324.5,
+   "z": 2497.9,
+   "lat": 41.70751,
+   "lon": 44.792066,
+   "length_m": 30,
+   "worst_grade_change_in_20m": 0.528,
+   "bump_or_sag_m": -3.66,
+   "worst_sideways_tilt": 0.023,
+   "severity": 10.79,
+   "distance_to_river_m": 18,
+   "distance_to_deck_m": 1,
+   "includes_deck": true,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.03,
+    "worst_sideways_tilt": 0.053
+   },
+   "road_index": 56228
+  },
+  {
+   "rank": 11,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 1700.2,
+   "z": 6489.8,
+   "lat": 41.67157,
+   "lon": 44.840432,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.262,
+   "bump_or_sag_m": -2.68,
+   "worst_sideways_tilt": 0.496,
+   "severity": 10.55,
+   "distance_to_river_m": 21,
+   "distance_to_deck_m": 585,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.076,
+    "worst_sideways_tilt": 0.343
+   },
+   "road_index": 12687
+  },
+  {
+   "rank": 12,
+   "street": "თბილისი — სენაკი — ლესელიძე",
+   "road_class": 0,
+   "x": -4591.9,
+   "z": -10341.4,
+   "lat": 41.823108,
+   "lon": 44.764818,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.126,
+   "bump_or_sag_m": 1.21,
+   "worst_sideways_tilt": 0.806,
+   "severity": 10.16,
+   "distance_to_river_m": 43,
+   "distance_to_deck_m": 38,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.002
+   },
+   "road_index": 52992
+  },
+  {
+   "rank": 13,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -1983.1,
+   "z": 2917.7,
+   "lat": 41.703731,
+   "lon": 44.796168,
+   "length_m": 134,
+   "worst_grade_change_in_20m": 0.315,
+   "bump_or_sag_m": -3.24,
+   "worst_sideways_tilt": 0.525,
+   "severity": 10.04,
+   "distance_to_river_m": 11,
+   "distance_to_deck_m": 176,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.048,
+    "worst_sideways_tilt": 0.048
+   },
+   "road_index": 1180
+  },
+  {
+   "rank": 14,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 1580.0,
+   "z": 6461.4,
+   "lat": 41.671825,
+   "lon": 44.838987,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.278,
+   "bump_or_sag_m": -2.76,
+   "worst_sideways_tilt": 0.352,
+   "severity": 9.87,
+   "distance_to_river_m": 19,
+   "distance_to_deck_m": 490,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.095,
+    "worst_sideways_tilt": 0.241
+   },
+   "road_index": 12687
+  },
+  {
+   "rank": 15,
+   "street": "unnamed, near Khidi Street",
+   "road_class": 1,
+   "x": -1395.3,
+   "z": 3166.1,
+   "lat": 41.701494,
+   "lon": 44.803232,
+   "length_m": 32,
+   "worst_grade_change_in_20m": 0.324,
+   "bump_or_sag_m": 0.0,
+   "worst_sideways_tilt": 0.297,
+   "severity": 9.44,
+   "distance_to_river_m": 26,
+   "distance_to_deck_m": 27,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.09,
+    "worst_sideways_tilt": 0.122
+   },
+   "road_index": 56202
+  },
+  {
+   "rank": 16,
+   "street": "გმირ ქართველ არტილერისტთა ხიდი",
+   "road_class": 0,
+   "x": -4311.2,
+   "z": -10553.3,
+   "lat": 41.825016,
+   "lon": 44.768191,
+   "length_m": 52,
+   "worst_grade_change_in_20m": 0.365,
+   "bump_or_sag_m": -2.98,
+   "worst_sideways_tilt": 0.034,
+   "severity": 9.14,
+   "distance_to_river_m": 38,
+   "distance_to_deck_m": 1,
+   "includes_deck": true,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.068,
+    "worst_sideways_tilt": 0.072
+   },
+   "road_index": 53063
+  },
+  {
+   "rank": 17,
+   "street": "Vakhtang Gorgasali Street",
+   "road_class": 0,
+   "x": -97.3,
+   "z": 4656.7,
+   "lat": 41.688074,
+   "lon": 44.818831,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.274,
+   "bump_or_sag_m": -2.89,
+   "worst_sideways_tilt": 0.245,
+   "severity": 8.71,
+   "distance_to_river_m": 9,
+   "distance_to_deck_m": 203,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.009,
+    "worst_sideways_tilt": 0.001
+   },
+   "road_index": 5475
+  },
+  {
+   "rank": 18,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3935.2,
+   "z": -504.7,
+   "lat": 41.734544,
+   "lon": 44.772709,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.244,
+   "bump_or_sag_m": -2.82,
+   "worst_sideways_tilt": 0.316,
+   "severity": 8.67,
+   "distance_to_river_m": 11,
+   "distance_to_deck_m": 135,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.043,
+    "worst_sideways_tilt": 0.065
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 19,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3208.3,
+   "z": 538.5,
+   "lat": 41.725152,
+   "lon": 44.781445,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.255,
+   "bump_or_sag_m": 2.54,
+   "worst_sideways_tilt": 0.313,
+   "severity": 8.29,
+   "distance_to_river_m": 11,
+   "distance_to_deck_m": 4,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.042,
+    "worst_sideways_tilt": 0.04
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 20,
+   "street": "თბილისი — სენაკი — ლესელიძე",
+   "road_class": 0,
+   "x": -5151.0,
+   "z": -9918.8,
+   "lat": 41.819303,
+   "lon": 44.758099,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.101,
+   "bump_or_sag_m": 1.02,
+   "worst_sideways_tilt": 0.577,
+   "severity": 8.27,
+   "distance_to_river_m": 22,
+   "distance_to_deck_m": 157,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.109,
+    "worst_sideways_tilt": 0.399
+   },
+   "road_index": 52992
+  },
+  {
+   "rank": 21,
+   "street": "თბილისი — სენაკი — ლესელიძე",
+   "road_class": 0,
+   "x": -4717.1,
+   "z": -10284.3,
+   "lat": 41.822594,
+   "lon": 44.763313,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.081,
+   "bump_or_sag_m": -0.97,
+   "worst_sideways_tilt": 0.71,
+   "severity": 8.21,
+   "distance_to_river_m": 28,
+   "distance_to_deck_m": 25,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.014,
+    "worst_sideways_tilt": 0.005
+   },
+   "road_index": 52992
+  },
+  {
+   "rank": 22,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -1757.4,
+   "z": 3017.8,
+   "lat": 41.70283,
+   "lon": 44.798881,
+   "length_m": 188,
+   "worst_grade_change_in_20m": 0.202,
+   "bump_or_sag_m": 1.22,
+   "worst_sideways_tilt": 0.359,
+   "severity": 8.05,
+   "distance_to_river_m": 14,
+   "distance_to_deck_m": 106,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.068,
+    "worst_sideways_tilt": 0.082
+   },
+   "road_index": 3035
+  },
+  {
+   "rank": 23,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3814.5,
+   "z": -206.2,
+   "lat": 41.731857,
+   "lon": 44.77416,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.24,
+   "bump_or_sag_m": -2.55,
+   "worst_sideways_tilt": 0.244,
+   "severity": 8.0,
+   "distance_to_river_m": 7,
+   "distance_to_deck_m": 232,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.04,
+    "worst_sideways_tilt": 0.041
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 24,
+   "street": "unnamed, near Gia Gulua Street",
+   "road_class": 0,
+   "x": 545.9,
+   "z": 5300.5,
+   "lat": 41.682277,
+   "lon": 44.82656,
+   "length_m": 42,
+   "worst_grade_change_in_20m": 0.219,
+   "bump_or_sag_m": -1.72,
+   "worst_sideways_tilt": 0.405,
+   "severity": 7.91,
+   "distance_to_river_m": 25,
+   "distance_to_deck_m": 18,
+   "includes_deck": true,
+   "causes": [
+    "river bed heights pulled into the road",
+    "bridge or ramp end meets uneven ground",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.019,
+    "worst_sideways_tilt": 0.052
+   },
+   "road_index": 6180
+  },
+  {
+   "rank": 25,
+   "street": "Giorgi Saakadze 1st Exit",
+   "road_class": 1,
+   "x": -3090.6,
+   "z": 947.5,
+   "lat": 41.721469,
+   "lon": 44.782859,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.214,
+   "bump_or_sag_m": 1.68,
+   "worst_sideways_tilt": 0.542,
+   "severity": 7.89,
+   "distance_to_river_m": 51,
+   "distance_to_deck_m": 424,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.036,
+    "worst_sideways_tilt": 0.162
+   },
+   "road_index": 56285
+  },
+  {
+   "rank": 26,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -4054.5,
+   "z": -896.2,
+   "lat": 41.738069,
+   "lon": 44.771276,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.214,
+   "bump_or_sag_m": -2.27,
+   "worst_sideways_tilt": 0.288,
+   "severity": 7.66,
+   "distance_to_river_m": 10,
+   "distance_to_deck_m": 93,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.035,
+    "worst_sideways_tilt": 0.05
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 27,
+   "street": "Akaki Bakradze Street",
+   "road_class": 0,
+   "x": -4147.7,
+   "z": -1282.4,
+   "lat": 41.741546,
+   "lon": 44.770156,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.203,
+   "bump_or_sag_m": -2.19,
+   "worst_sideways_tilt": 0.315,
+   "severity": 7.65,
+   "distance_to_river_m": 10,
+   "distance_to_deck_m": 266,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.039,
+    "worst_sideways_tilt": 0.179
+   },
+   "road_index": 20062
+  },
+  {
+   "rank": 28,
+   "street": "Noe Zhordania Embankment",
+   "road_class": 0,
+   "x": 286.8,
+   "z": 4980.2,
+   "lat": 41.685161,
+   "lon": 44.823447,
+   "length_m": 140,
+   "worst_grade_change_in_20m": 0.199,
+   "bump_or_sag_m": 0.96,
+   "worst_sideways_tilt": 0.416,
+   "severity": 7.54,
+   "distance_to_river_m": 7,
+   "distance_to_deck_m": 178,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.153,
+    "worst_sideways_tilt": 0.237
+   },
+   "road_index": 3751
+  },
+  {
+   "rank": 29,
+   "street": "unnamed, near Levan Gotua Street",
+   "road_class": 0,
+   "x": -3892.6,
+   "z": -338.6,
+   "lat": 41.733049,
+   "lon": 44.773221,
+   "length_m": 122,
+   "worst_grade_change_in_20m": 0.177,
+   "bump_or_sag_m": 1.35,
+   "worst_sideways_tilt": 0.305,
+   "severity": 7.43,
+   "distance_to_river_m": 32,
+   "distance_to_deck_m": 127,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.22,
+    "worst_sideways_tilt": 0.462
+   },
+   "road_index": 17199
+  },
+  {
+   "rank": 30,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3993.2,
+   "z": -658.1,
+   "lat": 41.735925,
+   "lon": 44.772012,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.193,
+   "bump_or_sag_m": -2.29,
+   "worst_sideways_tilt": 0.291,
+   "severity": 7.21,
+   "distance_to_river_m": 10,
+   "distance_to_deck_m": 280,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.063,
+    "worst_sideways_tilt": 0.071
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 31,
+   "street": "Nikoloz Baratashvili Martskhena Embankment",
+   "road_class": 0,
+   "x": -2539.1,
+   "z": 1729.3,
+   "lat": 41.71443,
+   "lon": 44.789487,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.172,
+   "bump_or_sag_m": -1.4,
+   "worst_sideways_tilt": 0.386,
+   "severity": 7.09,
+   "distance_to_river_m": 14,
+   "distance_to_deck_m": 156,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.008,
+    "worst_sideways_tilt": 0.06
+   },
+   "road_index": 5384
+  },
+  {
+   "rank": 32,
+   "street": "Nona Gaprindashvili Street",
+   "road_class": 0,
+   "x": -3079.4,
+   "z": -3689.2,
+   "lat": 41.763215,
+   "lon": 44.782994,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.143,
+   "bump_or_sag_m": -1.45,
+   "worst_sideways_tilt": 0.378,
+   "severity": 7.05,
+   "distance_to_river_m": 13,
+   "distance_to_deck_m": 657,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.005,
+    "worst_sideways_tilt": 0.223
+   },
+   "road_index": 32553
+  },
+  {
+   "rank": 33,
+   "street": "Akaki Bakradze Street",
+   "road_class": 0,
+   "x": -4118.3,
+   "z": -1162.0,
+   "lat": 41.740462,
+   "lon": 44.770509,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.175,
+   "bump_or_sag_m": -1.78,
+   "worst_sideways_tilt": 0.305,
+   "severity": 6.92,
+   "distance_to_river_m": 12,
+   "distance_to_deck_m": 262,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.045,
+    "worst_sideways_tilt": 0.154
+   },
+   "road_index": 20062
+  },
+  {
+   "rank": 34,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3324.7,
+   "z": 354.8,
+   "lat": 41.726806,
+   "lon": 44.780046,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.219,
+   "bump_or_sag_m": 2.08,
+   "worst_sideways_tilt": 0.171,
+   "severity": 6.82,
+   "distance_to_river_m": 9,
+   "distance_to_deck_m": 151,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.032,
+    "worst_sideways_tilt": 0.046
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 35,
+   "street": "unnamed, near Kosmonavtebi Embankment",
+   "road_class": 0,
+   "x": -3669.6,
+   "z": -2342.6,
+   "lat": 41.751091,
+   "lon": 44.775901,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.203,
+   "bump_or_sag_m": -1.94,
+   "worst_sideways_tilt": 0.181,
+   "severity": 6.8,
+   "distance_to_river_m": 13,
+   "distance_to_deck_m": 239,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.019,
+    "worst_sideways_tilt": 0.045
+   },
+   "road_index": 26092
+  },
+  {
+   "rank": 36,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -2557.7,
+   "z": 2200.0,
+   "lat": 41.710192,
+   "lon": 44.789263,
+   "length_m": 160,
+   "worst_grade_change_in_20m": 0.152,
+   "bump_or_sag_m": 1.01,
+   "worst_sideways_tilt": 0.324,
+   "severity": 6.71,
+   "distance_to_river_m": 35,
+   "distance_to_deck_m": 82,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.112,
+    "worst_sideways_tilt": 0.229
+   },
+   "road_index": 5012
+  },
+  {
+   "rank": 37,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 2597.7,
+   "z": 6613.0,
+   "lat": 41.67046,
+   "lon": 44.851217,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.16,
+   "bump_or_sag_m": -1.76,
+   "worst_sideways_tilt": 0.322,
+   "severity": 6.7,
+   "distance_to_river_m": 26,
+   "distance_to_deck_m": 563,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.084
+   },
+   "road_index": 20202
+  },
+  {
+   "rank": 38,
+   "street": "Right Embankment",
+   "road_class": 0,
+   "x": 2772.2,
+   "z": 6648.0,
+   "lat": 41.670145,
+   "lon": 44.853315,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.165,
+   "bump_or_sag_m": -1.34,
+   "worst_sideways_tilt": 0.31,
+   "severity": 6.64,
+   "distance_to_river_m": 32,
+   "distance_to_deck_m": 385,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.014,
+    "worst_sideways_tilt": 0.105
+   },
+   "road_index": 20202
+  },
+  {
+   "rank": 39,
+   "street": "Kosmonavtebi Embankment",
+   "road_class": 0,
+   "x": -3882.0,
+   "z": -2010.2,
+   "lat": 41.748099,
+   "lon": 44.773349,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.122,
+   "bump_or_sag_m": -1.25,
+   "worst_sideways_tilt": 0.396,
+   "severity": 6.61,
+   "distance_to_river_m": 15,
+   "distance_to_deck_m": 457,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.002,
+    "worst_sideways_tilt": 0.07
+   },
+   "road_index": 25242
+  },
+  {
+   "rank": 40,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -3661.9,
+   "z": 31.8,
+   "lat": 41.729714,
+   "lon": 44.775994,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.204,
+   "bump_or_sag_m": -2.2,
+   "worst_sideways_tilt": 0.191,
+   "severity": 6.37,
+   "distance_to_river_m": 6,
+   "distance_to_deck_m": 341,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.02,
+    "worst_sideways_tilt": 0.035
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 41,
+   "street": "Vakhtang Gorgasali Street",
+   "road_class": 0,
+   "x": 113.9,
+   "z": 4895.1,
+   "lat": 41.685927,
+   "lon": 44.821369,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.2,
+   "bump_or_sag_m": -2.19,
+   "worst_sideways_tilt": 0.172,
+   "severity": 6.34,
+   "distance_to_river_m": 14,
+   "distance_to_deck_m": 108,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.004,
+    "worst_sideways_tilt": 0.001
+   },
+   "road_index": 5475
+  },
+  {
+   "rank": 42,
+   "street": "Akaki Bakradze Street",
+   "road_class": 0,
+   "x": -4091.3,
+   "z": -1860.9,
+   "lat": 41.746754,
+   "lon": 44.770833,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.102,
+   "bump_or_sag_m": -1.02,
+   "worst_sideways_tilt": 0.393,
+   "severity": 6.34,
+   "distance_to_river_m": 15,
+   "distance_to_deck_m": 210,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.022,
+    "worst_sideways_tilt": 0.086
+   },
+   "road_index": 21960
+  },
+  {
+   "rank": 43,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -4084.5,
+   "z": -1016.5,
+   "lat": 41.739152,
+   "lon": 44.770915,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.164,
+   "bump_or_sag_m": -1.87,
+   "worst_sideways_tilt": 0.247,
+   "severity": 6.23,
+   "distance_to_river_m": 11,
+   "distance_to_deck_m": 133,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.031,
+    "worst_sideways_tilt": 0.042
+   },
+   "road_index": 9081
+  },
+  {
+   "rank": 44,
+   "street": "Zviad Gamsakhurdia Embankment",
+   "road_class": 0,
+   "x": -2134.5,
+   "z": 2823.6,
+   "lat": 41.704578,
+   "lon": 44.794349,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.108,
+   "bump_or_sag_m": 0.82,
+   "worst_sideways_tilt": 0.356,
+   "severity": 6.02,
+   "distance_to_river_m": 19,
+   "distance_to_deck_m": 211,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.136,
+    "worst_sideways_tilt": 0.259
+   },
+   "road_index": 3035
+  },
+  {
+   "rank": 45,
+   "street": "Heidar Alievi Marjvena Embankment",
+   "road_class": 0,
+   "x": -4034.4,
+   "z": -765.2,
+   "lat": 41.736889,
+   "lon": 44.771517,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.143,
+   "bump_or_sag_m": -1.67,
+   "worst_sideways_tilt": 0.292,
+   "severity": 5.96,
+   "distance_to_river_m": 21,
+   "distance_to_deck_m": 186,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.035,
+    "worst_sideways_tilt": 0.119
+   },
+   "road_index": 20631
+  }
+ ],
+ "worst_other_main_roads": [
+  {
+   "rank": 1,
+   "street": "Tbilisi Bypass Road",
+   "road_class": 0,
+   "x": -7123.3,
+   "z": -10756.3,
+   "lat": 41.826843,
+   "lon": 44.734397,
+   "length_m": 138,
+   "worst_grade_change_in_20m": 0.499,
+   "bump_or_sag_m": -4.6,
+   "worst_sideways_tilt": 0.698,
+   "severity": 16.28,
+   "distance_to_river_m": 136,
+   "distance_to_deck_m": 57,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.023
+   },
+   "road_index": 54610
+  },
+  {
+   "rank": 2,
+   "street": "Tbilisi Bypass Road",
+   "road_class": 0,
+   "x": -6981.6,
+   "z": -10719.0,
+   "lat": 41.826508,
+   "lon": 44.7361,
+   "length_m": 138,
+   "worst_grade_change_in_20m": 0.435,
+   "bump_or_sag_m": -4.52,
+   "worst_sideways_tilt": 0.707,
+   "severity": 16.0,
+   "distance_to_river_m": 120,
+   "distance_to_deck_m": 15,
+   "includes_deck": false,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.03,
+    "worst_sideways_tilt": 0.01
+   },
+   "road_index": 54610
+  },
+  {
+   "rank": 3,
+   "street": "Nugzar Shanava Street",
+   "road_class": 1,
+   "x": 3350.2,
+   "z": -1999.4,
+   "lat": 41.748001,
+   "lon": 44.860261,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.395,
+   "bump_or_sag_m": -3.39,
+   "worst_sideways_tilt": 0.58,
+   "severity": 13.7,
+   "distance_to_river_m": 6618,
+   "distance_to_deck_m": 1192,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.017,
+    "worst_sideways_tilt": 0.006
+   },
+   "road_index": 31888
+  },
+  {
+   "rank": 4,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 5992.4,
+   "z": 8016.7,
+   "lat": 41.657822,
+   "lon": 44.892013,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.207,
+   "bump_or_sag_m": -1.58,
+   "worst_sideways_tilt": 0.737,
+   "severity": 12.19,
+   "distance_to_river_m": 270,
+   "distance_to_deck_m": 224,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.276,
+    "worst_sideways_tilt": 0.406
+   },
+   "road_index": 33408
+  },
+  {
+   "rank": 5,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 5804.6,
+   "z": 7889.8,
+   "lat": 41.658965,
+   "lon": 44.889756,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.295,
+   "bump_or_sag_m": 0.99,
+   "worst_sideways_tilt": 0.686,
+   "severity": 12.08,
+   "distance_to_river_m": 202,
+   "distance_to_deck_m": 4,
+   "includes_deck": false,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.082,
+    "worst_sideways_tilt": 0.343
+   },
+   "road_index": 33408
+  },
+  {
+   "rank": 6,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6647.1,
+   "z": 8473.0,
+   "lat": 41.653714,
+   "lon": 44.899881,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.196,
+   "bump_or_sag_m": 1.66,
+   "worst_sideways_tilt": 0.703,
+   "severity": 11.62,
+   "distance_to_river_m": 364,
+   "distance_to_deck_m": 789,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.403,
+    "worst_sideways_tilt": 0.531
+   },
+   "road_index": 33408
+  },
+  {
+   "rank": 7,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6407.5,
+   "z": 8321.1,
+   "lat": 41.655082,
+   "lon": 44.897001,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.239,
+   "bump_or_sag_m": 2.22,
+   "worst_sideways_tilt": 0.615,
+   "severity": 11.54,
+   "distance_to_river_m": 345,
+   "distance_to_deck_m": 739,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.199,
+    "worst_sideways_tilt": 0.395
+   },
+   "road_index": 33408
+  },
+  {
+   "rank": 8,
+   "street": "Giorgi Maqashvili Street",
+   "road_class": 1,
+   "x": -5802.4,
+   "z": -10097.6,
+   "lat": 41.820913,
+   "lon": 44.750271,
+   "length_m": 176,
+   "worst_grade_change_in_20m": 0.338,
+   "bump_or_sag_m": -2.81,
+   "worst_sideways_tilt": 0.479,
+   "severity": 11.05,
+   "distance_to_river_m": 179,
+   "distance_to_deck_m": 28,
+   "includes_deck": true,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.069,
+    "worst_sideways_tilt": 0.158
+   },
+   "road_index": 53743
+  },
+  {
+   "rank": 9,
+   "street": "unnamed, near David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -8755.8,
+   "z": -11411.3,
+   "lat": 41.832741,
+   "lon": 44.714778,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.298,
+   "bump_or_sag_m": 3.77,
+   "worst_sideways_tilt": 0.591,
+   "severity": 10.99,
+   "distance_to_river_m": 811,
+   "distance_to_deck_m": 486,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.115,
+    "worst_sideways_tilt": 0.029
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 10,
+   "street": "unnamed, near ზაჰესი — მცხეთა — კავთისხევი — გორი — სკრა — ქარელი — ოსიაური",
+   "road_class": 1,
+   "x": -8477.2,
+   "z": -11620.7,
+   "lat": 41.834626,
+   "lon": 44.718126,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.328,
+   "bump_or_sag_m": -2.82,
+   "worst_sideways_tilt": 0.512,
+   "severity": 10.95,
+   "distance_to_river_m": 642,
+   "distance_to_deck_m": 314,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.3,
+    "worst_sideways_tilt": 0.134
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 11,
+   "street": "Irakli Uchaneishvili Street",
+   "road_class": 1,
+   "x": -7271.2,
+   "z": 2747.1,
+   "lat": 41.705267,
+   "lon": 44.732619,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.331,
+   "bump_or_sag_m": 3.42,
+   "worst_sideways_tilt": 0.398,
+   "severity": 10.59,
+   "distance_to_river_m": 4520,
+   "distance_to_deck_m": 174,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.354,
+    "worst_sideways_tilt": 0.236
+   },
+   "road_index": 22414
+  },
+  {
+   "rank": 12,
+   "street": "Maro Maqashvili Ascent",
+   "road_class": 1,
+   "x": -2469.7,
+   "z": 4630.4,
+   "lat": 41.688311,
+   "lon": 44.790321,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.279,
+   "bump_or_sag_m": 2.97,
+   "worst_sideways_tilt": 0.498,
+   "severity": 10.5,
+   "distance_to_river_m": 1535,
+   "distance_to_deck_m": 181,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.052,
+    "worst_sideways_tilt": 0.014
+   },
+   "road_index": 3233
+  },
+  {
+   "rank": 13,
+   "street": "Nugzar Shanava Street",
+   "road_class": 1,
+   "x": 1339.8,
+   "z": -3798.1,
+   "lat": 41.764196,
+   "lon": 44.836101,
+   "length_m": 120,
+   "worst_grade_change_in_20m": 0.441,
+   "bump_or_sag_m": -3.45,
+   "worst_sideways_tilt": 0.229,
+   "severity": 10.29,
+   "distance_to_river_m": 4310,
+   "distance_to_deck_m": 11,
+   "includes_deck": true,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.126,
+    "worst_sideways_tilt": 0.052
+   },
+   "road_index": 32609
+  },
+  {
+   "rank": 14,
+   "street": "Akhaldaba Street",
+   "road_class": 1,
+   "x": -12069.8,
+   "z": 5151.2,
+   "lat": 41.683622,
+   "lon": 44.674953,
+   "length_m": 142,
+   "worst_grade_change_in_20m": 0.161,
+   "bump_or_sag_m": 1.88,
+   "worst_sideways_tilt": 0.695,
+   "severity": 10.01,
+   "distance_to_river_m": 9839,
+   "distance_to_deck_m": 159,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.025,
+    "worst_sideways_tilt": 0.008
+   },
+   "road_index": 41318
+  },
+  {
+   "rank": 15,
+   "street": "Nikoloz Baratashvili Ascent",
+   "road_class": 0,
+   "x": -858.6,
+   "z": 3692.2,
+   "lat": 41.696758,
+   "lon": 44.809682,
+   "length_m": 174,
+   "worst_grade_change_in_20m": 0.221,
+   "bump_or_sag_m": 2.28,
+   "worst_sideways_tilt": 0.475,
+   "severity": 9.89,
+   "distance_to_river_m": 68,
+   "distance_to_deck_m": 52,
+   "includes_deck": true,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.05,
+    "worst_sideways_tilt": 0.128
+   },
+   "road_index": 350
+  },
+  {
+   "rank": 16,
+   "street": "unnamed, near Giorgi Maqashvili Street",
+   "road_class": 1,
+   "x": -5700.7,
+   "z": -10025.5,
+   "lat": 41.820264,
+   "lon": 44.751493,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.358,
+   "bump_or_sag_m": -2.35,
+   "worst_sideways_tilt": 0.293,
+   "severity": 9.76,
+   "distance_to_river_m": 79,
+   "distance_to_deck_m": 100,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.025,
+    "worst_sideways_tilt": 0.003
+   },
+   "road_index": 52482
+  },
+  {
+   "rank": 17,
+   "street": "unnamed, near Parnavazi Square",
+   "road_class": 1,
+   "x": -9280.1,
+   "z": -11368.2,
+   "lat": 41.832353,
+   "lon": 44.708478,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.295,
+   "bump_or_sag_m": 2.85,
+   "worst_sideways_tilt": 0.453,
+   "severity": 9.66,
+   "distance_to_river_m": 1323,
+   "distance_to_deck_m": 756,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.136,
+    "worst_sideways_tilt": 0.115
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 18,
+   "street": "unnamed, near Krtsanisi 2nd Lane",
+   "road_class": 1,
+   "x": -946.3,
+   "z": 6917.7,
+   "lat": 41.667717,
+   "lon": 44.808628,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.295,
+   "bump_or_sag_m": -3.09,
+   "worst_sideways_tilt": 0.365,
+   "severity": 9.3,
+   "distance_to_river_m": 2147,
+   "distance_to_deck_m": 296,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.15,
+    "worst_sideways_tilt": 0.091
+   },
+   "road_index": 15845
+  },
+  {
+   "rank": 19,
+   "street": "unnamed, near Tsminda Barabara Street",
+   "road_class": 1,
+   "x": 11902.9,
+   "z": -10519.2,
+   "lat": 41.824709,
+   "lon": 44.963041,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.244,
+   "bump_or_sag_m": -1.66,
+   "worst_sideways_tilt": 0.53,
+   "severity": 9.24,
+   "distance_to_river_m": 14530,
+   "distance_to_deck_m": 848,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.091,
+    "worst_sideways_tilt": 0.015
+   },
+   "road_index": 55733
+  },
+  {
+   "rank": 20,
+   "street": "unnamed, near David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -9003.6,
+   "z": -11474.8,
+   "lat": 41.833312,
+   "lon": 44.711801,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.249,
+   "bump_or_sag_m": -3.63,
+   "worst_sideways_tilt": 0.406,
+   "severity": 8.6,
+   "distance_to_river_m": 1067,
+   "distance_to_deck_m": 672,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.087,
+    "worst_sideways_tilt": 0.046
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 21,
+   "street": "Rustavi Highway",
+   "road_class": 0,
+   "x": 5480.9,
+   "z": 7748.9,
+   "lat": 41.660233,
+   "lon": 44.885866,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.184,
+   "bump_or_sag_m": -1.35,
+   "worst_sideways_tilt": 0.452,
+   "severity": 8.52,
+   "distance_to_river_m": 128,
+   "distance_to_deck_m": 292,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.249,
+    "worst_sideways_tilt": 0.304
+   },
+   "road_index": 21692
+  },
+  {
+   "rank": 22,
+   "street": "Betanii Monasteri Street",
+   "road_class": 1,
+   "x": -17344.3,
+   "z": 5359.9,
+   "lat": 41.681743,
+   "lon": 44.611567,
+   "length_m": 156,
+   "worst_grade_change_in_20m": 0.275,
+   "bump_or_sag_m": 2.66,
+   "worst_sideways_tilt": 0.402,
+   "severity": 8.46,
+   "distance_to_river_m": 14636,
+   "distance_to_deck_m": 5123,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.213,
+    "worst_sideways_tilt": 0.175
+   },
+   "road_index": 54975
+  },
+  {
+   "rank": 23,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6290.1,
+   "z": 8227.9,
+   "lat": 41.655921,
+   "lon": 44.89559,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.167,
+   "bump_or_sag_m": -0.94,
+   "worst_sideways_tilt": 0.454,
+   "severity": 8.37,
+   "distance_to_river_m": 322,
+   "distance_to_deck_m": 589,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.149,
+    "worst_sideways_tilt": 0.284
+   },
+   "road_index": 33408
+  },
+  {
+   "rank": 24,
+   "street": "David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -9617.0,
+   "z": -12181.1,
+   "lat": 41.839671,
+   "lon": 44.704429,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.355,
+   "bump_or_sag_m": -3.43,
+   "worst_sideways_tilt": 0.442,
+   "severity": 8.27,
+   "distance_to_river_m": 1904,
+   "distance_to_deck_m": 2,
+   "includes_deck": true,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.123,
+    "worst_sideways_tilt": 0.206
+   },
+   "road_index": 55642
+  },
+  {
+   "rank": 25,
+   "street": "მარო მაყაშვილის აღმართი",
+   "road_class": 1,
+   "x": -2515.2,
+   "z": 4845.8,
+   "lat": 41.686371,
+   "lon": 44.789774,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.255,
+   "bump_or_sag_m": 3.18,
+   "worst_sideways_tilt": 0.404,
+   "severity": 8.26,
+   "distance_to_river_m": 1649,
+   "distance_to_deck_m": 53,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.023,
+    "worst_sideways_tilt": 0.255
+   },
+   "road_index": 6899
+  },
+  {
+   "rank": 26,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6170.1,
+   "z": 8108.7,
+   "lat": 41.656994,
+   "lon": 44.894148,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.179,
+   "bump_or_sag_m": -1.13,
+   "worst_sideways_tilt": 0.378,
+   "severity": 8.25,
+   "distance_to_river_m": 277,
+   "distance_to_deck_m": 424,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.156,
+    "worst_sideways_tilt": 0.298
+   },
+   "road_index": 39385
+  },
+  {
+   "rank": 27,
+   "street": "unnamed, near Krtsanisi 2nd Lane",
+   "road_class": 1,
+   "x": -993.6,
+   "z": 7159.0,
+   "lat": 41.665545,
+   "lon": 44.80806,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.241,
+   "bump_or_sag_m": -2.14,
+   "worst_sideways_tilt": 0.374,
+   "severity": 8.24,
+   "distance_to_river_m": 2369,
+   "distance_to_deck_m": 541,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.074,
+    "worst_sideways_tilt": 0.055
+   },
+   "road_index": 15845
+  },
+  {
+   "rank": 28,
+   "street": "unnamed, near Krtsanisi Street",
+   "road_class": 1,
+   "x": -670.6,
+   "z": 6812.7,
+   "lat": 41.668662,
+   "lon": 44.811941,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.273,
+   "bump_or_sag_m": -2.89,
+   "worst_sideways_tilt": 0.393,
+   "severity": 8.23,
+   "distance_to_river_m": 1901,
+   "distance_to_deck_m": 213,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.273,
+    "worst_sideways_tilt": 0.393
+   },
+   "road_index": 15845
+  },
+  {
+   "rank": 29,
+   "street": "unnamed, near Marneuli Highway",
+   "road_class": 0,
+   "x": 5625.3,
+   "z": 7784.6,
+   "lat": 41.659912,
+   "lon": 44.887601,
+   "length_m": 82,
+   "worst_grade_change_in_20m": 0.244,
+   "bump_or_sag_m": 2.57,
+   "worst_sideways_tilt": 0.218,
+   "severity": 8.21,
+   "distance_to_river_m": 139,
+   "distance_to_deck_m": 160,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": null,
+    "worst_sideways_tilt": 0.177
+   },
+   "road_index": 33355
+  },
+  {
+   "rank": 30,
+   "street": "Chabua Amirejibi Highway",
+   "road_class": 0,
+   "x": -5129.4,
+   "z": 1509.5,
+   "lat": 41.716409,
+   "lon": 44.758358,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.156,
+   "bump_or_sag_m": -1.34,
+   "worst_sideways_tilt": 0.481,
+   "severity": 8.19,
+   "distance_to_river_m": 2086,
+   "distance_to_deck_m": 133,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.028,
+    "worst_sideways_tilt": 0.195
+   },
+   "road_index": 10929
+  },
+  {
+   "rank": 31,
+   "street": "Iunkerta Street",
+   "road_class": 1,
+   "x": -11029.0,
+   "z": 6828.4,
+   "lat": 41.668521,
+   "lon": 44.687461,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.135,
+   "bump_or_sag_m": -1.54,
+   "worst_sideways_tilt": 0.603,
+   "severity": 8.19,
+   "distance_to_river_m": 9676,
+   "distance_to_deck_m": 1099,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.003
+   },
+   "road_index": 50323
+  },
+  {
+   "rank": 32,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6524.3,
+   "z": 8385.3,
+   "lat": 41.654504,
+   "lon": 44.898405,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.17,
+   "bump_or_sag_m": 1.54,
+   "worst_sideways_tilt": 0.503,
+   "severity": 8.19,
+   "distance_to_river_m": 336,
+   "distance_to_deck_m": 755,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.32,
+    "worst_sideways_tilt": 0.465
+   },
+   "road_index": 39385
+  },
+  {
+   "rank": 33,
+   "street": "unnamed, near 1-ლი ქუჩა",
+   "road_class": 1,
+   "x": -15216.5,
+   "z": -1529.5,
+   "lat": 41.743771,
+   "lon": 44.637138,
+   "length_m": 142,
+   "worst_grade_change_in_20m": 0.229,
+   "bump_or_sag_m": 3.56,
+   "worst_sideways_tilt": 0.408,
+   "severity": 8.16,
+   "distance_to_river_m": 11063,
+   "distance_to_deck_m": 1989,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.139,
+    "worst_sideways_tilt": 0.193
+   },
+   "road_index": 48223
+  },
+  {
+   "rank": 34,
+   "street": "Marneuli Highway",
+   "road_class": 0,
+   "x": 6982.7,
+   "z": 8675.3,
+   "lat": 41.651893,
+   "lon": 44.903914,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.135,
+   "bump_or_sag_m": -1.08,
+   "worst_sideways_tilt": 0.535,
+   "severity": 8.14,
+   "distance_to_river_m": 266,
+   "distance_to_deck_m": 852,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.237,
+    "worst_sideways_tilt": 0.38
+   },
+   "road_index": 39464
+  },
+  {
+   "rank": 35,
+   "street": "ვალიკო ჯუღელის გზატკეცილი",
+   "road_class": 1,
+   "x": -11379.7,
+   "z": 5465.2,
+   "lat": 41.680795,
+   "lon": 44.683246,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.247,
+   "bump_or_sag_m": -2.63,
+   "worst_sideways_tilt": 0.345,
+   "severity": 8.14,
+   "distance_to_river_m": 9434,
+   "distance_to_deck_m": 576,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.12,
+    "worst_sideways_tilt": 0.112
+   },
+   "road_index": 50324
+  },
+  {
+   "rank": 36,
+   "street": "David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -9462.5,
+   "z": -12198.8,
+   "lat": 41.839831,
+   "lon": 44.706286,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.214,
+   "bump_or_sag_m": -1.57,
+   "worst_sideways_tilt": 0.507,
+   "severity": 7.92,
+   "distance_to_river_m": 1781,
+   "distance_to_deck_m": 151,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.146,
+    "worst_sideways_tilt": 0.189
+   },
+   "road_index": 55631
+  },
+  {
+   "rank": 37,
+   "street": "Chabua Amirejibi Highway",
+   "road_class": 0,
+   "x": -5340.8,
+   "z": 1514.9,
+   "lat": 41.716361,
+   "lon": 44.755818,
+   "length_m": 140,
+   "worst_grade_change_in_20m": 0.089,
+   "bump_or_sag_m": -0.82,
+   "worst_sideways_tilt": 0.638,
+   "severity": 7.91,
+   "distance_to_river_m": 2245,
+   "distance_to_deck_m": 338,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.057,
+    "worst_sideways_tilt": 0.398
+   },
+   "road_index": 10929
+  },
+  {
+   "rank": 38,
+   "street": "unnamed, near David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -8855.7,
+   "z": -11568.6,
+   "lat": 41.834157,
+   "lon": 44.713578,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.22,
+   "bump_or_sag_m": 2.75,
+   "worst_sideways_tilt": 0.409,
+   "severity": 7.89,
+   "distance_to_river_m": 952,
+   "distance_to_deck_m": 614,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.165,
+    "worst_sideways_tilt": 0.053
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 39,
+   "street": "unnamed, near ზაჰესი — მცხეთა — კავთისხევი — გორი — სკრა — ქარელი — ოსიაური",
+   "road_class": 1,
+   "x": -8619.2,
+   "z": -11605.8,
+   "lat": 41.834492,
+   "lon": 44.71642,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.219,
+   "bump_or_sag_m": 2.2,
+   "worst_sideways_tilt": 0.47,
+   "severity": 7.86,
+   "distance_to_river_m": 753,
+   "distance_to_deck_m": 413,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.066,
+    "worst_sideways_tilt": 0.038
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 40,
+   "street": "unnamed, near Parnavazi Square",
+   "road_class": 1,
+   "x": -9533.7,
+   "z": -11258.7,
+   "lat": 41.831367,
+   "lon": 44.70543,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.133,
+   "bump_or_sag_m": 1.27,
+   "worst_sideways_tilt": 0.552,
+   "severity": 7.81,
+   "distance_to_river_m": 1570,
+   "distance_to_deck_m": 812,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.008
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 41,
+   "street": "მუხრან მაჭავარიანი-მარშალ გელოვანი",
+   "road_class": 1,
+   "x": -4641.0,
+   "z": -1660.8,
+   "lat": 41.744953,
+   "lon": 44.764227,
+   "length_m": 210,
+   "worst_grade_change_in_20m": 0.2,
+   "bump_or_sag_m": -3.4,
+   "worst_sideways_tilt": 0.382,
+   "severity": 7.73,
+   "distance_to_river_m": 500,
+   "distance_to_deck_m": 347,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.028,
+    "worst_sideways_tilt": 0.027
+   },
+   "road_index": 24668
+  },
+  {
+   "rank": 42,
+   "street": "Nestor Gardapkhadze Street",
+   "road_class": 1,
+   "x": -1543.4,
+   "z": -1170.2,
+   "lat": 41.740536,
+   "lon": 44.801452,
+   "length_m": 156,
+   "worst_grade_change_in_20m": 0.303,
+   "bump_or_sag_m": -1.53,
+   "worst_sideways_tilt": 0.287,
+   "severity": 7.72,
+   "distance_to_river_m": 2258,
+   "distance_to_deck_m": 1315,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.026,
+    "worst_sideways_tilt": 0.076
+   },
+   "road_index": 18061
+  },
+  {
+   "rank": 43,
+   "street": "Chabua Amirejibi Highway",
+   "road_class": 0,
+   "x": -4879.6,
+   "z": 1609.2,
+   "lat": 41.715512,
+   "lon": 44.76136,
+   "length_m": 168,
+   "worst_grade_change_in_20m": 0.216,
+   "bump_or_sag_m": 1.36,
+   "worst_sideways_tilt": 0.387,
+   "severity": 7.59,
+   "distance_to_river_m": 1946,
+   "distance_to_deck_m": 51,
+   "includes_deck": true,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.019,
+    "worst_sideways_tilt": 0.01
+   },
+   "road_index": 56340
+  },
+  {
+   "rank": 44,
+   "street": "unnamed, near Tsminda Barabara Street",
+   "road_class": 1,
+   "x": 12313.2,
+   "z": -10725.6,
+   "lat": 41.826567,
+   "lon": 44.967972,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.154,
+   "bump_or_sag_m": 1.88,
+   "worst_sideways_tilt": 0.567,
+   "severity": 7.55,
+   "distance_to_river_m": 14963,
+   "distance_to_deck_m": 1164,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.025,
+    "worst_sideways_tilt": 0.019
+   },
+   "road_index": 55733
+  },
+  {
+   "rank": 45,
+   "street": "Akhaldaba Street",
+   "road_class": 1,
+   "x": -12720.2,
+   "z": 5191.0,
+   "lat": 41.683263,
+   "lon": 44.667137,
+   "length_m": 156,
+   "worst_grade_change_in_20m": 0.177,
+   "bump_or_sag_m": -1.45,
+   "worst_sideways_tilt": 0.5,
+   "severity": 7.54,
+   "distance_to_river_m": 10414,
+   "distance_to_deck_m": 512,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.068,
+    "worst_sideways_tilt": 0.018
+   },
+   "road_index": 41318
+  },
+  {
+   "rank": 46,
+   "street": "unnamed, near David Aghmashenebli Street",
+   "road_class": 1,
+   "x": -8856.1,
+   "z": -11319.9,
+   "lat": 41.831918,
+   "lon": 44.713573,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.212,
+   "bump_or_sag_m": 2.52,
+   "worst_sideways_tilt": 0.426,
+   "severity": 7.51,
+   "distance_to_river_m": 896,
+   "distance_to_deck_m": 589,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.075,
+    "worst_sideways_tilt": 0.296
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 47,
+   "street": "Iunkerta Street",
+   "road_class": 1,
+   "x": -7866.3,
+   "z": 7542.3,
+   "lat": 41.662094,
+   "lon": 44.725468,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.263,
+   "bump_or_sag_m": -2.94,
+   "worst_sideways_tilt": 0.377,
+   "severity": 7.43,
+   "distance_to_river_m": 7443,
+   "distance_to_deck_m": 1307,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.093,
+    "worst_sideways_tilt": 0.068
+   },
+   "road_index": 34466
+  },
+  {
+   "rank": 48,
+   "street": "Giorgi Saakadze 1st Exit",
+   "road_class": 1,
+   "x": -3136.5,
+   "z": 887.3,
+   "lat": 41.722011,
+   "lon": 44.782308,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.144,
+   "bump_or_sag_m": 1.54,
+   "worst_sideways_tilt": 0.519,
+   "severity": 7.43,
+   "distance_to_river_m": 61,
+   "distance_to_deck_m": 350,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.021,
+    "worst_sideways_tilt": 0.016
+   },
+   "road_index": 11284
+  },
+  {
+   "rank": 49,
+   "street": "პოლიკარპე კაკაბაძის ქუჩა",
+   "road_class": 1,
+   "x": -2441.6,
+   "z": 3491.6,
+   "lat": 41.698564,
+   "lon": 44.790658,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.143,
+   "bump_or_sag_m": -1.2,
+   "worst_sideways_tilt": 0.467,
+   "severity": 7.42,
+   "distance_to_river_m": 737,
+   "distance_to_deck_m": 357,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.012,
+    "worst_sideways_tilt": 0.003
+   },
+   "road_index": 4013
+  },
+  {
+   "rank": 50,
+   "street": "Akhaldaba Street",
+   "road_class": 1,
+   "x": -12225.9,
+   "z": 5296.4,
+   "lat": 41.682314,
+   "lon": 44.673077,
+   "length_m": 158,
+   "worst_grade_change_in_20m": 0.155,
+   "bump_or_sag_m": -1.56,
+   "worst_sideways_tilt": 0.601,
+   "severity": 7.42,
+   "distance_to_river_m": 10048,
+   "distance_to_deck_m": 11,
+   "includes_deck": false,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.086,
+    "worst_sideways_tilt": 0.005
+   },
+   "road_index": 41318
+  },
+  {
+   "rank": 51,
+   "street": "Tbilisi-Kojori Highway",
+   "road_class": 1,
+   "x": -4870.3,
+   "z": 6164.6,
+   "lat": 41.674498,
+   "lon": 44.761472,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.178,
+   "bump_or_sag_m": 2.29,
+   "worst_sideways_tilt": 0.387,
+   "severity": 7.38,
+   "distance_to_river_m": 4335,
+   "distance_to_deck_m": 30,
+   "includes_deck": false,
+   "causes": [
+    "bridge or ramp end meets uneven ground",
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.178,
+    "worst_sideways_tilt": 0.389
+   },
+   "road_index": 18769
+  },
+  {
+   "rank": 52,
+   "street": "Maro Maqashvili Ascent",
+   "road_class": 1,
+   "x": -2139.0,
+   "z": 4664.7,
+   "lat": 41.688002,
+   "lon": 44.794295,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.138,
+   "bump_or_sag_m": -1.64,
+   "worst_sideways_tilt": 0.492,
+   "severity": 7.34,
+   "distance_to_river_m": 1232,
+   "distance_to_deck_m": 293,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.021,
+    "worst_sideways_tilt": 0.095
+   },
+   "road_index": 3233
+  },
+  {
+   "rank": 53,
+   "street": "unnamed, near Krtsanisi 2nd Lane",
+   "road_class": 1,
+   "x": -896.9,
+   "z": 6773.8,
+   "lat": 41.669013,
+   "lon": 44.809222,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.217,
+   "bump_or_sag_m": -1.99,
+   "worst_sideways_tilt": 0.366,
+   "severity": 7.33,
+   "distance_to_river_m": 2004,
+   "distance_to_deck_m": 145,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.217,
+    "worst_sideways_tilt": 0.344
+   },
+   "road_index": 15845
+  },
+  {
+   "rank": 54,
+   "street": "Tbilisi (Gldani) — Tianeti",
+   "road_class": 1,
+   "x": 3821.2,
+   "z": -11715.5,
+   "lat": 41.835479,
+   "lon": 44.865921,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.08,
+   "bump_or_sag_m": 0.88,
+   "worst_sideways_tilt": 0.617,
+   "severity": 7.3,
+   "distance_to_river_m": 6942,
+   "distance_to_deck_m": 2298,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.009,
+    "worst_sideways_tilt": 0.003
+   },
+   "road_index": 53227
+  },
+  {
+   "rank": 55,
+   "street": "unnamed, near Krtsanisi Street",
+   "road_class": 1,
+   "x": -766.0,
+   "z": 7619.8,
+   "lat": 41.661396,
+   "lon": 44.810795,
+   "length_m": 200,
+   "worst_grade_change_in_20m": 0.21,
+   "bump_or_sag_m": -1.78,
+   "worst_sideways_tilt": 0.366,
+   "severity": 7.29,
+   "distance_to_river_m": 2561,
+   "distance_to_deck_m": 204,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.031,
+    "worst_sideways_tilt": 0.022
+   },
+   "road_index": 15845
+  },
+  {
+   "rank": 56,
+   "street": "unnamed, near Tsminda Barabara Street",
+   "road_class": 1,
+   "x": 12171.1,
+   "z": -10821.7,
+   "lat": 41.827432,
+   "lon": 44.966264,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.187,
+   "bump_or_sag_m": -2.27,
+   "worst_sideways_tilt": 0.567,
+   "severity": 7.28,
+   "distance_to_river_m": 14835,
+   "distance_to_deck_m": 1201,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.111,
+    "worst_sideways_tilt": 0.023
+   },
+   "road_index": 55733
+  },
+  {
+   "rank": 57,
+   "street": "unnamed, near Zahesi — Mtskheta — Kavtiskhevi — Gori — Skra — Kareli — Osiauri",
+   "road_class": 1,
+   "x": -8628.0,
+   "z": -11363.1,
+   "lat": 41.832307,
+   "lon": 44.716314,
+   "length_m": 158,
+   "worst_grade_change_in_20m": 0.238,
+   "bump_or_sag_m": -2.92,
+   "worst_sideways_tilt": 0.28,
+   "severity": 7.26,
+   "distance_to_river_m": 676,
+   "distance_to_deck_m": 358,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.112,
+    "worst_sideways_tilt": 0.218
+   },
+   "road_index": 55089
+  },
+  {
+   "rank": 58,
+   "street": "Nikoloz Baratashvili Ascent",
+   "road_class": 0,
+   "x": -818.2,
+   "z": 3817.5,
+   "lat": 41.695629,
+   "lon": 44.810167,
+   "length_m": 162,
+   "worst_grade_change_in_20m": 0.14,
+   "bump_or_sag_m": -1.17,
+   "worst_sideways_tilt": 0.517,
+   "severity": 7.25,
+   "distance_to_river_m": 98,
+   "distance_to_deck_m": 163,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.012,
+    "worst_sideways_tilt": 0.047
+   },
+   "road_index": 351
+  },
+  {
+   "rank": 59,
+   "street": "სალბიერის ქუჩა",
+   "road_class": 1,
+   "x": -15470.0,
+   "z": 5328.4,
+   "lat": 41.682026,
+   "lon": 44.634092,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.154,
+   "bump_or_sag_m": 1.88,
+   "worst_sideways_tilt": 0.426,
+   "severity": 7.25,
+   "distance_to_river_m": 12909,
+   "distance_to_deck_m": 3249,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.107,
+    "worst_sideways_tilt": 0.026
+   },
+   "road_index": 52884
+  },
+  {
+   "rank": 60,
+   "street": "Mikheil Tamarashvili Avenue",
+   "road_class": 0,
+   "x": -6219.7,
+   "z": 1590.1,
+   "lat": 41.715684,
+   "lon": 44.745256,
+   "length_m": 162,
+   "worst_grade_change_in_20m": 0.184,
+   "bump_or_sag_m": 1.11,
+   "worst_sideways_tilt": 0.271,
+   "severity": 7.2,
+   "distance_to_river_m": 2992,
+   "distance_to_deck_m": 153,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.118,
+    "worst_sideways_tilt": 0.205
+   },
+   "road_index": 20488
+  }
+ ],
+ "worst_streets_and_lanes": [
+  {
+   "rank": 1,
+   "street": "Giorgi Maqashvili Street",
+   "road_class": 2,
+   "x": -5399.3,
+   "z": -10181.9,
+   "lat": 41.821672,
+   "lon": 44.755115,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.503,
+   "bump_or_sag_m": -5.32,
+   "worst_sideways_tilt": 0.849,
+   "severity": 14.27,
+   "distance_to_river_m": 131,
+   "distance_to_deck_m": 208,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.071,
+    "worst_sideways_tilt": 0.011
+   },
+   "road_index": 52885
+  },
+  {
+   "rank": 2,
+   "street": "დათა გულუას აღმართი",
+   "road_class": 2,
+   "x": -845.9,
+   "z": 4668.9,
+   "lat": 41.687964,
+   "lon": 44.809835,
+   "length_m": 120,
+   "worst_grade_change_in_20m": 0.558,
+   "bump_or_sag_m": -5.97,
+   "worst_sideways_tilt": 0.558,
+   "severity": 13.1,
+   "distance_to_river_m": 182,
+   "distance_to_deck_m": 80,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.386,
+    "worst_sideways_tilt": 0.155
+   },
+   "road_index": 2087
+  },
+  {
+   "rank": 3,
+   "street": "Gocha Tskitishvili Street",
+   "road_class": 2,
+   "x": -5041.4,
+   "z": -10404.6,
+   "lat": 41.823677,
+   "lon": 44.759416,
+   "length_m": 142,
+   "worst_grade_change_in_20m": 0.311,
+   "bump_or_sag_m": -2.16,
+   "worst_sideways_tilt": 0.95,
+   "severity": 12.16,
+   "distance_to_river_m": 141,
+   "distance_to_deck_m": 268,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.015,
+    "worst_sideways_tilt": 0.039
+   },
+   "road_index": 53019
+  },
+  {
+   "rank": 4,
+   "street": "Giorgi Maqashvili Street",
+   "road_class": 2,
+   "x": -5731.7,
+   "z": -10098.0,
+   "lat": 41.820916,
+   "lon": 44.75112,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.405,
+   "bump_or_sag_m": -4.38,
+   "worst_sideways_tilt": 0.785,
+   "severity": 12.06,
+   "distance_to_river_m": 157,
+   "distance_to_deck_m": 70,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.075,
+    "worst_sideways_tilt": 0.271
+   },
+   "road_index": 52885
+  },
+  {
+   "rank": 5,
+   "street": "unnamed, near Maro Makashvili Dead End",
+   "road_class": 3,
+   "x": -2279.3,
+   "z": 4680.7,
+   "lat": 41.687858,
+   "lon": 44.792609,
+   "length_m": 26,
+   "worst_grade_change_in_20m": 0.695,
+   "bump_or_sag_m": 0.0,
+   "worst_sideways_tilt": 0.442,
+   "severity": 11.33,
+   "distance_to_river_m": 1370,
+   "distance_to_deck_m": 286,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.712,
+    "worst_sideways_tilt": 0.308
+   },
+   "road_index": 3638
+  },
+  {
+   "rank": 6,
+   "street": "unnamed, near Sololaki Alley",
+   "road_class": 3,
+   "x": -1554.9,
+   "z": 4574.0,
+   "lat": 41.688818,
+   "lon": 44.801314,
+   "length_m": 52,
+   "worst_grade_change_in_20m": 0.557,
+   "bump_or_sag_m": 3.67,
+   "worst_sideways_tilt": 0.722,
+   "severity": 11.12,
+   "distance_to_river_m": 665,
+   "distance_to_deck_m": 128,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.254,
+    "worst_sideways_tilt": 0.571
+   },
+   "road_index": 2186
+  },
+  {
+   "rank": 7,
+   "street": "გომის I ჩიხი",
+   "road_class": 2,
+   "x": -1181.3,
+   "z": 4560.7,
+   "lat": 41.688938,
+   "lon": 44.805804,
+   "length_m": 74,
+   "worst_grade_change_in_20m": 0.412,
+   "bump_or_sag_m": -4.46,
+   "worst_sideways_tilt": 0.473,
+   "severity": 9.96,
+   "distance_to_river_m": 354,
+   "distance_to_deck_m": 117,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.502,
+    "worst_sideways_tilt": 0.29
+   },
+   "road_index": 1973
+  },
+  {
+   "rank": 8,
+   "street": "unnamed, near სოღანლუღის შესახვევი",
+   "road_class": 3,
+   "x": -441.8,
+   "z": 4971.2,
+   "lat": 41.685242,
+   "lon": 44.814691,
+   "length_m": 58,
+   "worst_grade_change_in_20m": 0.61,
+   "bump_or_sag_m": 5.65,
+   "worst_sideways_tilt": 0.373,
+   "severity": 9.82,
+   "distance_to_river_m": 415,
+   "distance_to_deck_m": 263,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.611,
+    "worst_sideways_tilt": 0.333
+   },
+   "road_index": 3774
+  },
+  {
+   "rank": 9,
+   "street": "Vazha-Pshavela Street",
+   "road_class": 2,
+   "x": -3555.0,
+   "z": 4575.4,
+   "lat": 41.688806,
+   "lon": 44.777278,
+   "length_m": 134,
+   "worst_grade_change_in_20m": 0.426,
+   "bump_or_sag_m": 1.63,
+   "worst_sideways_tilt": 0.425,
+   "severity": 9.76,
+   "distance_to_river_m": 2272,
+   "distance_to_deck_m": 578,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.214,
+    "worst_sideways_tilt": 0.347
+   },
+   "road_index": 7296
+  },
+  {
+   "rank": 10,
+   "street": "ვარდან წულუკიძის ქუჩა",
+   "road_class": 2,
+   "x": -4245.0,
+   "z": -788.3,
+   "lat": 41.737097,
+   "lon": 44.768986,
+   "length_m": 148,
+   "worst_grade_change_in_20m": 0.375,
+   "bump_or_sag_m": -3.21,
+   "worst_sideways_tilt": 0.432,
+   "severity": 9.49,
+   "distance_to_river_m": 221,
+   "distance_to_deck_m": 312,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.093,
+    "worst_sideways_tilt": 0.043
+   },
+   "road_index": 20260
+  },
+  {
+   "rank": 11,
+   "street": "Java Street",
+   "road_class": 2,
+   "x": -1193.5,
+   "z": -1331.6,
+   "lat": 41.741989,
+   "lon": 44.805657,
+   "length_m": 98,
+   "worst_grade_change_in_20m": 0.403,
+   "bump_or_sag_m": 4.07,
+   "worst_sideways_tilt": 0.393,
+   "severity": 9.14,
+   "distance_to_river_m": 2570,
+   "distance_to_deck_m": 1523,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.308,
+    "worst_sideways_tilt": 0.311
+   },
+   "road_index": 18062
+  },
+  {
+   "rank": 12,
+   "street": "unnamed, near Betanii Monasteri 6th Lane",
+   "road_class": 2,
+   "x": -16956.1,
+   "z": 5933.2,
+   "lat": 41.676581,
+   "lon": 44.616233,
+   "length_m": 144,
+   "worst_grade_change_in_20m": 0.386,
+   "bump_or_sag_m": -3.9,
+   "worst_sideways_tilt": 0.378,
+   "severity": 9.03,
+   "distance_to_river_m": 14512,
+   "distance_to_deck_m": 4676,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.537,
+    "worst_sideways_tilt": 0.169
+   },
+   "road_index": 54712
+  },
+  {
+   "rank": 13,
+   "street": "unnamed, near Suliko Tortladze Street",
+   "road_class": 2,
+   "x": -600.0,
+   "z": 5537.0,
+   "lat": 41.680148,
+   "lon": 44.81279,
+   "length_m": 150,
+   "worst_grade_change_in_20m": 0.256,
+   "bump_or_sag_m": 2.44,
+   "worst_sideways_tilt": 0.773,
+   "severity": 9.02,
+   "distance_to_river_m": 950,
+   "distance_to_deck_m": 692,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.039,
+    "worst_sideways_tilt": 0.387
+   },
+   "road_index": 5506
+  },
+  {
+   "rank": 14,
+   "street": "unnamed, near Dzveli Vedzisi 2nd Exit",
+   "road_class": 2,
+   "x": -12360.4,
+   "z": -4911.8,
+   "lat": 41.774223,
+   "lon": 44.671461,
+   "length_m": 156,
+   "worst_grade_change_in_20m": 0.315,
+   "bump_or_sag_m": -3.48,
+   "worst_sideways_tilt": 0.532,
+   "severity": 9.01,
+   "distance_to_river_m": 7518,
+   "distance_to_deck_m": 2428,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.058,
+    "worst_sideways_tilt": 0.011
+   },
+   "road_index": 56638
+  },
+  {
+   "rank": 15,
+   "street": "unnamed, near Titsian Tabidze Street",
+   "road_class": 3,
+   "x": -3141.4,
+   "z": 5305.7,
+   "lat": 41.682231,
+   "lon": 44.782249,
+   "length_m": 132,
+   "worst_grade_change_in_20m": 0.508,
+   "bump_or_sag_m": -4.71,
+   "worst_sideways_tilt": 0.442,
+   "severity": 8.92,
+   "distance_to_river_m": 2410,
+   "distance_to_deck_m": 48,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.31,
+    "worst_sideways_tilt": 0.207
+   },
+   "road_index": 6655
+  },
+  {
+   "rank": 16,
+   "street": "Giorgi Maqashvili 1st Lane",
+   "road_class": 2,
+   "x": -6571.0,
+   "z": -10558.2,
+   "lat": 41.82506,
+   "lon": 44.741034,
+   "length_m": 192,
+   "worst_grade_change_in_20m": 0.397,
+   "bump_or_sag_m": -3.1,
+   "worst_sideways_tilt": 0.382,
+   "severity": 8.91,
+   "distance_to_river_m": 141,
+   "distance_to_deck_m": 420,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.016,
+    "worst_sideways_tilt": 0.005
+   },
+   "road_index": 53862
+  },
+  {
+   "rank": 17,
+   "street": "Salbieri 1st Lane",
+   "road_class": 2,
+   "x": -15282.1,
+   "z": 5404.3,
+   "lat": 41.681343,
+   "lon": 44.63635,
+   "length_m": 126,
+   "worst_grade_change_in_20m": 0.351,
+   "bump_or_sag_m": 3.35,
+   "worst_sideways_tilt": 0.389,
+   "severity": 8.73,
+   "distance_to_river_m": 12773,
+   "distance_to_deck_m": 3062,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.359,
+    "worst_sideways_tilt": 0.119
+   },
+   "road_index": 52287
+  },
+  {
+   "rank": 18,
+   "street": "unnamed, near Makar Burchuladze Street",
+   "road_class": 2,
+   "x": -8064.9,
+   "z": 7298.8,
+   "lat": 41.664286,
+   "lon": 44.723081,
+   "length_m": 70,
+   "worst_grade_change_in_20m": 0.328,
+   "bump_or_sag_m": 4.33,
+   "worst_sideways_tilt": 0.428,
+   "severity": 8.68,
+   "distance_to_river_m": 7448,
+   "distance_to_deck_m": 1294,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.127,
+    "worst_sideways_tilt": 0.148
+   },
+   "road_index": 32354
+  },
+  {
+   "rank": 19,
+   "street": "unnamed, near Aleksandre Shaverzashvili Street",
+   "road_class": 3,
+   "x": -4807.7,
+   "z": 1420.9,
+   "lat": 41.717207,
+   "lon": 44.762224,
+   "length_m": 128,
+   "worst_grade_change_in_20m": 0.483,
+   "bump_or_sag_m": -3.74,
+   "worst_sideways_tilt": 0.426,
+   "severity": 8.56,
+   "distance_to_river_m": 1798,
+   "distance_to_deck_m": 161,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.276,
+    "worst_sideways_tilt": 0.139
+   },
+   "road_index": 14125
+  },
+  {
+   "rank": 20,
+   "street": "unnamed, near Taboris Mta Street",
+   "road_class": 3,
+   "x": -1664.0,
+   "z": 5222.3,
+   "lat": 41.682981,
+   "lon": 44.800003,
+   "length_m": 154,
+   "worst_grade_change_in_20m": 0.379,
+   "bump_or_sag_m": 3.44,
+   "worst_sideways_tilt": 0.627,
+   "severity": 8.38,
+   "distance_to_river_m": 1136,
+   "distance_to_deck_m": 331,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.348,
+    "worst_sideways_tilt": 0.503
+   },
+   "road_index": 5378
+  },
+  {
+   "rank": 21,
+   "street": "Giorgi Maqashvili 1st Lane",
+   "road_class": 2,
+   "x": -6040.6,
+   "z": -10128.4,
+   "lat": 41.82119,
+   "lon": 44.747408,
+   "length_m": 136,
+   "worst_grade_change_in_20m": 0.385,
+   "bump_or_sag_m": -3.91,
+   "worst_sideways_tilt": 0.339,
+   "severity": 8.21,
+   "distance_to_river_m": 146,
+   "distance_to_deck_m": 252,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.03,
+    "worst_sideways_tilt": 0.003
+   },
+   "road_index": 53862
+  },
+  {
+   "rank": 22,
+   "street": "unnamed, near Tsminda Barabara Street",
+   "road_class": 2,
+   "x": 13459.7,
+   "z": -10358.6,
+   "lat": 41.823263,
+   "lon": 44.98175,
+   "length_m": 136,
+   "worst_grade_change_in_20m": 0.313,
+   "bump_or_sag_m": 2.72,
+   "worst_sideways_tilt": 0.459,
+   "severity": 8.2,
+   "distance_to_river_m": 16059,
+   "distance_to_deck_m": 1222,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.329,
+    "worst_sideways_tilt": 0.115
+   },
+   "road_index": 55778
+  },
+  {
+   "rank": 23,
+   "street": "Titsian Tabidze 1st Lane",
+   "road_class": 2,
+   "x": -4794.1,
+   "z": 2856.2,
+   "lat": 41.704284,
+   "lon": 44.762388,
+   "length_m": 166,
+   "worst_grade_change_in_20m": 0.351,
+   "bump_or_sag_m": 3.98,
+   "worst_sideways_tilt": 0.431,
+   "severity": 8.16,
+   "distance_to_river_m": 2356,
+   "distance_to_deck_m": 328,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.535,
+    "worst_sideways_tilt": 0.314
+   },
+   "road_index": 10628
+  },
+  {
+   "rank": 24,
+   "street": "unnamed, near Daniel Chonkadze Street",
+   "road_class": 3,
+   "x": -2283.9,
+   "z": 4005.9,
+   "lat": 41.693933,
+   "lon": 44.792554,
+   "length_m": 62,
+   "worst_grade_change_in_20m": 0.445,
+   "bump_or_sag_m": 4.84,
+   "worst_sideways_tilt": 0.431,
+   "severity": 8.15,
+   "distance_to_river_m": 1119,
+   "distance_to_deck_m": 239,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.398,
+    "worst_sideways_tilt": 0.274
+   },
+   "road_index": 2501
+  },
+  {
+   "rank": 25,
+   "street": "Otar Ghudushauri Street",
+   "road_class": 2,
+   "x": -1297.8,
+   "z": 394.0,
+   "lat": 41.726453,
+   "lon": 44.804404,
+   "length_m": 136,
+   "worst_grade_change_in_20m": 0.326,
+   "bump_or_sag_m": 3.12,
+   "worst_sideways_tilt": 0.371,
+   "severity": 8.01,
+   "distance_to_river_m": 1724,
+   "distance_to_deck_m": 516,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.31,
+    "worst_sideways_tilt": 0.278
+   },
+   "road_index": 9766
+  },
+  {
+   "rank": 26,
+   "street": "Giorgi Maqashvili Street",
+   "road_class": 2,
+   "x": -5190.9,
+   "z": -10308.5,
+   "lat": 41.822812,
+   "lon": 44.757619,
+   "length_m": 142,
+   "worst_grade_change_in_20m": 0.201,
+   "bump_or_sag_m": -2.13,
+   "worst_sideways_tilt": 0.648,
+   "severity": 7.97,
+   "distance_to_river_m": 206,
+   "distance_to_deck_m": 304,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.026,
+    "worst_sideways_tilt": 0.004
+   },
+   "road_index": 52885
+  },
+  {
+   "rank": 27,
+   "street": "Mama Daviti Rise",
+   "road_class": 3,
+   "x": -2557.2,
+   "z": 3780.4,
+   "lat": 41.695964,
+   "lon": 44.789269,
+   "length_m": 188,
+   "worst_grade_change_in_20m": 0.371,
+   "bump_or_sag_m": -3.21,
+   "worst_sideways_tilt": 0.63,
+   "severity": 7.94,
+   "distance_to_river_m": 1045,
+   "distance_to_deck_m": 51,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.391,
+    "worst_sideways_tilt": 0.667
+   },
+   "road_index": 3168
+  },
+  {
+   "rank": 28,
+   "street": "გომის ქუჩა",
+   "road_class": 2,
+   "x": -1015.7,
+   "z": 4562.2,
+   "lat": 41.688925,
+   "lon": 44.807794,
+   "length_m": 174,
+   "worst_grade_change_in_20m": 0.298,
+   "bump_or_sag_m": 3.18,
+   "worst_sideways_tilt": 0.409,
+   "severity": 7.87,
+   "distance_to_river_m": 223,
+   "distance_to_deck_m": 192,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.243,
+    "worst_sideways_tilt": 0.386
+   },
+   "road_index": 1939
+  },
+  {
+   "rank": 29,
+   "street": "unnamed, near Tsminda Ketevan Dedoflis Avenue",
+   "road_class": 3,
+   "x": -157.1,
+   "z": 4483.8,
+   "lat": 41.68963,
+   "lon": 44.818112,
+   "length_m": 106,
+   "worst_grade_change_in_20m": 0.45,
+   "bump_or_sag_m": -4.8,
+   "worst_sideways_tilt": 0.433,
+   "severity": 7.8,
+   "distance_to_river_m": 34,
+   "distance_to_deck_m": 331,
+   "includes_deck": false,
+   "causes": [
+    "river bed heights pulled into the road",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.424,
+    "worst_sideways_tilt": 0.23
+   },
+   "road_index": 3155
+  },
+  {
+   "rank": 30,
+   "street": "Niko Lortkipanidze Street",
+   "road_class": 3,
+   "x": -185.3,
+   "z": 5131.0,
+   "lat": 41.683803,
+   "lon": 44.817773,
+   "length_m": 218,
+   "worst_grade_change_in_20m": 0.461,
+   "bump_or_sag_m": 5.17,
+   "worst_sideways_tilt": 0.331,
+   "severity": 7.73,
+   "distance_to_river_m": 388,
+   "distance_to_deck_m": 113,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.387,
+    "worst_sideways_tilt": 0.197
+   },
+   "road_index": 4437
+  },
+  {
+   "rank": 31,
+   "street": "Tsirki Ascent",
+   "road_class": 2,
+   "x": -2784.1,
+   "z": 1759.3,
+   "lat": 41.71416,
+   "lon": 44.786542,
+   "length_m": 120,
+   "worst_grade_change_in_20m": 0.23,
+   "bump_or_sag_m": -2.39,
+   "worst_sideways_tilt": 0.551,
+   "severity": 7.73,
+   "distance_to_river_m": 146,
+   "distance_to_deck_m": 179,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.178,
+    "worst_sideways_tilt": 0.096
+   },
+   "road_index": 6889
+  },
+  {
+   "rank": 32,
+   "street": "unnamed, near Maro Maqashvili Ascent",
+   "road_class": 3,
+   "x": -2130.3,
+   "z": 4729.8,
+   "lat": 41.687416,
+   "lon": 44.794399,
+   "length_m": 24,
+   "worst_grade_change_in_20m": 0.419,
+   "bump_or_sag_m": 0.0,
+   "worst_sideways_tilt": 0.48,
+   "severity": 7.7,
+   "distance_to_river_m": 1249,
+   "distance_to_deck_m": 238,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.29,
+    "worst_sideways_tilt": 0.079
+   },
+   "road_index": 3481
+  },
+  {
+   "rank": 33,
+   "street": "unnamed, near Zahesi — Mtskheta — Kavtiskhevi — Gori — Skra — Kareli — Osiauri",
+   "road_class": 2,
+   "x": -15270.7,
+   "z": -12098.7,
+   "lat": 41.83893,
+   "lon": 44.636487,
+   "length_m": 152,
+   "worst_grade_change_in_20m": 0.334,
+   "bump_or_sag_m": 3.8,
+   "worst_sideways_tilt": 0.31,
+   "severity": 7.69,
+   "distance_to_river_m": 7358,
+   "distance_to_deck_m": 1838,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.434,
+    "worst_sideways_tilt": 0.207
+   },
+   "road_index": 55847
+  },
+  {
+   "rank": 34,
+   "street": "Iuri Anua Street",
+   "road_class": 3,
+   "x": -4132.1,
+   "z": -674.3,
+   "lat": 41.736071,
+   "lon": 44.770343,
+   "length_m": 92,
+   "worst_grade_change_in_20m": 0.408,
+   "bump_or_sag_m": 1.97,
+   "worst_sideways_tilt": 0.427,
+   "severity": 7.66,
+   "distance_to_river_m": 137,
+   "distance_to_deck_m": 310,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.178,
+    "worst_sideways_tilt": 0.213
+   },
+   "road_index": 18608
+  },
+  {
+   "rank": 35,
+   "street": "Gvazauri Street",
+   "road_class": 2,
+   "x": -2169.5,
+   "z": -2910.3,
+   "lat": 41.756203,
+   "lon": 44.793928,
+   "length_m": 122,
+   "worst_grade_change_in_20m": 0.359,
+   "bump_or_sag_m": 3.85,
+   "worst_sideways_tilt": 0.361,
+   "severity": 7.59,
+   "distance_to_river_m": 1061,
+   "distance_to_deck_m": 976,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.326,
+    "worst_sideways_tilt": 0.258
+   },
+   "road_index": 25778
+  },
+  {
+   "rank": 36,
+   "street": "Nikoloz Kakhiani 3rd Lane",
+   "road_class": 2,
+   "x": -611.1,
+   "z": 129.4,
+   "lat": 41.728835,
+   "lon": 44.812656,
+   "length_m": 224,
+   "worst_grade_change_in_20m": 0.314,
+   "bump_or_sag_m": 2.6,
+   "worst_sideways_tilt": 0.349,
+   "severity": 7.53,
+   "distance_to_river_m": 2452,
+   "distance_to_deck_m": 1246,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.217,
+    "worst_sideways_tilt": 0.187
+   },
+   "road_index": 10802
+  },
+  {
+   "rank": 37,
+   "street": "Meri Davitashvili Street",
+   "road_class": 2,
+   "x": -4874.7,
+   "z": -632.4,
+   "lat": 41.735694,
+   "lon": 44.761419,
+   "length_m": 146,
+   "worst_grade_change_in_20m": 0.314,
+   "bump_or_sag_m": 3.16,
+   "worst_sideways_tilt": 0.356,
+   "severity": 7.4,
+   "distance_to_river_m": 870,
+   "distance_to_deck_m": 843,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.479,
+    "worst_sideways_tilt": 0.207
+   },
+   "road_index": 20317
+  },
+  {
+   "rank": 38,
+   "street": "Vladimer Gabashvili Street",
+   "road_class": 2,
+   "x": -5122.5,
+   "z": 1647.1,
+   "lat": 41.71517,
+   "lon": 44.758441,
+   "length_m": 206,
+   "worst_grade_change_in_20m": 0.286,
+   "bump_or_sag_m": 3.28,
+   "worst_sideways_tilt": 0.379,
+   "severity": 7.38,
+   "distance_to_river_m": 2179,
+   "distance_to_deck_m": 205,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.059,
+    "worst_sideways_tilt": 0.054
+   },
+   "road_index": 15086
+  },
+  {
+   "rank": 39,
+   "street": "unnamed, near Giorgi Maqashvili Street",
+   "road_class": 2,
+   "x": -5888.4,
+   "z": -10039.7,
+   "lat": 41.820392,
+   "lon": 44.749237,
+   "length_m": 120,
+   "worst_grade_change_in_20m": 0.359,
+   "bump_or_sag_m": -3.61,
+   "worst_sideways_tilt": 0.36,
+   "severity": 7.36,
+   "distance_to_river_m": 137,
+   "distance_to_deck_m": 88,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.042,
+    "worst_sideways_tilt": 0.005
+   },
+   "road_index": 52825
+  },
+  {
+   "rank": 40,
+   "street": "unnamed, near Makar Burchuladze Street",
+   "road_class": 3,
+   "x": -8203.3,
+   "z": 7318.4,
+   "lat": 41.664109,
+   "lon": 44.721418,
+   "length_m": 112,
+   "worst_grade_change_in_20m": 0.45,
+   "bump_or_sag_m": -4.82,
+   "worst_sideways_tilt": 0.456,
+   "severity": 7.35,
+   "distance_to_river_m": 7570,
+   "distance_to_deck_m": 1160,
+   "includes_deck": false,
+   "causes": [
+    "road drawn straight on the hillside",
+    "height-grid folds and elevation noise"
+   ],
+   "after_trial": {
+    "worst_grade_change_in_20m": 0.442,
+    "worst_sideways_tilt": 0.398
+   },
+   "road_index": 34205
+  }
+ ],
+ "most_uneven_streets_by_length": [
+  {
+   "street": "Tbilisi Bypass Road",
+   "uneven_carriageway_m": 18832,
+   "worst_severity": 16.28
+  },
+  {
+   "street": "Nugzar Shanava Street",
+   "uneven_carriageway_m": 9302,
+   "worst_severity": 13.7
+  },
+  {
+   "street": "Iunkerta Street",
+   "uneven_carriageway_m": 9136,
+   "worst_severity": 8.19
+  },
+  {
+   "street": "Kakheti Highway",
+   "uneven_carriageway_m": 8162,
+   "worst_severity": 3.24
+  },
+  {
+   "street": "Heidar Alievi Marjvena Embankment",
+   "uneven_carriageway_m": 6658,
+   "worst_severity": 19.41
+  },
+  {
+   "street": "Chabua Amirejibi Highway",
+   "uneven_carriageway_m": 6316,
+   "worst_severity": 8.19
+  },
+  {
+   "street": "Zviad Gamsakhurdia Embankment",
+   "uneven_carriageway_m": 6024,
+   "worst_severity": 17.34
+  },
+  {
+   "street": "Vakhtang Gorgasali Street",
+   "uneven_carriageway_m": 5460,
+   "worst_severity": 8.71
+  },
+  {
+   "street": "Rustavi Highway",
+   "uneven_carriageway_m": 5410,
+   "worst_severity": 8.52
+  },
+  {
+   "street": "Tsqneti Highway",
+   "uneven_carriageway_m": 5364,
+   "worst_severity": 6.13
+  },
+  {
+   "street": "Kosmonavtebi Embankment",
+   "uneven_carriageway_m": 5270,
+   "worst_severity": 6.61
+  },
+  {
+   "street": "David Aghmashenebeli Alley",
+   "uneven_carriageway_m": 5158,
+   "worst_severity": 3.72
+  },
+  {
+   "street": "ზაჰესი — მცხეთა — კავთისხევი — გორი — სკრა — ქარელი — ოსიაური",
+   "uneven_carriageway_m": 4790,
+   "worst_severity": 6.99
+  },
+  {
+   "street": "David Guramishvili Avenue",
+   "uneven_carriageway_m": 4708,
+   "worst_severity": 3.9
+  },
+  {
+   "street": "Right Embankment",
+   "uneven_carriageway_m": 4686,
+   "worst_severity": 12.42
+  },
+  {
+   "street": "David Aghmashenebeli Street",
+   "uneven_carriageway_m": 4506,
+   "worst_severity": 3.45
+  },
+  {
+   "street": "Tbilisi-Kojori Highway",
+   "uneven_carriageway_m": 4256,
+   "worst_severity": 7.38
+  },
+  {
+   "street": "Marneuli Highway",
+   "uneven_carriageway_m": 4212,
+   "worst_severity": 12.19
+  },
+  {
+   "street": "Zoopark Embankment",
+   "uneven_carriageway_m": 4136,
+   "worst_severity": 3.98
+  },
+  {
+   "street": "Akaki Bakradze Street",
+   "uneven_carriageway_m": 4102,
+   "worst_severity": 7.65
+  },
+  {
+   "street": "Marshal Gelovani Avenue",
+   "uneven_carriageway_m": 3940,
+   "worst_severity": 5.06
+  },
+  {
+   "street": "Utsnob Gmirta Street",
+   "uneven_carriageway_m": 3712,
+   "worst_severity": 2.95
+  },
+  {
+   "street": "Tamar Mepe Street",
+   "uneven_carriageway_m": 3622,
+   "worst_severity": 4.79
+  },
+  {
+   "street": "Shota Rustaveli Street",
+   "uneven_carriageway_m": 3610,
+   "worst_severity": 5.37
+  },
+  {
+   "street": "Taboris Mta Street",
+   "uneven_carriageway_m": 3442,
+   "worst_severity": 5.07
+  },
+  {
+   "street": "მუხრან მაჭავარიანი-მარშალ გელოვანი",
+   "uneven_carriageway_m": 3418,
+   "worst_severity": 7.73
+  },
+  {
+   "street": "ვალიკო ჯუღელის გზატკეცილი",
+   "uneven_carriageway_m": 3412,
+   "worst_severity": 8.14
+  },
+  {
+   "street": "Valiko Jugheli Highway",
+   "uneven_carriageway_m": 3368,
+   "worst_severity": 4.79
+  },
+  {
+   "street": "Zahesi — Mtskheta — Kavtiskhevi — Gori — Skra — Kareli — Osiauri",
+   "uneven_carriageway_m": 3362,
+   "worst_severity": 4.94
+  },
+  {
+   "street": "Tbilisi (Gldani) — Tianeti",
+   "uneven_carriageway_m": 3354,
+   "worst_severity": 7.3
+  }
+ ],
+ "steps_where_pieces_join": [
+  {
+   "x": -2324.0,
+   "z": 2497.75,
+   "step_m": 3.04,
+   "street": "Galaktion Tabidze Bridge"
+  },
+  {
+   "x": 1070.5,
+   "z": 9993.25,
+   "step_m": 0.4,
+   "street": "-"
+  },
+  {
+   "x": -917.0,
+   "z": 2343.0,
+   "step_m": 0.28,
+   "street": "წმინდა ვახტანგ III-ის ქუჩა"
+  },
+  {
+   "x": -7413.0,
+   "z": 2849.5,
+   "step_m": 0.27,
+   "street": "-"
+  },
+  {
+   "x": 6384.75,
+   "z": 2673.5,
+   "step_m": 0.26,
+   "street": "Mshvidoba Street"
+  },
+  {
+   "x": -2104.25,
+   "z": -6044.25,
+   "step_m": 0.26,
+   "street": "-"
+  },
+  {
+   "x": -9617.25,
+   "z": -12179.5,
+   "step_m": 0.24,
+   "street": "Narekvavi — Mtskheta — Railway Station"
+  },
+  {
+   "x": 13692.75,
+   "z": 5222.25,
+   "step_m": 0.23,
+   "street": "-"
+  },
+  {
+   "x": 11791.0,
+   "z": -9647.75,
+   "step_m": 0.23,
+   "street": "Tsminda Barabara Street"
+  },
+  {
+   "x": -1055.0,
+   "z": 3639.0,
+   "step_m": 0.22,
+   "street": "Sanapiro Street"
+  },
+  {
+   "x": -1462.5,
+   "z": 3294.5,
+   "step_m": 0.22,
+   "street": "Italia Street"
+  },
+  {
+   "x": -1736.5,
+   "z": 3969.75,
+   "step_m": 0.22,
+   "street": "-"
+  },
+  {
+   "x": -220.0,
+   "z": 3359.5,
+   "step_m": 0.22,
+   "street": "Gumbri Street"
+  },
+  {
+   "x": 13706.75,
+   "z": 5199.0,
+   "step_m": 0.22,
+   "street": "-"
+  },
+  {
+   "x": -1363.0,
+   "z": 3158.5,
+   "step_m": 0.21,
+   "street": "Guram Dochanashvili Bridge"
+  },
+  {
+   "x": -790.5,
+   "z": 4378.75,
+   "step_m": 0.21,
+   "street": "Metekhi Bridge"
+  },
+  {
+   "x": -2057.25,
+   "z": -6187.5,
+   "step_m": 0.21,
+   "street": "-"
+  },
+  {
+   "x": 6245.5,
+   "z": 4752.0,
+   "step_m": 0.2,
+   "street": "-"
+  },
+  {
+   "x": -2977.5,
+   "z": -4356.25,
+   "step_m": 0.2,
+   "street": "Ksani Street"
+  },
+  {
+   "x": -10649.5,
+   "z": 1276.0,
+   "step_m": 0.18,
+   "street": "ნაფეტვრების გზა"
+  },
+  {
+   "x": 3146.5,
+   "z": 6768.5,
+   "step_m": 0.17,
+   "street": "-"
+  },
+  {
+   "x": -5795.5,
+   "z": -10070.5,
+   "step_m": 0.17,
+   "street": "-"
+  },
+  {
+   "x": 545.0,
+   "z": 5282.25,
+   "step_m": 0.16,
+   "street": "სამასი არაგველის ხიდი"
+  },
+  {
+   "x": -9623.0,
+   "z": -12068.25,
+   "step_m": 0.15,
+   "street": "Parnavazi Square"
+  },
+  {
+   "x": -874.5,
+   "z": 4431.5,
+   "step_m": 0.13,
+   "street": "Metekhi Bridge"
+  },
+  {
+   "x": -1647.0,
+   "z": -6139.5,
+   "step_m": 0.11,
+   "street": "დავით სარაჯიშვილის ქუჩა"
+  },
+  {
+   "x": -451.0,
+   "z": -9302.25,
+   "step_m": 0.1,
+   "street": "დავით აღმაშენებლის ქუჩა"
+  },
+  {
+   "x": -9209.0,
+   "z": -12128.25,
+   "step_m": 0.1,
+   "street": "-"
+  }
+ ]
+}

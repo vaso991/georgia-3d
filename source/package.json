@@ -1,1 +1,1 @@
-{"type":"module","dependencies":{"gltf-validator":"^2.0.0-dev.3.10","playwright":"^1.66.1","three":"^0.170.0"}}
+{"type":"module","dependencies":{"gltf-validator":"^2.0.0-dev.3.10","playwright":"^1.66.1","three":"^0.188.0"}}

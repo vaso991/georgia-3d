@@ -49,6 +49,7 @@ function inYard(x,z,margin=0) { // margin: up to 4 m
 
 // Cut a triangle along the elevation cells so that paving lies exactly on them.
 function clipToTerrain(T,triangle,emit) {
+  const g=T.split(triangle);
   const cut=(poly,side)=>{
     const out=[];
     poly.forEach((p,i)=>{
@@ -58,14 +59,14 @@ function clipToTerrain(T,triangle,emit) {
     });
     return out;
   };
-  const xs=triangle.map(p=>(p[0]-T.x0)/T.g), zs=triangle.map(p=>(p[1]-T.z0)/T.g);
+  const xs=triangle.map(p=>(p[0]-T.x0)/g), zs=triangle.map(p=>(p[1]-T.z0)/g);
   for(let i=Math.floor(Math.min(...xs));i<Math.max(...xs);i++) for(let j=Math.floor(Math.min(...zs));j<Math.max(...zs);j++) {
-    const x=T.x0+i*T.g, z=T.z0+j*T.g;
+    const x=T.x0+i*g, z=T.z0+j*g;
     let cell=triangle;
-    for(const side of [p=>p[0]-x,p=>x+T.g-p[0],p=>p[1]-z,p=>z+T.g-p[1]]) if(cell.length) cell=cut(cell,side);
+    for(const side of [p=>p[0]-x,p=>x+g-p[0],p=>p[1]-z,p=>z+g-p[1]]) if(cell.length) cell=cut(cell,side);
     if(cell.length<3) continue;
     for(const s of [1,-1]) {
-      const part=cut(cell,p=>s*(p[0]-x+p[1]-z-T.g));
+      const part=cut(cell,p=>s*(p[0]-x+p[1]-z-g));
       if(part.length>2) emit(part);
     }
   }
@@ -88,12 +89,43 @@ function nearAvenue(x,z) {
 }
 const fade = t => t<=0 ? 0 : t>=1 ? 1 : t*t*(3-2*t);
 
+export const BLOCK_CELLS = 48;
 export class Terrain {
-  constructor(meta, buf) {
+  // `fine` (data/ground.txt, from source/ground.py) splits cells beside streets and the river into 7.5 m.
+  constructor(meta, buf, fine) {
     Object.assign(this, { x0: meta.x0, z0: meta.z0, g: meta.g, nx: meta.nx, nz: meta.nz });
     const d = new Int16Array(buf), h = this.h = new Float32Array(d.length);
     for (let j = 0, k = 0; j < this.nz; j++) { let v = 0; for (let i = 0; i < this.nx; i++, k++) { v = (v + d[k]) << 16 >> 16; h[k] = v / 10; } }
     this.x1 = this.x0 + (this.nx - 1) * this.g; this.z1 = this.z0 + (this.nz - 1) * this.g;
+    if(fine) this.refine(fine);
+  }
+  refine(buf) {
+    const [cells,walled,levels]=new Uint32Array(buf,0,3), nx=this.nx; let at=12;
+    const take=(Type,n)=>{ const a=new Type(buf.slice(at,at+n*Type.BYTES_PER_ELEMENT)); at+=a.byteLength; return a; };
+    const list=take(Uint32Array,cells), steps=take(Int16Array,cells*16), nodes=take(Uint32Array,levels), height=take(Int32Array,levels), side=take(Int8Array,walled*16), flags=take(Uint8Array,cells);
+    this.cell=new Int32Array((nx-1)*(this.nz-1)).fill(-1); this.lift=new Int16Array(cells*16); this.flags=flags; this.side=side; this.wall=new Map(); this.cells=list;
+    for(let i=0,c=0,w=0;i<cells;i++) {
+      this.cell[c+=list[i]]=i; list[i]=c;
+      for(let j=0,v=0;j<16;j++) this.lift[i*16+j]=v+=steps[j*cells+i];
+      if(flags[i]&2) this.wall.set(i,w++);
+    }
+    this.level=new Map(); for(let i=0,n=0;i<levels;i++) this.level.set(n+=nodes[i],height[i]/100);
+  }
+  // Height of a corner of the 7.5 m grid above the coarse ground, and its metres from an embankment wall (negative over the river).
+  corner(i,j) {
+    const n=this.cell[(j>>2)*(this.nx-1)+(i>>2)]; return n<0 ? 0 : this.lift[n*16+(j&3)*4+(i&3)]/25;
+  }
+  shore(i,j) {
+    const n=this.cell[(j>>2)*(this.nx-1)+(i>>2)], w=this.wall.get(n); if(w!==undefined) return this.side[w*16+(j&3)*4+(i&3)]/8;
+    if(n===undefined || n<0 || !(this.flags[n]&4)) return 16;
+    // Beyond the walled cells: land or water by height.
+    const x=this.x0+i*this.g/4, z=this.z0+j*this.g/4; return this.flat(x,z)+this.corner(i,j)<this.river(x+.01,z+.01) ? -16 : 16;
+  }
+  river(x,z) { // level of the river at a point, or undefined
+    const fx=(x-this.x0)/this.g, fz=(z-this.z0)/this.g, i=fx|0, j=fz|0, u=fx-i, v=fz-j, n=this.cell?.[j*(this.nx-1)+i] ?? -1;
+    if(n<0 || !(this.flags[n]&4)) return;
+    const [a,b,c,e]=[0,1,this.nx,this.nx+1].map(o=>this.level.get(j*this.nx+i+o));
+    return u+v<=1 ? a+(b-a)*u+(c-a)*v : e+(c-e)*(1-u)+(b-e)*(1-v);
   }
   at(x,z) {
     const ground=this.base(x,z);
@@ -106,14 +138,31 @@ export class Terrain {
     const y=(level(along-16)+2*level(along)+level(along+16))/4;
     return ground+weight*(y-.015*Math.abs(across)-ground);
   }
-  base(x, z) {
+  flat(x, z) { return this.base(x, z, true); } // the 30 m ground alone
+  base(x, z, coarse) {
     const { nx, nz, h } = this;
     const fx = Math.min(Math.max((x - this.x0) / this.g, 0), nx - 1.001), fz = Math.min(Math.max((z - this.z0) / this.g, 0), nz - 1.001);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i, a = h[k], b = h[k + 1], c = h[k + nx], e = h[k + nx + 1];
-    return u + v <= 1 ? a + (b - a) * u + (c - a) * v : e + (c - e) * (1 - u) + (b - e) * (1 - v);
+    const y = u + v <= 1 ? a + (b - a) * u + (c - a) * v : e + (c - e) * (1 - u) + (b - e) * (1 - v), n = this.cell && !coarse ? this.cell[j * (nx - 1) + i] : -1;
+    if (n < 0) return y;
+    // The triangle of the finer grid around the point: three corners and their shares.
+    const p = i * 4 + (u * 4 | 0), q = j * 4 + (v * 4 | 0), U = u * 4 % 1, V = v * 4 % 1, far = U + V > 1 ? 1 : 0;
+    const A = far ? U + V - 1 : 1 - U - V, B = far ? 1 - V : U, C = far ? 1 - U : V;
+    if (this.flags[n] & 2 && A * this.shore(p + far, q + far) + B * this.shore(p + 1, q) + C * this.shore(p, q + 1) < 0) return (this.river(x, z) ?? y) - 1.5; // river bed
+    return y + A * this.corner(p + far, q + far) + B * this.corner(p + 1, q) + C * this.corner(p, q + 1);
   }
-  // one block of the ground: 96 x 96 cells, with a skirt-free shared edge
-  block(bi, bj, n = 96) {
+  // Distance between the folds of the ground under a triangle.
+  split(points) {
+    if(!this.cell) return this.g;
+    let i0=1e9, i1=-1, j0=1e9, j1=-1;
+    for(const p of points) { const i=(p[0]-this.x0)/this.g|0, j=(p[1]-this.z0)/this.g|0; if(i<i0) i0=i; if(i>i1) i1=i; if(j<j0) j0=j; if(j>j1) j1=j; }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) if(this.cell[j*(this.nx-1)+i]>=0) return this.g/4;
+    return this.g;
+  }
+  // True over the river or on its bed.
+  wet(x, z) { const y = this.river(x, z); return y !== undefined && this.base(x, z) < y; }
+  // One block of the ground, with a skirt-free shared edge. `nor` holds the normal in 127ths and, fourth, 1 where the river is drawn on its own.
+  block(bi, bj, n = BLOCK_CELLS) {
     const i0 = bi * n, j0 = bj * n, w = Math.min(n, this.nx - 1 - i0) + 1, d = Math.min(n, this.nz - 1 - j0) + 1;
     if (w < 2 || d < 2) return null;
     const pos = new Float32Array(w * d * 3), nor = new Float32Array(w * d * 3), H = (i, j) => this.h[Math.min(Math.max(j, 0), this.nz - 1) * this.nx + Math.min(Math.max(i, 0), this.nx - 1)];
@@ -125,7 +174,7 @@ export class Terrain {
     }
     // Refine only cells intersecting the regraded strip. The outer boundary
     // samples the original triangles so the neighbouring cells still meet it.
-    const extra=[], normals=[], faces=[];
+    const extra=[], normals=[], faces=[], shores=[], made=new Map();
     const idx = new Uint16Array((w - 1) * (d - 1) * 6);
     let count=0;
     for (let j = 0; j < d - 1; j++) for (let i = 0; i < w - 1; i++) {
@@ -147,11 +196,50 @@ export class Terrain {
           continue;
         }
       }
+      const fine=this.cell ? this.cell[(j0+j)*(this.nx-1)+i0+i] : -1;
+      if(fine>=0) { this.patch(i0+i,j0+j,fine,w*d,extra,normals,faces,shores,made); continue; }
       idx[count++] = a; idx[count++] = c; idx[count++] = b; idx[count++] = b; idx[count++] = c; idx[count++] = e;
     }
-    if(extra.length) return {pos:new Float32Array([...pos,...extra]),nor:new Float32Array([...nor,...normals]),
-      idx:new Uint32Array([...idx.subarray(0,count),...faces])};
-    return { pos, nor, idx };
+    const total=w*d+extra.length/3, all=new Float32Array(total*3), small=new Int8Array(total*4), index=new (total>65535 ? Uint32Array : Uint16Array)(count+faces.length);
+    all.set(pos); all.set(extra,pos.length); index.set(idx.subarray(0,count)); index.set(faces,count);
+    for(let k=0;k<total;k++) for(let e=0;e<3;e++) small[k*4+e]=Math.round((k<w*d ? nor[k*3+e] : normals[(k-w*d)*3+e])*127);
+    for(const k of shores) small[k*4+3]=1;
+    return {pos:all,nor:small,idx:index};
+  }
+  // A cell of 4 x 4 finer squares, cut off along an embankment wall. Neighbouring cells share their corners.
+  patch(ci,cj,n,offset,pos,nor,faces,shores,made) {
+    const s=this.g/4, walled=this.flags[n]&2, zone=this.flags[n]&1, y=[], side=[], at=[];
+    const height=(i,j)=>this.flat(this.x0+i*s,this.z0+j*s)+this.corner(Math.min(i,(this.nx-1)*4-1),Math.min(j,(this.nz-1)*4-1));
+    for(let v=-1;v<=5;v++) for(let u=-1;u<=5;u++) y.push(height(Math.max(0,ci*4+u),Math.max(0,cj*4+v)));
+    // Nothing shows of a bed that lies wholly under the river.
+    if(!walled && this.flags[n]&4) { let deep=true; for(let v=0;v<=4&&deep;v++) for(let u=0;u<=4;u++) if(y[(v+1)*7+u+1]>this.river(this.x0+Math.min(ci+u/4,ci+.999)*this.g,this.z0+Math.min(cj+v/4,cj+.999)*this.g)-.25) { deep=false; break; } if(deep) return; }
+    for(let v=0;v<=4;v++) for(let u=0;u<=4;u++) {
+      const I=ci*4+u, J=cj*4+v, key=(J*this.nx*4+I)*2+(zone ? 1 : 0), k=(v+1)*7+u+1; let m=made.get(key);
+      if(m===undefined) {
+        const dx=(y[k-1]-y[k+1])/(2*s), dz=(y[k-7]-y[k+7])/(2*s), l=Math.hypot(dx,1,dz);
+        made.set(key,m=offset+pos.length/3); pos.push(this.x0+I*s,y[k],this.z0+J*s); nor.push(dx/l,1/l,dz/l); if(zone) shores.push(m);
+      }
+      at.push(m); if(walled) side.push(this.shore(I,J));
+    }
+    const face=(a,b,c)=>{
+      if(!walled || side[a]>=0 && side[b]>=0 && side[c]>=0) return faces.push(at[a],at[b],at[c]);
+      const out=[], t=[a,b,c];
+      t.forEach((p,i)=>{
+        const q=t[(i+1)%3]; if(side[p]>=0) out.push(at[p]);
+        if(side[p]*side[q]<0) {
+          const f=side[p]/(side[p]-side[q]), P=(at[p]-offset)*3, Q=(at[q]-offset)*3, m=offset+pos.length/3;
+          for(const list of [pos,nor]) list.push(...[0,1,2].map(e=>list[P+e]+(list[Q+e]-list[P+e])*f)); out.push(m); if(zone) shores.push(m);
+        }
+      });
+      for(let i=2;i<out.length;i++) faces.push(out[0],out[i-1],out[i]);
+    };
+    for(let v=0;v<4;v++) for(let u=0;u<4;u++) { const a=v*5+u; face(a,a+5,a+1); face(a+1,a+5,a+6); }
+  }
+  // The river's own surface.
+  water() {
+    const pos=[], idx=[], made=new Map(), nx=this.nx, node=(i,j)=>{ const k=j*nx+i; let n=made.get(k); if(n===undefined) { made.set(k,n=pos.length/3); pos.push(this.x0+i*this.g,this.level.get(k),this.z0+j*this.g); } return n; };
+    this.cells.forEach((c,n)=>{ if(!(this.flags[n]&4)) return; const i=c%(nx-1), j=c/(nx-1)|0, a=node(i,j), b=node(i+1,j), d=node(i,j+1), e=node(i+1,j+1); idx.push(a,d,b,b,d,e); });
+    return {pos:new Float32Array(pos),idx:new Uint32Array(idx)};
   }
 }
 
@@ -161,6 +249,25 @@ const TOWER = [[120,138,152],[196,200,204],[214,210,202],[150,160,168],[178,168,
 const SHEDS = [[186,190,192],[170,178,184],[196,188,176],[158,166,160]];
 export const OLD = [[-1150, 4250, 900], [-1700, 4100, 600], [-900, 3200, 750], [-1900, 2400, 800], [-2300, 3000, 500]];
 export const inOld = (x, z) => OLD.some(o => (x - o[0]) ** 2 + (z - o[1]) ** 2 < o[2] ** 2);
+
+// Streets on the ground take its height.
+export function settleRoads(T,roads) {
+  for(const r of roads) for(let i=0;i<r.m;i++) if(!r.br[i]) r.c[i*3+1]=T.at(r.c[i*3],r.c[i*3+2]);
+  return roads;
+}
+// Buildings keep their place on the regraded ground.
+export function settle(T,c) {
+  if(T.cell) for(const b of c.b) {
+    let d=T.at(b.cx,b.cz)-T.flat(b.cx,b.cz), least=0, most=d, low=d;
+    if(b.open) b.open={low:b.open.low,span:b.open.span.map(s=>{ const x=c.ox+s[0]/10, z=c.oz+s[1]/10; return Object.assign([...s],{4:s[4]+(T.at(x,z)-T.flat(x,z))*10}); })};
+    if(T.wet(b.cx,b.cz)) { b.gd=T.river(b.cx,b.cz)+.5; b.lo=b.gd-.6; continue; } // a landing stage
+    const r=b.rings[0], step=Math.max(2,r.length>>4<<1); for(let i=0;i<r.length;i+=step) { const x=c.ox+r[i]/10, z=c.oz+r[i+1]/10; if(T.wet(x,z)) continue; const e=T.at(x,z)-T.flat(x,z); least=Math.min(least,e); most=Math.max(most,e); low=Math.min(low,e); }
+    if(b.mh>0) d=most; // stays clear of what passes under it
+    else if(b.h<5) d=low; // sheds stand on their lower side
+    if(Math.abs(d)>.05) b.gd+=d; b.lo+=Math.min(least,d);
+  }
+  return c;
+}
 
 export function readChunks(buf, meta, open = true) {
   const dv = new DataView(buf), out = []; let p = 0;
@@ -618,14 +725,26 @@ function follow(T,P,I,S,indices,ox,oz) {
   const even=(part,d,lift)=>small(part,0) && small(part,2) && part.every((n,i)=>{
     const j=(i+1)%part.length, m=part[j]; if(d[i]*d[j]>=0) return true;
     const t=d[i]/(d[i]-d[j]), at=k=>P[n*3+k]+(P[m*3+k]-P[n*3+k])*t;
-    return Math.abs(T.at(at(0)+ox,at(2)+oz)+lift-at(1))<.012;
-  });
+    return Math.abs(T.at(at(0)+ox,at(2)+oz)+lift-at(1))<near;
+  }) && (step===T.g || part.every((n,i)=>{ // on the finer ground also halfway to the middle
+    const m=part.length, mid=k=>(part.reduce((s,q)=>s+P[q*3+k],0)/m+P[n*3+k])/2;
+    return Math.abs(T.at(mid(0)+ox,mid(2)+oz)+lift-mid(1))<near;
+  }));
+  let step, near;
+  // Most small pieces on graded ground lie on it as they are.
+  const off=(x,y,z,lift)=>Math.abs(T.at(x+ox,z+oz)+lift-y)>.02;
+  const level=(a,b,c,lift)=>{
+    const ax=P[a*3], ay=P[a*3+1], az=P[a*3+2], bx=P[b*3], by=P[b*3+1], bz=P[b*3+2], cx=P[c*3], cy=P[c*3+1], cz=P[c*3+2];
+    if(Math.max(ax,bx,cx)-Math.min(ax,bx,cx)>13 || Math.max(az,bz,cz)-Math.min(az,bz,cz)>13) return false;
+    return !(off((ax+bx)/2,(ay+by)/2,(az+bz)/2,lift) || off((bx+cx)/2,(by+cy)/2,(bz+cz)/2,lift) || off((ax+cx)/2,(ay+cy)/2,(az+cz)/2,lift) || off((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz)/3,lift));
+  };
   return (a,b,c,lift)=>{
-    let parts=[[a,b,c]];
+    let parts=[[a,b,c]]; step=T.split([a,b,c].map(n=>[P[n*3]+ox,P[n*3+2]+oz])); near=step===T.g ? .012 : .03;
+    if(step<T.g && level(a,b,c,lift)) { indices.push(a,b,c); return; }
     for(let fold=0;fold<3;fold++) {
-      const v=[a,b,c].map(n=>value(n,fold)/T.g), first=Math.floor(Math.min(...v)+1e-4)+1, last=Math.ceil(Math.max(...v)-1e-4)-1;
+      const v=[a,b,c].map(n=>value(n,fold)/step), first=Math.floor(Math.min(...v)+1e-4)+1, last=Math.ceil(Math.max(...v)-1e-4)-1;
       for(let line=first;line<=last;line++) {
-        const at=line*T.g, next=[];
+        const at=line*step, next=[];
         for(const part of parts) {
           const d=part.map(n=>{ const e=value(n,fold)-at; return Math.abs(e)<.002 ? 0 : e; });
           if(d.every(e=>e>=0) || d.every(e=>e<=0) || even(part,d,lift)) { next.push(part); continue; }

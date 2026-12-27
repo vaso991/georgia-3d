@@ -399,8 +399,8 @@
    "roof": "low metal roof, round drum with a flat cornice",
    "windows": "large rectangular windows between pilasters",
    "main_front": {
-    "bearing_deg": 71,
-    "method": "ASSUMED: side towards the nearest street, not confirmed by a picture"
+    "bearing_deg": 45,
+    "method": "ASSUMED: rounded end of the middle wing in our footprint, matching the round rotunda in the picture"
    },
    "distinctive": "round two-storey rotunda in the centre with a colonnade and tall arched windows, symmetrical wings, long flight of steps in several terraces",
    "sign_text": null,

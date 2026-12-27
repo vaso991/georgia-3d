@@ -1,6 +1,6 @@
 # Schools and universities of Tbilisi: collected data
 
-Collected 27 December 2026. Data only: nothing in the city itself was changed.
+Collected 27 December 2026. The city’s models are made from this data by `source/education.py`; see the main README.
 
 - `institutions.json`: one record per institution, with its sites (`campuses`) and the matching buildings of our data
 - `models.json`: how the buildings look, linked by the campus `id`

@@ -1,5 +1,5 @@
 import fs from 'fs';import {unpack,Terrain,readChunks,readRoads,buildRoads} from './site/geo.js';import {buildLandmarks,HIDE} from './site/landmarks.js';
-const R=f=>fs.readFileSync('site/data/'+f,'utf8'),meta=JSON.parse(R('meta.json')),T=new Terrain(meta,await unpack(R('terrain.txt')));
+const R=f=>fs.readFileSync('site/data/'+f,'utf8'),meta=JSON.parse(R('meta.json')),T=new Terrain(meta,await unpack(R('terrain.txt')),await unpack(R('ground.txt')));
 const roads=readRoads(await unpack(R('roads.txt')));let tot=[];const out=fs.openSync('/tmp/tri.bin','w');let n=0;
 for(let q=0;q<roads.length;q++){const r=roads[q],d=buildRoads([[r,0,r.m-1]],T,0,0),a=[];for(let i=0;i<d.idx.length;i+=3){const v=[d.idx[i],d.idx[i+1],d.idx[i+2]],k=Math.max(...v.map(j=>d.inf[j*4+1]));if(k===6)continue;const p=v.flatMap(j=>[d.pos[j*3],d.pos[j*3+1],d.pos[j*3+2]]);
  let g=1e9;for(const [x,y,z] of [[.34,.33,.33],[.5,.5,0],[.5,0,.5],[0,.5,.5]]){const X=p[0]*x+p[3]*y+p[6]*z,Z=p[2]*x+p[5]*y+p[8]*z,Y=p[1]*x+p[4]*y+p[7]*z;g=Math.min(g,Y-T.at(X,Z));}a.push(...p,k,q,g,Math.max(...[0,3,6].map(j=>p[j+1]-T.at(p[j],p[j+2]))));}

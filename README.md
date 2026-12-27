@@ -11,6 +11,18 @@ Unzip the folder first. You need Python 3. It works without internet; only the G
 It opens http://localhost:8080. Opening `site/index.html` directly does not work, because browsers block loading data from files.
 To put it online, upload the contents of `site` to any static web host.
 
+## Searching
+Type a street, an address or a place, in English, Georgian or Russian, or press `/` to start. Streets come first. Choosing one shows its whole length and lights it up until the search is cleared or something else is chosen. `rustaveli 24`, `24 Rustaveli Ave` and `რუსთაველის 24` go to the house; if that number is not on the map, the nearest known one is offered and marked as such. First names and words like “street” can be left out, and other Latin spellings, small mistakes, a wrong keyboard layout and some former names (Leselidze, Plekhanov, Pavlov, Lenin, Kirov) work too. A second word can be a neighbourhood, as in `leonidze kaklebi`.
+
+Order of the results:
+1. The name of a chain or a kind of shop lists all of its branches.
+2. A street with a house number gives the house.
+3. The full name of a place comes before streets that only resemble it. If a street has exactly the same name, the street comes first, except for a modelled landmark with a name of two words or more, such as Freedom Square.
+4. Then streets, neighbourhoods and places, and last the shops on a matching street.
+5. Corrections of spelling are tried only when nothing fits as typed.
+
+Among streets of one name, main streets come before lanes and dead ends, then the longer, wider and more central one. Pieces of a street in one neighbourhood are one result. `site/search.js` holds the index and these rules, `site/searchbox.js` the list and keyboard, `site/streetline.js` the highlight. Recent choices are stored only in the browser. `node source/verify-search.mjs` checks the queries in `source/search-cases.mjs`.
+
 ## Exploring the update
 
 At **Freedom Square**, search for **Courtyard by Marriott Tbilisi**, **Paragraph Freedom Square** or **Pushkin Park**. The garden includes a fountain, book stalls, the **Alexander Pushkin Bust** and the **Tourist Information Office**. The two hotels follow the city footprints, with approximate heights and façade details. The garden structures and planting are illustrative. See `site/freedom.js` and `site/data/freedom.js` for the models and positions.
@@ -64,7 +76,7 @@ Search for **Tbilisi Reservoir Memorial** to visit the Chronicle of Georgia. Sea
 The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**. Try the time slider after sunset. **Mtatsminda Park** includes five additional rides. **Lilo Mall** includes a new eastern terrain strip and market aisles.
 
 ## Folders
-- `site` - the finished 3D city. `app.js` viewer, `geo.js` ground, buildings and roads, `landmarks.js` and `more.js` landmark models, `foot.js` and `foot2.js` landmark outlines, `lib` the three.js library (MIT licence), `data` the packed city data.
+- `site` - the finished 3D city. `app.js` viewer, `geo.js` ground, buildings and roads, `landmarks.js` and `more.js` landmark models, `foot.js` and `foot2.js` landmark outlines, `lib` the three.js library, release 188 (MIT licence; `three.module.min.js` is its `build/three.module.js` bundled with `esbuild --bundle --format=esm --minify --legal-comments=inline`), `data` the packed city data.
 - `source` - the scripts that made the data, for developers.
 - `source/input` - the 2010 floor counts and the 2020-2026 completed buildings from ms.gov.ge.
 
@@ -74,7 +86,15 @@ The packed streets were once joined without looking at their direction, so some 
 
 Heroes' Square and Varaziskhevi are rebuilt carriageway by carriageway. `source/heroes.mjs` takes their lines and directions from the same `ways.json`, with widths measured on satellite images, and writes `site/data/heroes.js`. `site/heroes.js` draws the highway cuttings, tunnel portals, islands, striped kerbs and footbridges. Deck and tunnel heights are set by eye from photographs so that traffic below has room; they are not surveyed.
 
-After any change to the streets, run in this order: `oneway.mjs`, `heroes.mjs`, `passages.py`, `roads-tidy.py`, `corners.py`, then the checks.
+After any change to the streets, run in this order: `oneway.mjs`, `heroes.mjs`, `passages.py`, `roads-tidy.py`, `corners.py`, `ground.py`, then the checks.
+
+`source/ground.py` (NumPy, SciPy, Shapely 2, Pillow and contourpy; about two minutes) levels the ground under the streets and shapes the banks of the Mtkvari. The elevation data is a 30 m grid that smears cliffs and the river bed across the roads, so cells beside streets and the river are split into 7.5 m, streets lie level across their width with an even gradient, and the river is a surface of its own that only falls downstream. It writes `site/data/ground.txt` and `site/data/river.js`; `site/embankment.js` draws 25.8 km of embankment wall. Which banks have a wall, and what the parapet looks like, comes from street photographs listed in `research/road-surface`; wall heights and the road levels themselves are calculated, not surveyed.
+
+Search for **university** (უნივერსიტეტი), **school** (სკოლა), **college** (კოლეჯი), a school number such as **school 51** or **№221**, or a name to find 431 sites of 363 schools, universities and colleges. 147 of the buildings are modelled from photographs and street views. The others show the ordinary city building.
+
+The models in `site/education.js` stand on the mapped outlines (OpenStreetMap contributors, ODbL, and Overture). Wall colour, number of floors, window style, roof and entrance follow the pictures linked in `research/education/models.json`; heights, window counts, doors, canopies, steps and sign boards are approximate. Some flags are plain colours that stand in for the real ones, and murals are loose fields of colour, not copies. Where only part of a building could be seen, it has the usual entrance of its type. For the buildings marked `ASSUMED` in that file, the side with the entrance is a guess from the nearest street or the outline. In 13 buildings a street passes through, so they keep the city’s own walls and windows with a new colour, height and entrance. Ten more described buildings are not modelled again; `SKIP` in `source/education-features.py` gives the reason for each. Walls that touch a mapped street (22 buildings, `TIGHT` in the same file) stand 40 cm back, so that doors and sills stay off it. These buildings are not floodlit at night like the landmarks.
+
+To change a model, edit its line in `source/education-features.py`, then run `node source/education-dump.mjs <folder>` and `python3 source/education.py <folder>` (Shapely 2) with any temporary folder. This writes `site/data/education.js` and the 13 entries in `site/data/mapped.js`. `research/education` holds the collected data, its sources and how certain each place is.
 
 Streets that run through a building go through a real opening: 582 gateways and archways, plus 107 entrances where a tunnel road goes down under a building. `source/passages.py` (NumPy and Shapely 2) pairs the loose road ends, rejoins the streets, cuts the walls and writes `site/data/passages.js`; `passageWalls` in `site/geo.js` draws the sides, ceilings and arches. Openings measured from street photographs are listed in `SEEN` in the script. The others use a standard height for the kind of road, and shallow arches on low buildings in the old centre. Underpasses below other streets still end in a dark mouth.
 
@@ -83,7 +103,7 @@ Streets that run through a building go through a real opening: 582 gateways and 
 The GLB model for Blender and other 3D programs is a separate download, `Tbilisi city model.zip`.
 
 ## Checking the packed city
-Run `node source/verify-city.mjs` with Node 22 or later. It uses the bundled Three.js module. Run `python3 source/check-clearance.py` with NumPy and Shapely 2 to also check street, path and rail triangles against ordinary building footprints. It uses a temporary directory and needs about 200 MB of free disk space.
+Run `node source/verify-city.mjs` and `node source/verify-search.mjs` with Node 22 or later. It uses the bundled Three.js module. Run `python3 source/check-clearance.py` with NumPy and Shapely 2 to also check street, path and rail triangles against ordinary building footprints. It uses a temporary directory and needs about 200 MB of free disk space.
 
 The clearance check reports ordinary footprint intersections above 0.001 m² per category and checks custom landmark faces within 4.5 m above car roads. It excludes intentional bridge geometry and allows raised passages. It does not measure street network connectivity.
 
@@ -95,7 +115,7 @@ The scripts were written for one Linux workspace and are not a one-click build. 
 - Overture Maps release 2026-12-16.0: fetched by `ov.py` and `ov_lc.py`
 - base building and terrain tiles from the GitHub repository klavacaplan/mze
 - the OpenStreetMap extract from GvantsaMchedlidze/tbilisi-openstreetmap-data
-Python packages: numpy, shapely, pyarrow, opencv-python, scipy, pillow, requests. Node package: three 0.170.
+Python packages: numpy, shapely, pyarrow, opencv-python, scipy, pillow, requests. Node package: three 0.188.
 Main steps: `python3 build.py <floors json> <new buildings json>`, then `node glb.mjs` for the GLB file.
 
 ## Data credits, keep these visible if you share it

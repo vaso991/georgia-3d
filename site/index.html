@@ -20,9 +20,16 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #top{position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));display:grid;gap:8px}
 #top header{padding:12px 14px}h1{font-size:22px;line-height:1.1;margin:0 0 8px;font-weight:700}
 #q{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 12px}
-#res{list-style:none;margin:0;padding:6px;max-height:min(46vh,420px);overflow:auto}
-#res button{width:100%;min-height:44px;text-align:left;background:none;border:0;border-radius:7px;padding:6px 10px;display:grid}
-#res button:hover,#res .on{background:light-dark(#f6eef0,#34292d)}#res small,.dim{color:var(--dim);font-size:13px}
+#res{list-style:none;margin:0;padding:6px;max-height:min(58vh,520px);overflow:auto;overscroll-behavior:contain}
+#res li:not(.h,.chips){content-visibility:auto;contain-intrinsic-size:auto 68px}#res button{border:0;background:none;text-align:left;border-radius:7px}
+#res button[role=option]{width:100%;min-height:48px;padding:6px 10px;display:grid;grid-template-columns:20px 1fr;column-gap:12px;align-items:center}
+#res .t,#res small{grid-column:2;overflow-wrap:anywhere}#res .t{grid-row:1;line-height:1.3}#res small{grid-row:2;line-height:1.35}#res i{grid-column:1;grid-row:1/3;height:20px;color:var(--dim)}
+#res .on{background:light-dark(#f6eef0,#34292d)}#res .on i{color:var(--acc)}#res small,.dim{color:var(--dim);font-size:13px}#res small .ka{color:var(--ink)}
+#res mark{background:none;color:var(--acc);font-weight:700}
+#res .h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 3px;font-size:13px;font-weight:500;color:var(--dim)}#res .h .clear{min-height:32px;padding:0 8px;margin:-6px -8px -4px 8px;color:var(--acc);font-size:13px}
+#res .none{padding:10px 10px 4px}#res button.more{display:block;padding-left:42px;color:var(--acc);font-size:14px}
+#res .chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px}#res .chips button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #info{position:fixed;right:16px;top:16px;width:min(270px,calc(100vw - 32px));padding:14px}
 #info h2{font-size:17px;line-height:1.25;margin:0 32px 4px 0}#info p{margin:4px 0 0;font-size:14px}
 #info div button{margin:10px 5px 0 0;padding:7px 14px;border:0;border-radius:7px;background:var(--acc);color:var(--accink)}
@@ -36,7 +43,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #pad{position:fixed;right:18px;bottom:150px;width:72px;height:72px;border-radius:50%;border:0;font-weight:700;display:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:linear-gradient(#7fa3b8,#d9c8ac);color:#1f1719;text-align:center;padding:20px;transition:opacity .5s}
 #load b{font-size:clamp(34px,7vw,52px);line-height:1.05}#load i{display:block;width:min(320px,70vw);height:6px;background:#fff8;border-radius:3px;overflow:hidden}#load u{display:block;height:100%;width:0;background:#8e1537}
-@media(max-width:760px){#info{top:auto;bottom:132px;right:8px;left:8px;width:auto}#top{left:8px;top:8px;width:calc(100vw - 16px)}#top header{padding:8px 10px}h1{font-size:18px;margin-bottom:6px}#src{left:8px;font-size:13px;line-height:1.25}#bar{bottom:64px;gap:4px;padding:6px}#bar button{padding:0 10px;font-size:14px}#bar .w{display:none}#hint{bottom:134px}}
+@media(max-width:760px){#res{max-height:min(52vh,460px)}#res .chips button,#res .h .clear{min-height:44px}#info{top:auto;bottom:132px;right:8px;left:8px;width:auto}#top{z-index:1;left:8px;top:8px;width:calc(100vw - 16px)}#top header{padding:8px 10px}h1{font-size:18px;margin-bottom:6px}#src{left:8px;font-size:13px;line-height:1.25}#bar{bottom:64px;gap:4px;padding:6px}#bar button{padding:0 10px;font-size:14px}#bar .w{display:none}#hint{bottom:134px}}
 @media(max-width:400px){#clock{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -44,7 +51,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 </head><body>
 <canvas id="view" aria-label="3D view of Tbilisi. Drag to move, right-drag to turn, scroll to zoom."></canvas>
 <div id="labels" aria-hidden="true"></div>
-<section id="top"><header class="card"><h1>Tbilisi in 3D</h1><input id="q" type="search" autocomplete="off" placeholder="Street, address or landmark" aria-label="Search streets, addresses and landmarks"></header><ul id="res" class="card" hidden></ul></section>
+<section id="top"><header class="card"><h1>Tbilisi in 3D</h1><input id="q" type="search" autocomplete="off" placeholder="Street, address or landmark" aria-label="Search streets, addresses and landmarks" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list" aria-keyshortcuts="/" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"></header><ul id="res" class="card" role="listbox" aria-label="Search results" hidden></ul><div id="found" class="sr" role="status"></div></section>
 <aside id="info" class="card" hidden><button id="x" aria-label="Close">×</button><h2></h2><div></div></aside>
 <nav id="bar" class="card" aria-label="View controls"><button id="fly" aria-pressed="true">Fly</button><button id="walk" aria-pressed="false">Walk</button><button id="lab" aria-pressed="true">Names</button><button id="hd" aria-pressed="true" title="Sharper picture, soft shading. Needs a strong graphics card.">HD</button><label><span class="w">Time</span><input id="sun" type="range" min="0" max="24" step="0.1" value="16.6" aria-label="Time of day"><output id="clock">16:36</output></label></nav>
 <div id="hint" class="card" hidden></div><button id="pad" class="card" aria-label="Walk forward">Go</button>
