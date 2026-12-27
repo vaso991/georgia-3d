@@ -1,6 +1,10 @@
 import {embassyPlaces,embassyClear,embassyShells,buildEmbassy} from './embassy.js';
 import {fuelPlaces,fuelClear,buildFuel} from './fuel.js';
-import {replaced as fuelShells} from './data/fuel.js';
+import {replaced as fuelShells, stations as fuelStations} from './data/fuel.js';
+import {markets} from './data/markets.js';
+import {pharmacies} from './data/pharmacies.js';
+import {supermarkets} from './data/supermarkets.js';
+import {fastfood} from './data/fastfood.js';
 import {fastfoodPlaces,fastfoodClear,buildFastfood} from './fastfood.js';
 import {supermarketPlaces,supermarketClear,buildSupermarkets} from './supermarkets.js';
 import {pharmacyPlaces,pharmacyClear,buildPharmacies} from './pharmacies.js';
@@ -12,7 +16,7 @@ import {buildSquare,squarePlaces} from './freedom.js';
 import {replace} from './data/metro.js';
 import {replaced} from './data/stationareas.js';
 import {replaced as venueShells, yards as venueYards} from './data/venues.js';
-import {replaced as bankShells, yards as bankYards} from './data/banks.js';
+import {replaced as bankShells, yards as bankYards, branches} from './data/banks.js';
 import {buildBanks, bankPlaces, bankFronts, bankWalls} from './banks.js';
 import {buildVenues, venuePlaces, venueWalls, venueFronts} from './venues.js';
 import {buildMetro, metroPlaces, metroClear} from './metro.js';
@@ -29,18 +33,28 @@ const HONEY = 0xdcb680, HONEY2 = 0xe6c797, SLATE = 0x59646b, GOLD = 0xd9a62e, WH
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, TAU = PI * 2;
 
 export class Kit {
-  constructor(T) { this.T = T; this.pos = []; this.col = []; this.mat = []; this.gpos = []; this.m = new THREE.Matrix4(); this.o = V(0, 0, 0); this.q = new THREE.Color(); }
+  // Vertices go into typed arrays that double when full: plain lists of numbers took several times the memory.
+  constructor(T) { this.T = T; this.n = 0; this.P = new Float32Array(9e4); this.C = new Float32Array(9e4); this.M = new Float32Array(9e4); this.gpos = []; this.m = new THREE.Matrix4(); this.o = V(0, 0, 0); this.q = new THREE.Color(); }
+  get pos() { return this.P.subarray(0, this.n); }
+  get col() { return this.C.subarray(0, this.n); }
+  get mat() { return this.M.subarray(0, this.n); }
+  reserve(extra) {
+    if (this.n + extra <= this.P.length) return;
+    const size = Math.max(this.P.length * 2, this.n + extra);
+    for (const key of ['P', 'C', 'M']) { const a = new Float32Array(size); a.set(this[key].subarray(0, this.n)); this[key] = a; }
+  }
   at(x, z, rot = 0, y) { this.o.set(x, y ?? this.T.at(x, z), z); this.m.makeRotationY(rot).setPosition(this.o); return this; }
   sub(x, y, z, ry, fn) { const m = this.m.clone(); this.m.multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); fn(this); this.m.copy(m); return this; }
   add(g, c, mat = 0, glass) {
     g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(this.m); const a = g.attributes.position.array, q = this.q.set(c), o = this.o;
     if (glass) { for (let i = 0; i < a.length; i++) this.gpos.push(a[i]); return this; }
+    this.reserve(a.length); const { P, C, M } = this; let v = this.n;
     for (let i = 0; i < a.length; i += 9) {
       const e = a[i + 3] - a[i], f = a[i + 4] - a[i + 1], h = a[i + 5] - a[i + 2], j = a[i + 6] - a[i], k = a[i + 7] - a[i + 1], l = a[i + 8] - a[i + 2], nx = f * l - h * k, ny = h * j - e * l, nz = e * k - f * j, n = Math.hypot(nx, ny, nz); if (n < 1e-7) continue;
       const flat = Math.abs(ny) > n * .93, w = Math.hypot(nx, nz) || 1, tx = flat ? 1 : -nz / w, tz = flat ? 0 : nx / w;
-      for (let p = i; p < i + 9; p += 3) { const x = a[p] - o.x, z = a[p + 2] - o.z; this.pos.push(a[p], a[p + 1], a[p + 2]); this.col.push(q.r, q.g, q.b); this.mat.push(mat, x * tx + z * tz, flat ? z : a[p + 1] - o.y); }
+      for (let p = i; p < i + 9; p += 3) { const x = a[p] - o.x, z = a[p + 2] - o.z; P[v] = a[p]; P[v + 1] = a[p + 1]; P[v + 2] = a[p + 2]; C[v] = q.r; C[v + 1] = q.g; C[v + 2] = q.b; M[v] = mat; M[v + 1] = x * tx + z * tz; M[v + 2] = flat ? z : a[p + 1] - o.y; v += 3; }
     }
-    return this;
+    this.n = v; return this;
   }
   box(w, h, d, x, y, z, c, m) { return this.add(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), c, m); }
   cyl(r1, r0, h, x, y, z, c, n = 16, m) { return this.add(new THREE.CylinderGeometry(r1, r0, h, n).translate(x, y + h / 2, z), c, m); }
@@ -67,6 +81,31 @@ export class Kit {
   cross(y, h, c = GOLD) { return this.box(h * .08, h, h * .08, 0, y, 0, c).box(h * .08, h * .08, h * .55, 0, y + h * .62, 0, c); }
   drum(r, h, y, n, c, m, wh = .66) { this.cyl(r, r, h, 0, y, 0, c, 32, m); for (let i = 0; i < n; i++) this.sub(0, y, 0, i / n * TAU, k => { k.win(r * .15, h * wh, 0, h * .16, r + .02, c, m); const a = TAU / n / 2; k.cyl(r * .045, r * .045, h * .86, Math.sin(a) * (r + .1), h * .04, Math.cos(a) * (r + .1), c, 6); }); return this.cyl(r * 1.1, r * 1.03, h * .07, 0, y + h * .93, 0, c, 32).cyl(r * 1.06, r * 1.06, h * .05, 0, y - .1, 0, c, 32); }
 }
+// Runs a builder for its signs alone, without making any walls.
+class SignKit extends Kit {}
+for (const part of ['add', 'box', 'cyl', 'lathe', 'beam', 'quads', 'arch', 'frame', 'win', 'arcade', 'hall', 'poly']) SignKit.prototype[part] = function () { return this; };
+// Fronts that the viewer builds only around the camera: rows, position of x and z in a row, builder.
+// The TBC head office is a whole building and always stays.
+const always = row => row[1] === 'tbcHead';
+const streamed = [[branches.filter(r => !always(r)), 2, buildBanks], [markets, 1, buildMarkets], [pharmacies, 1, buildPharmacies], [supermarkets, 1, buildSupermarkets], [fastfood, 1, buildFastfood], [fuelStations, 1, buildFuel]];
+export function shopCells(size) {
+  const cells = new Map();
+  streamed.forEach(([rows, at, build], kind) => {
+    for (const row of rows) {
+      const key = Math.floor(row[at] / size) + ',' + Math.floor(row[at + 1] / size);
+      if (!cells.has(key)) cells.set(key, []);
+      const cell = cells.get(key);
+      if (cell.at(-1)?.kind !== kind) cell.push({ kind, build, rows: [] });
+      cell.at(-1).rows.push(row);
+    }
+  });
+  return cells;
+}
+export function buildShops(T, cell) {
+  const k = new Kit(T); k.unsigned = true; // The signs are already on the shared board.
+  for (const { build, rows } of cell) build(k, T, rows);
+  return k;
+}
 function archShape(w, h, pt, x = 0, y = 0) { const r = w / 2, s = new THREE.Shape(); s.moveTo(x - r, y); s.lineTo(x + r, y); if (pt) { s.lineTo(x + r, y + h - w * .72); s.quadraticCurveTo(x + r, y + h - w * .25, x, y + h); s.quadraticCurveTo(x - r, y + h - w * .25, x - r, y + h - w * .72); } else { s.lineTo(x + r, y + h - r); s.absarc(x, y + h - r, r, 0, PI, false); } s.lineTo(x - r, y); return s; }
 
 // The historic cross-dome church: crossing halls, low corner bays, apses, drum and cone. East is +x.
@@ -85,7 +124,10 @@ export const HIDE = [[-4272.05,-3506.2,.12], ...groceryReplacements, ...squareRe
 HIDE.push(...[[-1059.7,4445.9,4],[-1367,4133.1,4],[-636.4,4265.8,4],[-608,4255,4],[-1124.2,4369,4],[-1120.6,4335.4,4],[-1007.5,4324.9,4],[-1113.1,3831.3,4],[-1122.3,3797.8,4],[-1243.8,4562.4,4],[-1198.5,4569.3,4],[-1283.7,4568,4],[-1333.7,4528.5,4],[-873,4570.1,4],[-1806.2,3424.8,4],[-1763.3,3520.2,4],[-1861.5,3370.6,4],[-2071.2,3401.8,4],[-2066.8,3154.2,4],[-1690.8,4415.1,4],[-1620.5,3759.2,4],[-1563,3714.7,4],[-1785.6,2413.4,4],[-1512.7,2226.4,4],[-2119.2,2348.3,4],[-1438.4,2274.6,4],[-824.4,4754.3,4],[-579,4926.6,4],[-2575.9,3805.2,4],[-2590.2,3795.3,4],[-2580.8,2452.6,4],[-2877.3,2487.7,4],[-1723.6,1006.2,4],[651.7,4996.4,4],[-3362.1,1156.7,4],[-2645.3,901.4,4],[-3552.3,2199.8,4]]);
 for (const f of Object.values(FOOT)) { const x = f[0].map(p => p[0]), z = f[0].map(p => p[1]); HIDE.push([(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2, 5]); }
 
-export function buildLandmarks(T, meta, {includeBridges=true}={}) {
+// With `shops: false` the streamed fronts only leave their signs; see buildShops.
+// `take` receives the model in portions, so that the whole of it is never in memory at once.
+export function buildLandmarks(T, meta, {includeBridges=true, shops=true, take}={}) {
+  const portion = () => { if (take) { take(k); k.n = 0; } };
   const k = new Kit(T), low = ring => Math.min(...ring.map(p => T.at(p[0], p[1]))), high = ring => Math.max(...ring.map(p => T.at(p[0], p[1])));
 
   // ---- Holy Trinity Cathedral: honey sandstone, three tiers of stepped gables, grey roofs, gold ribbed dome
@@ -308,10 +350,14 @@ export function buildLandmarks(T, meta, {includeBridges=true}={}) {
 
   motherOfGeorgia(k.at(-1271, 4651, 2.9));
   places(k,T);
-  more(k, T, church, includeBridges);
-  buildMetro(k,T); buildVenues(k,T); buildBanks(k,T); buildSquare(k,T); buildMarkets(k,T); buildPharmacies(k,T); buildSupermarkets(k,T); buildFastfood(k,T); buildFuel(k,T); buildEmbassy(k,T);
+  portion(); more(k, T, church, includeBridges); portion();
+  buildMetro(k,T); portion(); buildVenues(k,T); portion();
+  const f = shops ? k : new SignKit(T);
+  for (const row of branches) buildBanks(always(row) ? k : f, T, [row]);
+  buildSquare(k,T); buildMarkets(f,T); buildPharmacies(f,T); buildSupermarkets(f,T); buildFastfood(f,T); buildFuel(f,T); buildEmbassy(k,T);
   davidTheBuilder(k.at(-4272.05,-3506.2,-.04));
-  return { pos: new Float32Array(k.pos), col: new Float32Array(k.col), mat: new Float32Array(k.mat), glass: new Float32Array(k.gpos) };
+  portion();
+  return { pos: k.pos, col: k.col, mat: k.mat, glass: new Float32Array(k.gpos) };
 }
 
 export const PLACES = [

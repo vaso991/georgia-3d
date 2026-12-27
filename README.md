@@ -68,6 +68,8 @@ The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**.
 - `source` - the scripts that made the data, for developers.
 - `source/input` - the 2010 floor counts and the 2020-2026 completed buildings from ms.gov.ge.
 
+To save memory, the viewer builds shop, bank and petrol station fronts, garden walls, footpaths and trees only around the camera and drops them again when it moves away (`stream` in `site/app.js`). Buildings, streets and the larger landmarks always stay. `site/pack.js` stores the shapes compactly, and the page keeps no second copy once the graphics card has them. A new builder with many small fronts can join the `streamed` list in `site/landmarks.js`.
+
 The GLB model for Blender and other 3D programs is a separate download, `Tbilisi city model.zip`.
 
 ## Checking the packed city

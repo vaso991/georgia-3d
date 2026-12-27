@@ -238,8 +238,8 @@ function totem(k,bank) {
 }
 
 const draw={tbc,tbcStone,tbcWin:tbcWindows,tbcCanopy,tbcBow,tbcTall,tbcWhite,tbcWide,tbcHead,valuto,bog,bogLong,bogStone,bogArch,express,solo};
-export function buildBanks(k,T) {
-  for(const [,style,x,z,a,w,h,o,,address] of branches) {
+export function buildBanks(k,T,rows=branches) {
+  for(const [,style,x,z,a,w,h,o,,address] of rows) {
     const out=o.out??0, ground=[-.45,0,.45].map(s=>T.at(...offset(x,z,a,s*w,1+out))), y=Math.max(...ground)+.26;
     if(alone(style)) { k.at(x,z,a,T.at(x,z)+.24); totem(k,style.at(-1)); continue; }
     k.at(x,z,a,y);

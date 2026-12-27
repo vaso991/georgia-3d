@@ -172,8 +172,8 @@ function buildXL(k,no,w,height) {
   else label(alley?-w*.23:0,false);
 }
 
-export function buildMarkets(k,T) {
-  for(const [b,x,z,a,w,height,,,,,ref,no,variant] of markets) {
+export function buildMarkets(k,T,rows=markets) {
+  for(const [b,x,z,a,w,height,,,,,ref,no,variant] of rows) {
     const [,,,colour,accent]=brands[b], h=height-.24, panel=Math.min(.96,h*.25), y=h-panel;
     const trim=variant===1?0xc9bba4:variant===2?colour:metal;
     const r=w/2, bays=Math.max(2,Math.round(w/1.85)), bw=w/bays;

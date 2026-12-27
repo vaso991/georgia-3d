@@ -107,8 +107,8 @@ const blade=(c,w,h)=>{
   c.fillText('PSP',w/2,h*.53,w*.72);
 };
 
-export function buildPharmacies(k,T) {
-  for(const [b,x,z,a,w,height,,,,,ref,,variant,depth] of pharmacies) {
+export function buildPharmacies(k,T,rows=pharmacies) {
+  for(const [b,x,z,a,w,height,,,,,ref,,variant,depth] of rows) {
     const [,,,colour,accent,ratio]=brands[b], h=height-.24, r=w/2;
     const panel=Math.min(.92,h*.25), y=h-panel;
     const trim=variant===1?0xc9bba4:variant===2?0xe9e8e3:metal, frame=b===GPC||variant===2?0xdfe3e4:metal;

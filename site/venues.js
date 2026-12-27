@@ -27,6 +27,7 @@ const outside=ring=>(x,z)=>!inside(ring,x,z);
 const signs=[], art=new Map();
 // Places a sign in the frame of the kit, u along the wall, v away from it.
 export function sign(k,key,draw,u,y,v,w,h) {
+  if(k.unsigned) return k;
   if(!art.has(key)) art.set(key,{draw,ratio:w/h});
   const p=(s,t)=>new THREE.Vector3(u+(s-.5)*w,y+t*h,v).applyMatrix4(k.m).toArray();
   signs.push([key,[p(0,0),p(1,0),p(1,1),p(0,1)]]);
@@ -96,6 +97,8 @@ export function venueBoards() {
       uv.push((X+.5+(i===1||i===2?w-1:0))/size,1-(Y+h-.5-(i>1?h-1:0))/canvas.height);
     }
   }
+  // The drawing functions would keep the whole building kit alive.
+  signs.length=0; art.clear();
   const g=new THREE.BufferGeometry(), map=new THREE.CanvasTexture(canvas);
   map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=8;
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));

@@ -181,4 +181,4 @@ function station(k,T,[b,,,face,,,,,,,,,canopies,totem,,shops]) {
     });
   }
 }
-export function buildFuel(k,T) { for(const row of stations) station(k,T,row); }
+export function buildFuel(k,T,rows=stations) { for(const row of rows) station(k,T,row); }

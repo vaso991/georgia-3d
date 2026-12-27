@@ -77,8 +77,8 @@ function display(b,poster) {
   };
 }
 
-export function buildFastfood(k,T) {
-  for(const [b,x,z,a,w,height,,,,,ref,,variant] of fastfood) {
+export function buildFastfood(k,T,rows=fastfood) {
+  for(const [b,x,z,a,w,height,,,,,ref,,variant] of rows) {
     const [,,,colour,accent,ratio]=brands[b], h=height-.24, r=w/2;
     const panel=Math.min(.95,h*.26), y=h-panel;
     const trim=variant===1?0xc9bba4:variant===2?0xe9e8e3:metal;

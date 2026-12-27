@@ -132,7 +132,7 @@ export function more(k, T, church, includeBridges=true) {
   // Narikala: the crag under the ruined citadel and the stepped wall running up to it
   { const L = []; let s = 21; const rd = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 44; i++) { const a = rd() * TAU, d = Math.sqrt(rd()) * 24, x = -1021 + Math.cos(a) * d * 1.25, z = 4673 + Math.sin(a) * d * .8, h = 9 * (1 - d / 34) + 2 + rd() * 3; L.push([x, T.at(x, z) + h * .25, z, 4 + rd() * 3, h]); } for (let i = 0; i < 40; i++) { const t = i / 39, x = -1012 + t * 116, z = 4654 - Math.sin(t * 2.6) * 17, h = 4 + rd() * 4; L.push([x, T.at(x, z) + h * .1, z - 2, 3.4 + rd() * 2.4, h]); } rocks(L, 3); const st = 0xb39a78; k.at(-1020, 4674, .5); k.box(9, 9, 11, -3, 16, 0, st, B).box(3.4, 5, 3, -6, 25, 3.5, st, B).box(3, 3.4, 4, 0, 25, -3, st, B).box(6, 17, 6, 11, 0, 5, st, B).box(4, 14, 5, -12, 0, 2, st, B); for (const [u, v] of [[-4, 9], [1, 10], [5, 6]]) k.arch(1.5, 2.8, u, v, 6.6, DK); }
   // pale stone reads too bright in full sun, so hold it back a little
-  for (let i = n0; i < k.col.length; i += 3) if (k.col[i] > .42) for (let j = 0; j < 3; j++) k.col[i + j] *= .74;
+  const col = k.col; for (let i = n0; i < col.length; i += 3) if (col[i] > .42) for (let j = 0; j < 3; j++) col[i + j] *= .74;
   k.cs = 5;
 }
 

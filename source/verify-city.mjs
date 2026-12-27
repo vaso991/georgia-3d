@@ -427,5 +427,22 @@ if(output){
 assert.equal(L.pos.length,L.mat.length);
 assert.equal(L.pos.length,L.col.length);
 for(const data of Object.values(L)) assert(data.every(Number.isFinite));
+{ // The viewer builds shop fronts and garden walls in cells around the camera. The cells must add up to the whole city.
+  const {shopCells,buildShops}=await import('../site/landmarks.js');
+  const {buildUpright,uprightCells}=await import('../site/geo.js');
+  const {packLandmark}=await import('../site/pack.js');
+  let parts=0, always=0, corners=0;
+  buildLandmarks(T,meta,{shops:false,take:k=>{always+=k.pos.length;}});
+  for(const cell of shopCells(500).values()) {
+    const k=buildShops(T,cell), g=packLandmark(k); parts+=k.pos.length; corners+=g.index.count;
+    assert.equal(k.gpos.length,0); // Clear glass has its own mesh and cannot be streamed.
+    assert.equal(g.index.count,k.pos.length/3);
+  }
+  assert(parts>0 && corners>0);
+  assert.equal(always+parts,L.pos.length);
+  const extras=JSON.parse(read('extras.json'));
+  let walls=0; for(const cell of uprightCells(extras,500).values()) walls+=buildUpright(T,cell).pos.length;
+  assert.equal(walls,buildUpright(T,extras).pos.length);
+}
 assert(PLACES.some(p=>p[0]==='Chronicle of Georgia' && p[1].includes('Tbilisi Reservoir Memorial')));
 console.log({buildings:count,roads:roads.length,mappedStyles:matches,landmarkTriangles:L.pos.length/9});
