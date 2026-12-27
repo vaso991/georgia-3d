@@ -11,6 +11,7 @@ import {parkTrees} from './data/freedom.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
+import { CUTTING_ARRAYS, CUTTING_TEST, inCutting } from './heroes.js';
 import { carShape, fitCar, recordSurface, crossingSampler, seatCar } from './vehicles.js';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { unpack, Terrain, readChunks, buildChunk, readRoads, buildRoads, buildSquares, buildFlat, buildUpright, uprightCells, roadCells, inside, inPassage } from './geo.js';
@@ -34,7 +35,7 @@ sunL.castShadow = true; sunL.shadow.mapSize.setScalar(small ? 2048 : 4096); sunL
 const U = { night: { value: 0 }, time: { value: 0 }, sunDir: { value: new V3(0, 1, 0) }, sky: { value: new THREE.Color() }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, cover: { value: null }, urb: { value: null }, ext: { value: new THREE.Vector4() },
   cutA: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, cutB: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, cuts: { value: 0 } };
 // Metro stairwells: ground and paving fragments inside the nearest openings are dropped.
-const CUT = `for(int i=0;i<uCuts;i++){vec2 d=vG.xz-uCutA[i].xy;vec3 r=uCutB[i];if(r.y>r.z){if(dot(d,d)<r.x*r.x)discard;}else{float v=dot(d,uCutA[i].zw);if(abs(d.x*uCutA[i].w-d.y*uCutA[i].z)<r.x&&v>r.y&&v<r.z)discard;}}\n`;
+const CUT = CUTTING_TEST + `for(int i=0;i<uCuts;i++){vec2 d=vG.xz-uCutA[i].xy;vec3 r=uCutB[i];if(r.y>r.z){if(dot(d,d)<r.x*r.x)discard;}else{float v=dot(d,uCutA[i].zw);if(abs(d.x*uCutA[i].w-d.y*uCutA[i].z)<r.x&&v>r.y&&v<r.z)discard;}}\n`;
 let cutX = 1e9, cutZ = 1e9;
 function updateCuts(x, z) {
   if (Math.hypot(x - cutX, z - cutZ) < 3) return; cutX = x; cutZ = z;
@@ -49,7 +50,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 function patch(m, o) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uBallast: ballast, uNight: U.night, uTime: U.time, uSun: U.sunDir, uSky: U.sky, uTop: U.top, uHor: U.hor, uSunC: U.sunC, uCover: U.cover, uUrb: U.urb, uExt: U.ext });
-    if (o.cut) { Object.assign(s.uniforms, { uCutA: U.cutA, uCutB: U.cutB, uCuts: U.cuts }); o = { ...o, vh: 'varying vec3 vG;' + (o.vh || ''), vb: 'vG=(modelMatrix*vec4(position,1.)).xyz;' + (o.vb || ''), fh: 'varying vec3 vG;uniform vec4 uCutA[8];uniform vec3 uCutB[8];uniform int uCuts;' + (o.fh || ''), fb: CUT + o.fb, cut: 0 }; }
+    if (o.cut) { Object.assign(s.uniforms, { uCutA: U.cutA, uCutB: U.cutB, uCuts: U.cuts }); o = { ...o, vh: 'varying vec3 vG;' + (o.vh || ''), vb: 'vG=(modelMatrix*vec4(position,1.)).xyz;' + (o.vb || ''), fh: 'varying vec3 vG;uniform vec4 uCutA[8];uniform vec3 uCutB[8];uniform int uCuts;' + CUTTING_ARRAYS + (o.fh || ''), fb: CUT + o.fb, cut: 0 }; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;' + (o.vh || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;' + (o.vb || ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;uniform float uNight,uTime;uniform vec3 uSun,uSky,uTop,uHor,uSunC;uniform sampler2D uCover,uUrb;uniform vec4 uExt;\n' + NOISE + (o.fh || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 glow=vec3(0.);' + o.fb).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=glow;');
@@ -149,27 +150,59 @@ else { vec2 t=normalize(vec2(-N.z,N.x)); float fl=ty==1.||ty==2.||ty==7.?3.:3.3,
   float lit=step(ty==3.?.93:.56,h21(id*1.7+sd*37.)); vec3 lc=mix(vec3(1.,.62,.28),vec3(1.,.86,.62),rn); glow+=lc*mix(av*.42*top,win*lit*(shop>.5?1.4:1.)*(1.-fr3*.8),fade)*uNight*.95;
   c*=mix(.7,1.,smoothstep(0.,1.4,a)); if(ty!=7.&&ty!=8.)c*=mix(.72,1.,smoothstep(0.,.55,max(vI.y-a,0.))); }
 diffuseColor.rgb=c;` });
-const roadM = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { key: 'road', cut: 1,
-  vh: 'attribute vec4 aR;attribute float aL,aK;varying vec4 vR;flat varying float vK,vW;varying float vD;', vb: 'vR=vec4(aR.x/1024.,aK,aL,aR.y/256.);vK=aK;vW=aR.w/256.;vD=aR.z/1024.;', fh: 'varying vec4 vR;flat varying float vK,vW;varying float vD;',
+// Roads are drawn over one another in layers: kerb, painted edge, lane marks, asphalt. The asphalt of
+// one street therefore wipes out the kerbs and paint of another wherever they meet, and only the outline
+// of the joined surface keeps a kerb. `h` is the layer's height above the ground, `lie` the real one.
+const roadM = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), { key: 'road', cut: 1,
+  vh: 'attribute vec4 aR;attribute float aL,aK;varying vec4 vR;flat varying float vK;varying float vD,vW;', vb: 'vR=vec4(aR.x/1024.,aK,aL,aR.y/256.);vK=aK;vW=aR.w/256.;vD=aR.z/1024.;', fh: 'varying vec4 vR;flat varying float vK;varying float vD,vW;',
   fb: `
-float k=floor(vK+.5),W=abs(vW),m=abs(vR.x)*W*.5,x=vR.x*W*.5,d=length(vViewPosition),pw=fwidth(vR.x)*W*.5+.01,n=.9+.2*mix(vn(vL.xz*2.),.5,smoothstep(.15,.5,max(length(dFdx(vL.xz)),length(dFdy(vL.xz))))),near=1.-smoothstep(250.,900.,d); float fr=1.-smoothstep(20.,120.,d),wear=vn(vL.xz*.33)*.6+mix(vn(vL.xz*1.7),.5,smoothstep(.2,.6,max(length(dFdx(vL.xz)),length(dFdy(vL.xz)))))*.4; vec3 c=mix(vec3(.075,.075,.08),vec3(.135,.132,.128),smoothstep(.2,.8,wear)); float fw=max(length(dFdx(vL.xz)),length(dFdy(vL.xz))); c*=mix(1.,.8+.4*vn(vL.xz*17.),1.-smoothstep(.015,.055,fw)); fr*=1.-smoothstep(.12,.4,fw); float grit=vn(vL.xz*32.);
-c*=1.+(grit-.5)*.52*(1.-smoothstep(.012,.064,fw));
-float crack=abs(vn(vL.xz*.76+wear*.5)-.5);
-c*=1.-.35*fr*(1.-smoothstep(.002,.013+fw*.3,crack))*smoothstep(.57,.8,wear);
-if(k<2.5){ float kb=W<5.?.35:W<8.?.55:.7,ks=W*.5-kb,op=smoothstep(W*.55,W*.55+2.5,vR.w); vec2 sb=vec2(vR.z/.6,(W*.5-m)/.35); float js=max(step(.95,fract(sb.x)),step(.93,fract(sb.y))); vec3 pv=vec3(.3,.285,.26)*(.85+.3*h21(floor(sb)))*(1.-.3*js*fr); c=mix(c,mix(vec3(.3,.29,.27),pv,fr),smoothstep(ks-pw,ks+pw,m)*op); c=mix(c,vec3(.42,.41,.39),(smoothstep(ks-.14-pw,ks-.14+pw,m)-smoothstep(ks-pw,ks+pw,m))*op*fr);
- float ln=0.,ds=step(.5,fract(vR.z/9.)),lanes=max(1.,floor((W-1.4)/3.2+.35)),lw=(W-2.*kb)/lanes; if(W>4.9&&lanes>1.5){ float g=(x+W*.5-kb)/lw,q=abs(g-floor(g+.5))*lw,id=floor(g+.5); float mid=vW<0.?0.:1.-step(.6,abs(id-lanes*.5)); float a=1.-smoothstep(.07,.07+pw,q); ln=a*(id>.5&&id<lanes-.5?1.:0.)*mix(ds,k<1.5?1.:ds,mid); }
- float track=abs(abs(fract((x+ks)/lw)-.5)*lw-.77);
- float rubber=(1.-smoothstep(.05,.32+pw,track))*smoothstep(.25,.7,wear)*step(m,ks);
- c*=1.-rubber*.18*near;
- float gutter=(1.-smoothstep(.05,.19+pw,abs(m-ks+.2)))*op;
- c*=1.-.28*gutter;
- float edge=(1.-smoothstep(.046,.046+pw,abs(m-ks+.38)))*step(8.,W);
- float pigment=1.-fr*.44*smoothstep(.56,.88,grit);
- c=mix(c,vec3(.76,.745,.685),max(ln,edge)*near*op*pigment); c=mix(c,k<.5?vec3(.27,.255,.235):vec3(.24,.23,.215),smoothstep(500.,2600.,d)); c*=1.-vD*.93;
- glow+=vec3(1.,.55,.2)*uNight*(k<.5?.3:k<1.5?.17:.06)*(.55+.45*cos(vR.z*.2094))*(1.-vD*.5); }
-else if(k<3.5)c=vec3(.24,.23,.21); else if(k<4.5)c=vec3(.42,.38,.31); else if(k<5.5){float e=abs(vR.x),ew=fwidth(vR.x)+.001;c=vec3(.2,.17,.145); float r=1.-smoothstep(.05,.05+ew,abs(e-.48)); c=mix(c*(.8+.4*step(.45,fract(vR.z*1.5))),vec3(.5),r);} else if(k<6.5)c=vec3(.42,.41,.38);
-else if(k<7.5){c=W<4.2?vec3(.24,.23,.21):c;c=mix(c,vec3(.25,.24,.22),smoothstep(500.,2600.,d));glow+=vec3(1.,.55,.2)*uNight*.1;} else if(k<8.5)c=mix(vec3(.2,.32,.12),vec3(.27,.38,.17),vn(vL.xz*.6)); else if(k<9.5)c=vec3(.44,.42,.385)*(.94+.1*step(.5,fract((vL.x+vL.z)*.35)));
-else if(k<10.5){float st=fract(vR.x+.25),aw=fwidth(vR.x)+.01;float m=smoothstep(.0,aw,st)*(1.-smoothstep(.5,.5+aw,st));if(m<.35)discard;c=vec3(.66)*(.75+.35*vn(vL.xz*3.));} else if(k<11.5)c=mix(vec3(.13,.27,.07),vec3(.17,.32,.09),step(.5,fract(vL.x*.12))); else c=k<12.5?vec3(.1,.22,.13):k<13.5?vec3(.14,.2,.3):k<14.5?vec3(.3,.13,.09):mix(vec3(.36,.31,.24),vec3(.5,.45,.36),vn(vL.xz*.35))*(.85+.3*vn(vL.xz*2.7));
+float k=floor(vK+.5);bool setts=k==16.,cap=k==17.,lanecap=k==18.;if(setts)k=1.;
+float W=abs(vW),m=abs(vR.x)*W*.5,x=vR.x*W*.5,d=length(vViewPosition),pw=fwidth(vR.x)*W*.5+.004,h=0.,lie=0.;
+float fw=max(length(dFdx(vL.xz)),length(dFdy(vL.xz))),n=.9+.2*mix(vn(vL.xz*2.),.5,smoothstep(.15,.5,fw)),near=1.-smoothstep(250.,900.,d),fr=(1.-smoothstep(20.,120.,d))*(1.-smoothstep(.12,.4,fw)),fine=1.-smoothstep(.012,.06,fw);
+float broad=vn(vL.xz*.045)*.65+vn(vL.xz*.16+9.)*.35,grit=vn(vL.xz*31.),chip=h21(floor(vL.xz*42.));
+vec3 tar=vec3(.112,.112,.114)*(.91+.18*broad);
+tar*=1.+((grit-.5)*.3+step(.9,chip)*.3-step(chip,.1)*.16)*fine;
+vec3 far=k<.5?vec3(.245,.235,.22):vec3(.23,.222,.21),c=tar,lamp=vec3(1.,.62,.3)*uNight; // lamplight brings out paint and kerbs
+float tone=mix(.115,.235,smoothstep(500.,2600.,d));
+if(k==19.){lie=.44;h=.36;n=1.;float o=smoothstep(0.,pw+.002,m),fd=1.-smoothstep(500.,2600.,d);vec3 pv=mix(vec3(.4,.392,.372),vec3(.29,.278,.256),smoothstep(.17,.17+pw,m));c=mix(far,mix(c,pv,o*near),fd);if(m>.01)h=.315;glow+=lamp*.05*min(c/tone,3.);}
+else if(k<2.5||cap){
+ float kb=W<5.?.35:W<8.?.5:.6,ks=W*.5-kb,out_=smoothstep(ks-pw*.5,ks+pw*.5,m); n=1.;
+ if(!cap){
+  if(setts){vec2 g=vec2(vR.z/.2+.5*mod(floor(x/.17),2.),x/.17),q=abs(fract(g)-.5);vec3 st=mix(vec3(.21,.195,.175),vec3(.33,.305,.27),h21(floor(g)+3.));st*=1.-.55*smoothstep(.36,.47,max(q.x,q.y));c=mix(st,vec3(.245,.228,.203),smoothstep(.03,.12,fw))*(.9+.2*vn(vL.xz*.5));}
+  float lanes=max(1.,floor((W-1.4)/3.2+.35)),lw=(W-2.*kb)/lanes,g=(x+ks)/lw,id=floor(g+.5),q=abs(g-id)*lw,two=vW<0.?0.:1.-step(.6,abs(id-lanes*.5));
+  if(!setts){
+   float track=1.-smoothstep(.12,.5,abs(abs(fract(g)-.5)*lw-.8)),lane=floor(g);
+   c*=1.-.055*track*near;
+   // Repairs: a strip of newer asphalt along one lane, sealed around its edge.
+   float cell=floor(vR.z/11.),pick=h21(vec2(cell,lane+7.)+floor(W*3.)),a0=.8+3.*h21(vec2(cell,pick*40.)),a1=a0+2.+4.*fract(pick*73.),al=fract(vR.z/11.)*11.,ac=(fract(g)-.5)*lw,aw=min(lw*.5-.15,.7+fract(pick*31.));
+   if(pick>.955){float e=min(min(al-a0,a1-al),aw-abs(ac));c*=mix(1.,.925,smoothstep(0.,pw,e)*near);c*=1.-.25*(1.-smoothstep(.02,.03+pw,abs(e)))*fr;}
+  }
+  float ln=0.;
+  if(W>4.9&&lanes>1.5&&!setts&&id>.5&&id<lanes-.5){
+   float t=fract(vR.z/9.)*9.,tw=fwidth(vR.z)+.02,dash=smoothstep(0.,tw,t)*(1.-smoothstep(3.6,3.6+tw,t)),solid=two*step(k,1.5);
+   ln=(1.-smoothstep(.065,.065+pw,q))*mix(dash,1.,solid);
+   if(length(vec2(dFdx(W),dFdy(W)))>.12*length(vec2(dFdx(vR.z),dFdy(vR.z))))ln=0.; // no lines where the road widens
+  }
+  float edge=setts||W<8.?0.:1.-smoothstep(.055,.055+pw,abs(m-ks+.3));
+  float worn=1.-.3*fr*smoothstep(.5,.85,grit)-.12*vn(vL.xz*1.3);
+  c=mix(c,vec3(.74,.73,.69),max(ln,edge)*near*worn);
+  c*=1.-.12*(1.-smoothstep(.05,.3+pw,abs(m-ks)))*near;
+  lie=.44; h=.44-.01*k;
+  if(vR.w<.5)h=.38; else if(ln>.02)h=k<1.5?.425:.4; else if(edge>.02||m>ks-.42&&!setts)h=.355; else h-=.0015*min(1.,m/(ks+.01));
+ } else { lie=.415; h=.345; }
+ if(m>ks-pw*.5){ // kerbstone, then a strip of pavement
+  vec2 sb=vec2((cap?atan(vL.x,vL.z)*W*.5:vR.z)/.6,(W*.5-m)/.3); float js=max(step(.95,fract(sb.x)),step(.94,fract(sb.y)));
+  vec3 pv=vec3(.3,.288,.265)*(.92+.16*h21(floor(sb)))*(1.-.25*js*fr);
+  pv=mix(pv,vec3(.4,.392,.372)*(1.-.35*step(.97,fract(vR.z))*fr),1.-smoothstep(.17,.17+pw,m-ks));
+  c=mix(c,pv,out_*near); h=.31-.02*clamp((m-ks)/kb,0.,1.); }
+ c=mix(c,far,smoothstep(500.,2600.,d)); c*=1.-vD*.93;
+ glow+=lamp*(k<.5?.11:k<1.5?.085:.05)*(cap?.65:.68+.32*cos(vR.z*.2094))*(1.-vD*.5)*min(c/tone,3.); }
+else if(k<3.5||lanecap){c=vec3(.215,.207,.193)*(.94+.12*broad)*(1.+(grit-.5)*.3*fine);n=1.;if(vR.w<12.&&!lanecap){lie=.27;h=.37;}}
+else if(k<4.5)c=vec3(.42,.38,.31); else if(k<5.5){float e=abs(vR.x),ew=fwidth(vR.x)+.001;c=vec3(.2,.17,.145); float r=1.-smoothstep(.05,.05+ew,abs(e-.48)); c=mix(c*(.8+.4*step(.45,fract(vR.z*1.5))),vec3(.5),r);} else if(k<6.5){c=vec3(.42,.41,.38);if(cameraPosition.y>vG.y&&abs(normalize(cross(dFdx(vG),dFdy(vG))).y)>.8)discard;}
+else if(k<7.5){n=1.;c=mix(c,far,smoothstep(500.,2600.,d));glow+=lamp*.07*min(c/tone,3.);} else if(k<8.5){float blade=vn(vL.xz*9.)*.6+vn(vL.xz*23.)*.4;c=mix(vec3(.105,.165,.05),vec3(.19,.255,.085),vn(vL.xz*.35)*.45+.25+.3*mix(.5,blade,1.-smoothstep(.04,.16,fw)));} else if(k<9.5)c=vec3(.44,.42,.385)*(.94+.1*step(.5,fract((vL.x+vL.z)*.35)));
+else if(k<10.5){float st=fract(vR.x+.25),aw=fwidth(vR.x)+.01;float m=smoothstep(.0,aw,st)*(1.-smoothstep(.5,.5+aw,st));if(m<.35)discard;c=vec3(.66)*(.75+.35*vn(vL.xz*3.));glow+=lamp*.16;} else if(k<11.5)c=mix(vec3(.13,.27,.07),vec3(.17,.32,.09),step(.5,fract(vL.x*.12))); else c=k<12.5?vec3(.1,.22,.13):k<13.5?vec3(.14,.2,.3):k<14.5?vec3(.3,.13,.09):mix(vec3(.36,.31,.24),vec3(.5,.45,.36),vn(vL.xz*.35))*(.85+.3*vn(vL.xz*2.7));
+{float up=cameraPosition.y-vG.y,s=up>.3?clamp((h-lie)/up,-.4,.4):0.,z=gl_FragCoord.z;
+gl_FragDepth=1.-(1.-z)/(1.-s)-(k==6.?0.:2.*max(abs(dFdx(z)),abs(dFdy(z))))-2.4e-7;}
 diffuseColor.rgb=c*n;` });
 const lmM = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), { key: 'lm',
   vh: 'attribute vec2 aW;attribute float aK;varying vec3 vM;flat varying float vK;', vb: 'vM=vec3(aK,aW);vK=aK;', fh: 'varying vec3 vM;flat varying float vK;',
@@ -262,7 +295,7 @@ const cellOf = (x, z) => grid.get(Math.floor((x - meta.x0) / meta.chunk) + ',' +
 function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]]) { const c = cellOf(x + a, z + b); if (!c) continue; const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const b of c.b) if (X > b.box[0] && X < b.box[2] && Z > b.box[1] && Z < b.box[3] && inside(b.rings[0], X, Z) && !b.rings.slice(1).some(r => inside(r, X, Z))) return b; } return null; }
 const hidden = b => HIDE.some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
   if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25) return true;
-  if(roomWall(x,z) || metroWall(x,z) || fuelWall(x,z)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
+  if(inCutting(x,z) || roomWall(x,z) || metroWall(x,z) || fuelWall(x,z)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
 
 // ---------- names ----------
 const pool = [...Array(small ? 22 : 42)].map(() => { const s = document.createElement('span'); s.hidden = true; $('labels').append(s); return s; }); let labelsOn = true, hoods = [], streets = [];
@@ -415,7 +448,7 @@ function traffic() {
     const span=r.s[r.m-1]-6, count=Math.floor(span/12);
     const phase=random();
     for(let i=0;i<count;i++) slots.push({r, distance:(i+phase)*span/count, speed:r.k?9:14,
-      dir:r.one || random()<.5 ? 1 : -1, lane:random()<.5 ? -1 : 1});
+      dir:r.one || random()<.5 ? 1 : -1, lane:r.one && r.w>=9.5 ? Math.floor(random()*3)-1 : random()<.5 ? -1 : 1});
   }
   cars.count=Math.min(slots.length,n);
   for(let i=0;i<cars.count;i++) {
@@ -439,7 +472,7 @@ function move(dt, t) {
       const a=i*3, l=r.s[i+1]-r.s[i] || 1, f=(along-r.s[i])/l;
       const dx=(r.c[a+3]-r.c[a])/l, dz=(r.c[a+5]-r.c[a+2])/l;
       const width=(r.wv[i]*(1-f)+r.wv[i+1]*f)/8;
-      const offset=r.one ? u.lane*Math.max(0,Math.min(1.75,width/2-2.5)) : dir*Math.min(1.47,width*.21);
+      const offset=r.one ? u.lane*Math.max(0,Math.min(r.w>=9.5 ? 4.6 : 1.75,width/2-2.4)) : dir*Math.min(1.47,width*.21);
       // Blend the heading for one wheelbase either side of a corner.
       const adj=f<.5 ? a-3 : a+3;
       const blend=Math.max(0,.5-Math.min(f,1-f)*l/5.4);
@@ -538,7 +571,7 @@ async function trees(img, X) {
       const q = inCell[p]; if (owner[q] === skip) continue; const k = q * 5, x0 = seg[k], z0 = seg[k + 1], dx = seg[k + 2] - x0, dz = seg[k + 3] - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1)));
       if ((x0 + dx * t - x) ** 2 + (z0 + dz * t - z) ** 2 < seg[k + 4] ** 2) return true;
     }
-    return Math.hypot(x + 1539.5, z - 4065.5) < 40 || Math.hypot(x + 3122, z - 1869) < 38;
+    return Math.hypot(x + 1539.5, z - 4065.5) < 40 ;
   };
   const cells = new Map(); let n = 0; const add = (x, z, s) => { if (occ[((z - T.z0) / occN | 0) * ow + ((x - T.x0) / occN | 0)] || onRoad(x, z)) return; const k = Math.floor(x / 450) + ',' + Math.floor(z / 450); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(x, z, s); n++; }, cap = small ? 120000 : 800000;
   let sd = 7; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296, step = small ? 12 : 7.5;
@@ -765,6 +798,7 @@ async function start() {
   paving(); setTime(hour); look(landing[0][0], landing[0][1], small ? 1300 : landing[1], landing[3], landing[2], 20, 0); resize();
   roads = readRoads(await rd); railMask(roads); names = JSON.parse(new TextDecoder().decode(await nm)); say('Laying out the streets', .4); await breathe();
   for (const c of [...roadCells(roads).filter(c => !c.minor), { ox: 0, oz: 0, sq: 1 }, { ox: 0, oz: 0, sq: 2 }]) { const d = c.sq === 2 ? buildFlat(T, await ex, crossingSampler(roads,(await ex).cross)) : c.sq ? buildSquares(T) : buildRoads(c.list, T, c.ox, c.oz, recordSurface), m = new THREE.Mesh(packRoad(d), roadM); m.position.set(c.ox, 0, c.oz); m.receiveShadow = true; scene.add(m); }
+  for (const r of roads) if (r.k < 3) { delete r.corners; delete r.kerb; } // only needed to draw them
   landmarks(); streamModels(await ex); cables(); traffic();
   hoods = names.search.filter(s => s[4] === 0); const kn = ['Neighbourhood', 'Street']; index = [...PLACES.map(p => ({ a: p[0], b: p[1].split('|')[0] + (p[9]?.entries ? ' · Metro line '+p[9].line : p[9]?.kind || ' · Landmark'), k: norm(p[0] + ' ' + p[1]), w: -1, go: () => goPlace(p) })), ...names.search.map(s => ({ a: s[0], b: [s[1] !== s[0] && s[1], s[4] < 2 ? kn[s[4]] : s[5][0].toUpperCase() + s[5].slice(1)].filter(Boolean).join(' · '), k: norm(s.slice(0, 2).join(' ') + ' ' + (s[4] < 2 ? s[5] : '')), t: s[4], ka: s[1], w: s[4] === 0 ? .2 : s[4] === 1 ? .4 : .5, go: () => { look(s[2], s[3], s[4] === 0 ? 1100 : s[4] === 1 ? 260 : 220); if (s[4] === 2) pin(s[2], s[3]); else pinM.visible = false; } }))];
   for (const r of roads) if (r.id < 65535 && r.k < 5) for (let i = Math.min(6, r.m >> 1); i < r.m; i += 24) streets.push([names.names[r.id][0], r.c[i * 3], r.c[i * 3 + 1], r.c[i * 3 + 2]]);

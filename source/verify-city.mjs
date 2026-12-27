@@ -21,6 +21,9 @@ const {branches,replaced:bankShells}=await import('../site/data/banks.js');
 const {buildBanks,bankPlaces,bankWalls,bankList}=await import('../site/banks.js');
 const {attributes} = await import('../site/data/mapped.js');
 const {passages,passageLinks} = await import('../site/data/passages.js');
+const {oneways}=await import('../site/data/oneways.js');
+const {replaced:oldInterchange,carriageways}=await import('../site/data/heroes.js');
+const {inCutting}=await import('../site/heroes.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
 const terrain = await unpack(read('terrain.txt'));
@@ -74,7 +77,27 @@ assert.equal(replacements.size,swaps.length);
 assert.equal(count,meta.buildings);
 assert.equal(matches,Object.values(attributes).reduce((n,a)=>n+Object.keys(a).length,0));
 const roads=readRoads(await unpack(read('roads.txt')));
-assert.equal(roads.length,meta.roads+links.length+passageLinks.length);
+const divided=oneways.reduce((n,r)=>n+r.length-2,0);
+assert.equal(roads.length,meta.roads+divided-oldInterchange.length+carriageways.length+links.length+passageLinks.length);
+// Heroes' Square: every carriageway runs on from another or ends at a street, nothing crosses the open
+// cuttings, the street above a tunnel hides its roof, and decks clear the traffic below.
+{
+  const own=roads.filter(r=>r.surveyed), at=(r,i)=>[r.c[i*3],r.c[i*3+1],r.c[i*3+2]];
+  assert.equal(own.length,carriageways.length);
+  for(const r of own) {
+    for(const i of [0,r.m-1]) { const [x,,z]=at(r,i); assert(roads.some(o=>o!==r && o.k<2 && Array.from({length:o.m},(_,j)=>Math.hypot(o.c[j*3]-x,o.c[j*3+2]-z)-Math.max(4.5,o.wv[j]/16+.5)).some(d=>d<0)),'A carriageway ends alone at '+[x,z]); }
+    for(let i=0;i<r.m;i++) {
+      const [x,y,z]=at(r,i);
+      if(r.br[i]===3) assert(T.at(x,z)-y>6,'Tunnel roof above the ground at '+[x,z]);
+      if(r.br[i]!==1 || y-T.at(x,z)<4.8) continue;
+      for(const o of own) for(let j=1;j<o.m;j++) if(!o.br[j] && !o.br[j-1]) { const [X,,Z]=at(o,j); if(Math.hypot(X-x,Z-z)<4) assert(y-T.at(X,Z)>4.3,'Low deck at '+[x,z]); }
+    }
+  }
+  for(const r of roads) if(r.k<5) for(let i=1;i<r.m;i++) if(!r.br[i] && !r.br[i-1]) for(let t=0;t<=1;t+=.1) {
+    const [x,z]=[0,2].map(k=>r.c[i*3-3+k]*(1-t)+r.c[i*3+k]*t);
+    assert(!inCutting(x,z) || r.surveyed && [r.br[i-2],r.br[i+1]].includes(2),'A road crosses an open cutting at '+[x,z]);
+  }
+}
 // Every street that runs through a building keeps a full opening over its middle.
 for(const r of roads) if(r.passage) for(let i=0;i<=20;i++) {
   const n=(r.m-1)*3, x=r.c[0]+(r.c[n]-r.c[0])*i/20, z=r.c[2]+(r.c[n+2]-r.c[2])*i/20;
