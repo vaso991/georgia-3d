@@ -341,7 +341,11 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   // Branches added from Google Maps keep the listed point in their ID; the front stays close to it.
   const added=[...markets,...pharmacies,...supermarkets].filter(r=>r[10][0]==='g');
   assert.equal(added.length,283);
-  for(const r of added) { const [X,Z]=r[10].slice(1).split('_').map(Number); assert(Math.hypot(r[1]-X,r[2]-Z)<30,r[10]); }
+  // 2 Nabiji branches from the chain's own list do the same.
+  const listed=markets.filter(r=>r[10][0]==='c');
+  assert.equal(listed.length,72);
+  assert(listed.every(r=>r[0]===1));
+  for(const r of [...added,...listed]) { const [X,Z]=r[10].slice(1).split('_').map(Number); assert(Math.hypot(r[1]-X,r[2]-Z)<30,r[10]); }
   for(const [i,[,x,z,a,w,h,d,side,,,id]] of supermarkets.entries()) {
     assert(w>2 && h>2 && d>=5 && Math.abs(side)<1,id);
     assert(marketWall(x+.2*Math.sin(a),z+.2*Math.cos(a)),id);
