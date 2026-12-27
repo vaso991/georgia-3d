@@ -70,6 +70,10 @@ The ridge walk connects **Mother of Georgia** to **Narikala Cable Car Station**.
 
 To save memory, the viewer builds shop, bank and petrol station fronts, garden walls, footpaths and trees only around the camera and drops them again when it moves away (`stream` in `site/app.js`). Buildings, streets and the larger landmarks always stay. `site/pack.js` stores the shapes compactly, and the page keeps no second copy once the graphics card has them. A new builder with many small fronts can join the `streamed` list in `site/landmarks.js`.
 
+Streets that run through a building go through a real opening: 582 gateways and archways, plus 107 entrances where a tunnel road goes down under a building. `source/passages.py` (NumPy and Shapely 2) pairs the loose road ends, rejoins the streets, cuts the walls and writes `site/data/passages.js`; `passageWalls` in `site/geo.js` draws the sides, ceilings and arches. Openings measured from street photographs are listed in `SEEN` in the script. The others use a standard height for the kind of road, and shallow arches on low buildings in the old centre. Underpasses below other streets still end in a dark mouth.
+
+`source/roads-tidy.py` (run it after `passages.py`) looks for drawing faults in the packed streets and writes `site/data/roadfixes.js`: bends drawn as one sharp corner are rounded where no building stands in the way, sudden width changes become gradual, and ends that stop just short of a street are joined to it. `kerbs` in `site/geo.js` ends kerbs and lane lines where another carriageway joins. The city has no traffic lights or road signs yet. `research/roads` holds the full street review.
+
 The GLB model for Blender and other 3D programs is a separate download, `Tbilisi city model.zip`.
 
 ## Checking the packed city

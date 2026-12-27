@@ -1,5 +1,6 @@
 """Run from the project root with Node 22+, NumPy and Shapely 2 installed."""
 import json
+import multiprocessing
 from pathlib import Path
 import subprocess
 import tempfile
@@ -58,6 +59,10 @@ def check_landmarks(batch, triangles, index, faces, hits):
             hits.add(tuple(np.round(point[[0, 2]], 1).tolist()))
 
 
+def check_part_call(part):
+    return check_part(part)  # defined below, before the processes are started
+
+
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["node", str(Path(__file__).with_name("verify-city.mjs")), tmp], check=True)
     buildings = json.loads((Path(tmp) / "footprints.json").read_text())
@@ -71,25 +76,34 @@ with tempfile.TemporaryDirectory() as tmp:
     tree = shp.STRtree(footprints)
     faces = np.fromfile(Path(tmp) / "landmarks.bin", dtype="=f4").reshape(-1, 3, 3)
     index = shp.STRtree(shp.convex_hull(shp.multipoints(faces[:, :, [0, 2]])))
-    hits = set()
-    area = np.zeros((3, len(buildings)))
-    # Match the original audit's 2.5 m passage clearance and 30 cm height tolerance.
-    with open(Path(tmp) / "surfaces.bin", "rb") as f:
-        while True:
-            batch = np.fromfile(f, dtype="=f4", count=600000).reshape(-1, 10)
-            if not len(batch):
-                break
+    surfaces = Path(tmp) / "surfaces.bin"
+
+    def check_part(part):
+        """Every third block of road triangles, so that three processes share the work."""
+        hits, area = set(), np.zeros((3, len(buildings)))
+        for start in range(part * 200000, surfaces.stat().st_size // 40, 600000):
+            batch = np.fromfile(surfaces, dtype="=f4", count=2000000, offset=start * 40).reshape(-1, 10)
             tri = shp.polygons(batch[:, [0, 2, 3, 5, 6, 8]].reshape(-1, 3, 2))
             check_landmarks(batch, tri, index, faces, hits)
             a, b = tree.query(tri, predicate="intersects")
+            # Match the original audit's 2.5 m passage clearance and 30 cm height tolerance.
             mask = (top[b] > batch[a][:, [1, 4, 7]].mean(1) - .3) & (base[b] < 2.5)
             a, b = a[mask], b[mask]
             overlap = shp.area(shp.intersection(tri[a], footprints[b]))
             np.add.at(area, (np.maximum(0, batch[a, 9].astype(int) - 3), b), overlap)
+        return hits, area
+
+    with multiprocessing.get_context("fork").Pool(3) as pool:
+        parts = pool.map(check_part_call, range(3))
+    hits = set().union(*(h for h, _ in parts))
+    area = sum(a for _, a in parts)
     for key, values in zip(["Car roads", "Paths", "Rail"], area):
         print(key, "buildings over 0.001 square metres:", np.count_nonzero(values > .001))
+        for j in np.argsort(-values)[:8]:
+            if values[j] > .001:
+                print("  ", np.round(footprints[j].centroid.coords[0], 1).tolist(), round(float(values[j]), 3))
     print("Landmark obstructions on car roads:", len(hits))
     if hits:
-        print("Sample (x, z) positions:", sorted(hits)[:10])
+        print("Sample (x, z) positions:", sorted({(round(x), round(z)) for x, z in hits})[:20])
     if hits or np.any(area > .001):
         raise SystemExit("Check the street and building geometry.")

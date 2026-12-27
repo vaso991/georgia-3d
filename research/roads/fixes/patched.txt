@@ -1,0 +1,21 @@
+{ steep: 53019, bridges: 1405, maxGap: 0.12832353304975186 }
+{
+  buildings: 198239,
+  roads: 57003,
+  mappedStyles: 1378,
+  landmarkTriangles: 2289325
+}
+Car roads buildings over 0.001 square metres: 6
+   [-1580.2, 4422.9] 3.291
+   [-1173.4, 2772.5] 3.189
+   [-2217.9, 1552.2] 3.141
+   [-5848.4, 1920.8] 2.85
+   [-3540.5, 2380.3] 0.796
+   [103.6, 4276.2] 0.027
+Paths buildings over 0.001 square metres: 2
+   [-2410.2, 620.0] 1.682
+   [-4118.7, 2646.4] 0.097
+Rail buildings over 0.001 square metres: 0
+Landmark obstructions on car roads: 23
+Sample (x, z) positions: [(-6118, 471), (-6118, 472), (-2138, 2364), (-2136, 2368), (-2135, 2369), (-2134, 2372), (-2133, 2374), (-2132, 2376), (-2131, 2376), (-2131, 2377)]
+Check the street and building geometry.

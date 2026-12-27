@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { grassPatch } from './grass.js';
 import { carShape, fitCar, recordSurface, crossingSampler, seatCar } from './vehicles.js';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { unpack, Terrain, readChunks, buildChunk, readRoads, buildRoads, buildSquares, buildFlat, buildUpright, uprightCells, roadCells, inside } from './geo.js';
+import { unpack, Terrain, readChunks, buildChunk, readRoads, buildRoads, buildSquares, buildFlat, buildUpright, uprightCells, roadCells, inside, inPassage } from './geo.js';
 import { onCard, packLandmark, landmarkCells, packRoad } from './pack.js';
 import { buildLandmarks, shopCells, buildShops, HIDE, PLACES, CLEAR } from './landmarks.js';
 import { visitorFloor, interiorViews, roomWall } from './places.js';
@@ -262,7 +262,7 @@ const cellOf = (x, z) => grid.get(Math.floor((x - meta.x0) / meta.chunk) + ',' +
 function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]]) { const c = cellOf(x + a, z + b); if (!c) continue; const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const b of c.b) if (X > b.box[0] && X < b.box[2] && Z > b.box[1] && Z < b.box[3] && inside(b.rings[0], X, Z) && !b.rings.slice(1).some(r => inside(r, X, Z))) return b; } return null; }
 const hidden = b => HIDE.some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
   if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25) return true;
-  if(roomWall(x,z) || metroWall(x,z) || fuelWall(x,z)) return true; const b = buildingAt(x, z); return b && b.mh < 2.5 && !hidden(b); };
+  if(roomWall(x,z) || metroWall(x,z) || fuelWall(x,z)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
 
 // ---------- names ----------
 const pool = [...Array(small ? 22 : 42)].map(() => { const s = document.createElement('span'); s.hidden = true; $('labels').append(s); return s; }); let labelsOn = true, hoods = [], streets = [];
@@ -361,7 +361,8 @@ const mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMater
 const pinM = new THREE.Mesh(new THREE.ConeGeometry(4, 14, 12).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xd8264f })); pinM.visible = false; scene.add(pinM);
 function pin(x, z) { const b = buildingAt(x, z); pinM.position.set(x, T.at(x, z) + (b ? b.h : 0) + 12, z); pinM.visible = true; if (b) show(b, cellOf(b.cx, b.cz)); }
 function show(b, c) {
-  const p = [], bot = b.mh > 0 ? b.gd + b.mh : b.lo, top = Math.max(b.gd + b.h, b.lo + 2.2) + .4; for (const r of b.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const a = [c.ox + r[j] / 10, c.oz + r[j + 1] / 10], d = [c.ox + r[i] / 10, c.oz + r[i + 1] / 10]; p.push(a[0], bot, a[1], d[0], bot, d[1], d[0], top, d[1], a[0], bot, a[1], d[0], top, d[1], a[0], top, a[1]); }
+  const p = [], bot = b.open ? Math.max(...b.open.span.map(s => s[4])) / 10 : b.mh > 0 ? b.gd + b.mh : b.lo, top = Math.max(b.gd + b.h, b.lo + 2.2) + .4; if (b.open) for (const g of b.open.low) for (let i = 0; i < g.length; i += 3) { const j = (i + 3) % g.length, a = [c.ox + g[i] / 10, c.oz + g[i + 1] / 10], d = [c.ox + g[j] / 10, c.oz + g[j + 1] / 10]; p.push(a[0], b.lo, a[1], d[0], b.lo, d[1], d[0], bot, d[1], a[0], b.lo, a[1], d[0], bot, d[1], a[0], bot, a[1]); }
+  for (const r of b.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const a = [c.ox + r[j] / 10, c.oz + r[j + 1] / 10], d = [c.ox + r[i] / 10, c.oz + r[i + 1] / 10]; p.push(a[0], bot, a[1], d[0], bot, d[1], d[0], top, d[1], a[0], bot, a[1], d[0], top, d[1], a[0], top, a[1]); }
   mark.geometry.dispose(); mark.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); mark.visible = true;
   let ad = null, bd = 1e9; for (const a of names.addr.a) { const d = (a[0] - b.cx) ** 2 + (a[1] - b.cz) ** 2; if (d < bd && (d < 100 || inside(b.rings[0], (a[0] - c.ox) * 10, (a[1] - c.oz) * 10))) { bd = d; ad = a; } }
   let nm = null; bd = 30 * 30; for (const s of names.search) if (s[4] === 2 && inside(b.rings[0], (s[2] - c.ox) * 10, (s[3] - c.oz) * 10)) { nm = s; break; }
@@ -380,7 +381,7 @@ function pick3(o, d) {
       const roof = (hi - o.y) / d.y; if (d.y < 0 && roof > 0 && roof < best && inside(b.rings[0], x + u * roof, z + w * roof) && !b.rings.slice(1).some(g => inside(g, x + u * roof, z + w * roof))) { best = roof; hit = [b, c]; }
       for (const g of b.rings) for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) {
         const ex = g[i] - g[j], ez = g[i + 1] - g[j + 1], k = u * ez - w * ex; if (!k) continue; const px = g[j] - x, pz = g[j + 1] - z, s = (px * ez - pz * ex) / k, e = (px * w - pz * u) / k, y = o.y + d.y * s;
-        if (s > 0 && s < best && e >= 0 && e <= 1 && y >= lo && y <= hi) { best = s; hit = [b, c]; }
+        if (s > 0 && s < best && e >= 0 && e <= 1 && y >= lo && y <= hi && !(b.open && b.open.span.some(t => y < t[4] / 10 && Math.abs((x + u * s - t[0]) * Math.sin(t[2] / 1000) - (z + w * s - t[1]) * Math.cos(t[2] / 1000)) < t[3]))) { best = s; hit = [b, c]; }
       }
     }
   }
@@ -439,7 +440,6 @@ function move(dt, t) {
       const dx=(r.c[a+3]-r.c[a])/l, dz=(r.c[a+5]-r.c[a+2])/l;
       const width=(r.wv[i]*(1-f)+r.wv[i+1]*f)/8;
       const offset=r.one ? u.lane*Math.max(0,Math.min(1.75,width/2-2.5)) : dir*Math.min(1.47,width*.21);
-      const x=r.c[a]+dx*f*l-dz*offset, z=r.c[a+2]+dz*f*l+dx*offset;
       // Blend the heading for one wheelbase either side of a corner.
       const adj=f<.5 ? a-3 : a+3;
       const blend=Math.max(0,.5-Math.min(f,1-f)*l/5.4);
@@ -450,6 +450,9 @@ function move(dt, t) {
         hz+=(vz/len-hz)*blend;
       }
       const norm=dir/(Math.hypot(hx,hz)||1);
+      // Use the same blended normal on both sides of each vertex.
+      const lateral=offset*Math.abs(norm);
+      const x=r.c[a]+dx*f*l-hz*lateral, z=r.c[a+2]+dz*f*l+hx*lateral;
       if(!fitCar(mm,r,i,x,z,norm*hx,norm*hz) && !fitCar(mm,r,i,r.c[a]+dx*f*l,r.c[a+2]+dz*f*l,dir*dx,dir*dz))
         mm.makeScale(0,0,0);
       cars.setMatrixAt(n,mm);

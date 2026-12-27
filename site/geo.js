@@ -10,6 +10,8 @@ import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
+import { passages, passageLinks, passageWidths } from './data/passages.js';
+import { corners, tapers, joins } from './data/roadfixes.js';
 import { ShapeUtils, Vector2 } from 'three';
 
 const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards];
@@ -156,12 +158,12 @@ const SHEDS = [[186,190,192],[170,178,184],[196,188,176],[158,166,160]];
 export const OLD = [[-1150, 4250, 900], [-1700, 4100, 600], [-900, 3200, 750], [-1900, 2400, 800], [-2300, 3000, 500]];
 export const inOld = (x, z) => OLD.some(o => (x - o[0]) ** 2 + (z - o[1]) ** 2 < o[2] ** 2);
 
-export function readChunks(buf, meta) {
+export function readChunks(buf, meta, open = true) {
   const dv = new DataView(buf), out = []; let p = 0;
   while (p < buf.byteLength) {
     const ci = dv.getUint8(p), cj = dv.getUint8(p + 1), n = dv.getUint32(p + 2, true); p += 6;
     const c = { ci, cj, ox: meta.x0 + ci * meta.chunk + 500, oz: meta.z0 + cj * meta.chunk + 500, b: [] };
-    const mapped = attributes[ci + "," + cj];
+    const mapped = attributes[ci + "," + cj], cut = open && passages[ci + "," + cj];
     for (let q = 0; q < n; q++) {
       const b = { e: dv.getUint8(p), lo: dv.getInt16(p + 2, true) / 10, gd: dv.getInt16(p + 4, true) / 10, h: dv.getUint16(p + 6, true) / 10, mh: dv.getUint16(p + 8, true) / 10, rings: [] };
       const nr = dv.getUint8(p + 1); p += 10;
@@ -170,10 +172,13 @@ export function readChunks(buf, meta) {
         for (let i = 0; i < m; i++, p += 4) { x += dv.getInt16(p, true); z += dv.getInt16(p + 2, true); a[i * 2] = x; a[i * 2 + 1] = z; }
         b.rings.push(a);
       }
+      b.corners = b.rings[0].length;
+      if (cut?.[q]?.[2]) b.rings = cut[q][2].map(r => Int16Array.from(r));
       const o = b.rings[0]; let A = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) { A += o[j] * o[i + 1] - o[i] * o[j + 1]; x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
       b.area = Math.abs(A) / 200; b.sgn = Math.sign(A); b.box = [x0, z0, x1, z1]; b.cx = c.ox + (x0 + x1) / 20; b.cz = c.oz + (z0 + z1) / 20;
       if (mapped?.[q]) Object.assign(b, mapped[q]);
+      if (cut?.[q]) b.open = { low: cut[q][0], span: cut[q][1] };
       c.b.push(b);
     }
     out.push(c);
@@ -212,6 +217,72 @@ function overShop(x,z,half,ground) {
   }
   return 0;
 }
+// ---- openings where a street runs through a building
+const crown = ([, , , , top], eave) => Math.min(top / 10, eave - .3);
+// Height where the ordinary wall begins: just over the opening, or the next floor line so that no window is cut.
+function passageTop(b, floor, eave) {
+  const y = Math.max(...b.open.span.map(s => crown(s, eave))) + .12, n = (y - b.gd) / floor, part = n - Math.floor(n);
+  return Math.min(part < .2 || part > .84 ? y : b.gd + Math.ceil(n) * floor, eave - .1);
+}
+// Extra height that keeps a balcony of the given half length clear of an opening below it.
+function overPassage(b, x, z, half, floor) {
+  let up = 0;
+  for (const [X, Z, a, w, top, , ring] of b.open?.span ?? []) {
+    const s = Math.sin(a / 1000), c = Math.cos(a / 1000);
+    if (Math.abs((x - X) * s - (z - Z) * c) > w + half + 2) continue;
+    let near = 1e9;
+    for (let i = 0; i < ring.length; i += 3) near = Math.min(near, Math.hypot(ring[i] - x, ring[i + 1] - z));
+    if (near < w * 2 + half + 15) up = Math.max(up, Math.ceil((top / 10 + .2 - b.gd - 3) / floor) * floor);
+  }
+  return up;
+}
+function passageWalls(b, { v, nv, X, col, t, H, seed, roof, bottom, Y, along, lite }) {
+  const inner = col.map(c => c * .74 | 0), trim = col.map(c => Math.min(255, c * 1.1 + 12 | 0));
+  const quad = (p, q, y0, y1, y2, y3, paint, type, k = 4) => { // p y0..y1, q y2..y3
+    const f = v(p[0], y0, p[1], paint, type, along(y0), H, seed, k); v(p[0], y1, p[1], paint, type, along(y1), H, seed, k);
+    v(q[0], y2, q[1], paint, type, along(y2), H, seed, k); v(q[0], y3, q[1], paint, type, along(y3), H, seed, k);
+    X.push(f, f + 1, f + 2, f + 1, f + 3, f + 2);
+  };
+  for (const ring of b.open.low) for (let i = 0; i < ring.length; i += 3) {
+    const j = (i + 3) % ring.length, own = ring[i + 2];
+    quad([ring[i], ring[i + 1]], [ring[j], ring[j + 1]], bottom, Y, bottom, Y, own ? col : inner, own ? t : 9, own ? roof : 4);
+  }
+  for (const span of b.open.span) {
+    const [cx, cz, angle, half, , arch, ring] = span, s = Math.sin(angle / 1000), c = Math.cos(angle / 1000), n = ring.length / 3, top = Math.min(span[4] / 10, Y - .1);
+    const rise = arch === 1 ? Math.min(half / 10, top - b.gd - 1.2) : arch === 2 ? Math.min(half * .035, .8) : 0, steps = rise ? lite ? 6 : 16 : 1;
+    // Position across the opening, -1 to 1, and the height of the ceiling there.
+    const u = p => ((p[0] - cx) * s - (p[1] - cz) * c) / half, at = k => top - rise * (1 - Math.sqrt(Math.max(0, 1 - k * k)));
+    const stops = Array.from({ length: steps + 1 }, (_, k) => -Math.cos(Math.PI * k / steps)), P = Array.from({ length: n }, (_, i) => [ring[i * 3], ring[i * 3 + 1]]);
+    for (let i = 0; i < n; i++) if (ring[i * 3 + 2]) { // the wall over the opening
+      const p = P[i], q = P[(i + 1) % n], up = u(p), uq = u(q), on = k => { const f = (k - up) / (uq - up); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; };
+      if (Math.abs(uq - up) < .03) continue;
+      const lo = Math.max(-1, Math.min(up, uq)), hi = Math.min(1, Math.max(up, uq)), l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (q[1] - p[1]) / l * 1.4, nz = (p[0] - q[0]) / l * 1.4;
+      for (let k = 0; k < steps; k++) {
+        const e = Math.max(lo, stops[k]), g = Math.min(hi, stops[k + 1]);
+        if (g - e < 1e-4) continue;
+        quad(on(e), on(g), at(e), Y, at(g), Y, col, 9);
+        if (arch !== 1 || lite) continue;
+        const wide = 1 + (half > 20 ? 5 : 3.2) / half, f = nv(); // stone surround
+        for (const [t, r] of [[e, 1], [e, wide], [g, 1], [g, wide]]) { const w = on(t * r), y = top - rise + (at(t) - top + rise) * r; v(w[0] + nx, y, w[1] + nz, trim, 9, 5, H, seed, 4); }
+        X.push(f, f + 1, f + 2, f + 1, f + 3, f + 2);
+      }
+    }
+    for (let k = 0; k < steps; k++) { // ceiling, in strips along the road when it is vaulted
+      let part = P;
+      if (rise) for (const [m, sign] of [[stops[k], 1], [stops[k + 1], -1]]) part = part.flatMap((p, i) => {
+        const o = part[(i + part.length - 1) % part.length], d = (u(p) - m) * sign, e = (u(o) - m) * sign, out = [];
+        if (d >= 0 !== e >= 0) { const f = d / (d - e); out.push([p[0] + (o[0] - p[0]) * f, p[1] + (o[1] - p[1]) * f]); }
+        if (d >= 0) out.push(p);
+        return out;
+      });
+      if (part.length < 3) continue;
+      let tri = []; try { tri = ShapeUtils.triangulateShape(part.map(p => new Vector2(...p)), []); } catch (e) { /* no ceiling */ }
+      const type = Math.abs(at(stops[k + 1]) - at(stops[k])) > (stops[k + 1] - stops[k]) * half * .4 ? 9 : 7, f = nv();
+      for (const p of part) v(p[0], at(Math.max(-1, Math.min(1, u(p)))), p[1], inner, type, 5, H, seed, 4);
+      for (const [i, j, m] of tri) X.push(f + i, f + j, f + m);
+    }
+  }
+}
 // type: 0 house, 1 housing block, 2 tower, 3 big shed, 4 small shed, 5 old-town house, 6 church, 7 balcony stack, 8 timber gallery, 9 plain
 // roof: 0 clay tile, 1 light metal, 2 dark red metal, 3 tower, 4 bitumen, 5 church, 6 bright red, 7 blue or green, 8 weathered
 export function buildChunk(c, skip, churches, lite) {
@@ -223,7 +294,7 @@ export function buildChunk(c, skip, churches, lite) {
   const box = (x, z, tx, tz, hl, hd, y0, y1, gd, col, t, seed) => { const ox = cx, oz = cz; cx = x | 0; cz = z | 0; const f = nv; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const y of [y0, y1]) v(x + tx * hl * a - tz * hd * b, y, z + tz * hl * a + tx * hd * b, col, t, y - gd, y1 - gd, seed, 4); for (let e = 0; e < 4; e++) { const p = f + e * 2, q = f + (e + 1) % 4 * 2; X.push(p, p + 1, q, q, p + 1, q + 1); } X.push(f + 1, f + 5, f + 3, f + 1, f + 7, f + 5, f, f + 2, f + 4, f, f + 4, f + 6); cx = ox; cz = oz; };
   for (const b of c.b) {
     start.push(nv); if (skip(b)) continue; cx = (b.box[0] + b.box[2]) >> 1; cz = (b.box[1] + b.box[3]) >> 1;
-    let s = Math.abs(Math.imul(b.box[0] * 73 + b.box[1] * 31 + b.rings[0].length + c.ci * 911, 2654435761) ^ c.cj * 7919) >>> 0; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; rnd();
+    let s = Math.abs(Math.imul(b.box[0] * 73 + b.box[1] * 31 + b.corners + c.ci * 911, 2654435761) ^ c.cj * 7919) >>> 0; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; rnd();
     const old = inOld(b.cx, b.cz), central = Math.hypot(b.cx + 1700, b.cz - 3200) < 2300, ch = churches && churches.find(q => Math.abs(q[0] - b.cx) < 60 && Math.abs(q[1] - b.cz) < 60 && inside(b.rings[0], (q[0] - c.ox) * 10, (q[1] - c.oz) * 10) && b.area < 1500 && b.h < 30);
     const t = ch ? 6 : b.area < 45 ? 4 : b.h >= 38 ? 2 : b.h < 14 && b.area > 1400 && !central ? 3 : b.h >= 14 && !(old && b.h < 19) && !(central && b.h < 30) ? 1 : old || central ? 5 : 0;
     // A pitched eave would cut across the sign of a low shop building.
@@ -235,12 +306,15 @@ export function buildChunk(c, skip, churches, lite) {
     if (hip) { e0 = L4(0) + L4(2) >= L4(1) + L4(3) ? 0 : 1; rise = Math.min(2.8, Math.min(L4(1 - e0), L4(3 - e0)) / 10 * (t === 4 ? .12 : t === 3 ? .1 : .21)); }
     else if (pitched && n < 24 && b.area > 30) for (const d of [.2, .13, .08]) { const w = Math.min(32, Math.sqrt(b.area) * 10 * d); inn = offset(o, sg, -w); if (inn) { rise = w / 10 * .38; break; } }
     const slope = hip || inn, eave = slope ? top - rise * .6 : top;
+    // Above an opening the outer walls start at Y; passageWalls draws everything below it.
+    const Y = b.open ? passageTop(b, t === 1 || t === 2 ? 3 : 3.3, eave) : bottom, along = y => (y - bottom) / (eave - bottom) * (eave - b.gd);
+    if (b.open) passageWalls(b, { v, nv: () => nv, X, col, t, H, seed, roof, bottom, Y, along, lite });
+    const f = nv;
     for (const r of b.rings) {
       const m = r.length / 2, f = nv, flip = sg < 0;
-      for (let i = 0; i < m; i++) { v(r[i * 2], bottom, r[i * 2 + 1], col, t, 0, H, seed, roof); v(r[i * 2], eave, r[i * 2 + 1], col, t, eave - b.gd, H, seed, roof); }
+      for (let i = 0; i < m; i++) { v(r[i * 2], Y, r[i * 2 + 1], col, t, along(Y), H, seed, roof); v(r[i * 2], eave, r[i * 2 + 1], col, t, eave - b.gd, H, seed, roof); }
       for (let i = 0; i < m; i++) { const j = (i + 1) % m, A = f + i * 2, B = f + j * 2; flip ? X.push(A, B, A + 1, A + 1, B, B + 1) : X.push(A, A + 1, B, A + 1, B + 1, B); }
     }
-    const f = start[start.length - 1];
     if (slope) {
       const out = lite || t === 4 ? null : offset(o, sg, t === 5 ? 5.5 : 4), er = out || o, g = nv, ey = eave - (out ? .1 : 0); // eaves
       if (out) { for (let i = 0; i < n; i++) v(er[i * 2], ey, er[i * 2 + 1], col, t, H, H, seed, roof); for (let i = 0; i < n; i++) { const j = (i + 1) % n; X.push(f + i * 2 + 1, g + i, f + j * 2 + 1, f + j * 2 + 1, g + i, g + j); } }
@@ -268,14 +342,14 @@ export function buildChunk(c, skip, churches, lite) {
         const z=(j+1)%n, dx=o[z*2]-o[j*2], dz=o[z*2+1]-o[j*2+1], l=Math.hypot(dx,dz);
         if(l<50) continue;
         const x=o[j*2]+dx/2, y=o[j*2+1]+dz/2;
-        for(const [h,d] of [[eave-.5,4],[eave-.92,2],[b.gd+3.21,2.6]])
+        for(const [h,d] of [[eave-.5,4],[eave-.92,2],...(b.open ? [] : [[b.gd+3.21,2.6]])])
           box(x,y,dx/l,dz/l,l/2+1,d,h,h+.22,b.gd,trim,9,seed);
       }
     }
     if (!lite && one && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
       const j = (i + 1) % n, dx = o[j * 2] - o[i * 2], dz = o[j * 2 + 1] - o[i * 2 + 1], l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = tz * sg, nz = -tx * sg;
-      if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp, x = o[i * 2] + tx * u + nx * 5.5, z = o[i * 2 + 1] + tz * u + nz * 5.5, y0 = b.gd + 3 + overShop(c.ox + x / 10, c.oz + z / 10, 1.6, b.gd), y1 = Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3); if (y1 - y0 > 2) box(x, z, tx, tz, 15.5, 5.6, y0, y1, b.gd, col, 7, seed); } }
-      else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); const y0 = b.gd + 3.15 + overShop(c.ox + (o[i * 2] + dx / 2) / 10, c.oz + (o[i * 2 + 1] + dz / 2) / 10, hl / 10, b.gd) * 1.1; if (y1 - Math.max(y0, b.gd + 3) > 1.8) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, y0, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
+      if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp, x = o[i * 2] + tx * u + nx * 5.5, z = o[i * 2 + 1] + tz * u + nz * 5.5, y0 = b.gd + 3 + Math.max(overShop(c.ox + x / 10, c.oz + z / 10, 1.6, b.gd), overPassage(b, x, z, 16, 3)), y1 = Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3); if (y1 - y0 > 2) box(x, z, tx, tz, 15.5, 5.6, y0, y1, b.gd, col, 7, seed); } }
+      else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); const y0 = b.gd + 3.15 + Math.max(overShop(c.ox + (o[i * 2] + dx / 2) / 10, c.oz + (o[i * 2 + 1] + dz / 2) / 10, hl / 10, b.gd) * 1.1, overPassage(b, o[i * 2] + dx / 2, o[i * 2 + 1] + dz / 2, hl, 3.3)); if (y1 - Math.max(y0, b.gd + 3) > 1.8) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, y0, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
     }
     if (ch) { // drum and cone, the outline every Georgian church shares
       const R = Math.min(4.5, Math.max(1.6, Math.sqrt(b.area) * .16)), x = cx, z = cz, n = 10, y1 = top + R * 2, y2 = y1 + R * 2.1, g = nv;
@@ -287,7 +361,7 @@ export function buildChunk(c, skip, churches, lite) {
   return { pos: new Int16Array(P), col: new Uint8Array(C), inf: new Uint16Array(I), ctr: new Int16Array(O), idx: nv > 65535 ? new Uint32Array(X) : new Uint16Array(X), start };
 }
 
-export function readRoads(buf) {
+export function readRoads(buf, open = true) {
   const dv = new DataView(buf), n = dv.getUint32(0, true), out = []; let p = 4;
   for (let q = 0; q < n; q++) {
     const k = dv.getUint8(p), w = dv.getUint8(p + 1) / 8, f = dv.getUint8(p + 2), id = dv.getUint16(p + 3, true), m = dv.getUint16(p + 5, true); p += 7;
@@ -308,8 +382,103 @@ export function readRoads(buf) {
     out.push({osm,k,w,m,c,s,wv:new Uint8Array(m).fill(w*8),br:new Uint8Array(m),
       pier:new Uint8Array(m),one:0,t0:0,t1:0,id:65535});
   }
+  if(open) joinPassages(out);
+  if(open && open!=='rough') { tidyRoads(out); kerbs(out); }
   return out;
 }
+
+// The network stops at both ends of every tunnel. Where that is a gateway through a building,
+// the road carries on at street level and its ends are no longer dark.
+function joinPassages(roads) {
+  for(const [i,...widths] of passageWidths) for(const [p,w] of widths) roads[i].wv[p]=w;
+  const end=id=>{
+    const r=roads[id>>1], a=id&1 ? r.m-1 : 0;
+    if(id&1) r.t1=0; else r.t0=0;
+    return {r,x:r.c[a*3],y:r.c[a*3+1],z:r.c[a*3+2],w:r.wv[a]};
+  };
+  for(const [from,to,width,k,X,Z] of passageLinks) {
+    const a=end(from), b=to<0 ? {x:X,y:a.y,z:Z,w:width} : end(to), l=Math.hypot(b.x-a.x,b.z-a.z);
+    if(a.r.one && !(from&1)) [a.x,b.x,a.y,b.y,a.z,b.z]=[b.x,a.x,b.y,a.y,b.z,a.z]; // one-way traffic enters here
+    const wide=k<3 ? [a.w,width,width,b.w] : [a.w,b.w].map(w=>Math.min(w,width)), m=wide.length, t=m>2 ? [0,1/3,2/3,1] : [0,1];
+    roads.push({k,w:Math.max(...wide)/8,wv:Uint8Array.from(wide),one:a.r.one,t0:0,t1:0,id:a.r.id,passage:1,m,
+      c:Float32Array.from(t.flatMap(f=>[a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,a.z+(b.z-a.z)*f])),
+      s:Float32Array.from(t,f=>f*l),br:new Uint8Array(m),pier:new Uint8Array(m)});
+  }
+}
+
+// Corrections found by source/roads-tidy.py: ends that stop just short of a street, sudden changes of
+// width, and bends that were drawn as a single corner.
+function tidyRoads(roads) {
+  const measure=r=>{ r.s=new Float32Array(r.m); for(let i=1;i<r.m;i++) r.s[i]=r.s[i-1]+Math.hypot(r.c[i*3]-r.c[i*3-3],r.c[i*3+2]-r.c[i*3-1]); };
+  for(const [i,...widths] of tapers) for(const [p,w] of widths) roads[i].wv[p]=w;
+  const rebuild=(r,points)=>{ // [x,y,z,width,bridge,pier]
+    r.m=points.length; r.c=Float32Array.from(points.flatMap(p=>p.slice(0,3)));
+    r.wv=Uint8Array.from(points,p=>p[3]); r.br=Uint8Array.from(points,p=>p[4]); r.pier=Uint8Array.from(points,p=>p[5]);
+    measure(r);
+  };
+  const list=r=>Array.from({length:r.m},(_,i)=>[r.c[i*3],r.c[i*3+1],r.c[i*3+2],r.wv[i],r.br[i],r.pier[i]]);
+  for(const [i,...bends] of corners) {
+    const r=roads[i], P=list(r), cut=new Map(bends.map(([p,d])=>[p,d/10])), out=[];
+    P.forEach((p,j)=>{
+      const d=cut.get(j);
+      if(d===undefined) return out.push(p);
+      if(!d) return; // repeated point
+      const near=q=>{ const f=d/(Math.hypot(q[0]-p[0],q[2]-p[2])||1); return [0,1,2,3].map(k=>p[k]+(q[k]-p[k])*f); };
+      const a=near(P[j-1]), b=near(P[j+1]), turn=Math.abs(Math.atan2((p[0]-a[0])*(b[2]-p[2])-(p[2]-a[2])*(b[0]-p[0]),(p[0]-a[0])*(b[0]-p[0])+(p[2]-a[2])*(b[2]-p[2])));
+      const n=Math.max(2,Math.min(9,Math.ceil(turn/.2)));
+      for(let k=0;k<=n;k++) { const t=k/n; out.push([0,1,2,3].map(e=>(1-t)**2*a[e]+2*t*(1-t)*p[e]+t*t*b[e]).concat(p[4],k===n>>1 ? p[5] : 0)); }
+    });
+    rebuild(r,out);
+  }
+  for(const [id,x,z] of joins) {
+    const r=roads[id>>1], P=list(r), e=P[id&1 ? r.m-1 : 0], p=[x,e[1],z,e[3],0,0];
+    if(id&1) P.push(p); else P.unshift(p);
+    rebuild(r,P);
+  }
+}
+
+// Kerbs and lane lines stop where another street joins. For both edges of every point this keeps the
+// distance to the nearest other carriageway: below zero is on it.
+function kerbs(roads) {
+  const size=32, cells=new Map(), key=(x,z)=>Math.floor(x/size)*100003+Math.floor(z/size);
+  roads.forEach((r,id)=>{ if(r.k<4) for(let i=1;i<r.m;i++) {
+    const a=i*3-3, x0=Math.min(r.c[a],r.c[a+3])-20, x1=Math.max(r.c[a],r.c[a+3])+20, z0=Math.min(r.c[a+2],r.c[a+5])-20, z1=Math.max(r.c[a+2],r.c[a+5])+20;
+    for(let X=Math.floor(x0/size);X<=Math.floor(x1/size);X++) for(let Z=Math.floor(z0/size);Z<=Math.floor(z1/size);Z++) {
+      const k=X*100003+Z; let list=cells.get(k); if(!list) cells.set(k,list=[]); list.push(id,i);
+    }
+  }});
+  for(const [id,r] of roads.entries()) if(r.k<3) {
+    r.kerb=new Float32Array(r.m*2);
+    for(let i=0;i<r.m;i++) {
+      const a=Math.max(0,i-1)*3, b=Math.min(r.m-1,i+1)*3, l=Math.hypot(r.c[b]-r.c[a],r.c[b+2]-r.c[a+2])||1, dx=(r.c[b]-r.c[a])/l, dz=(r.c[b+2]-r.c[a+2])/l, w=r.wv[i]/16;
+      for(const e of [0,1]) {
+        const x=r.c[i*3]-dz*w*(e*2-1), z=r.c[i*3+2]+dx*w*(e*2-1), list=cells.get(key(x,z))??[]; let best=12;
+        for(let q=0;q<list.length;q+=2) if(list[q]!==id) {
+          const o=roads[list[q]], j=list[q+1]*3, ox=o.c[j-3], oz=o.c[j-1], ex=o.c[j]-ox, ez=o.c[j+2]-oz, n=ex*ex+ez*ez;
+          if(!n || Math.abs(o.c[j+1]-r.c[i*3+1])>1.5) continue;
+          const t=((x-ox)*ex+(z-oz)*ez)/n;
+          if(t<0 && list[q+1]===1 || t>1 && list[q+1]===o.m-1) continue; // past the end of that street
+          const u=Math.max(0,Math.min(1,t));
+          best=Math.min(best,Math.hypot(ox+ex*u-x,oz+ez*u-z)-o.wv[list[q+1]]/16);
+        }
+        r.kerb[i*2+e]=best;
+      }
+    }
+  }
+}
+
+// True inside an opening through the building; decimetres from the chunk centre.
+export const inPassage=(b,x,z)=>!!b.open && b.open.span.some(([X,Z,angle,half,,,ring])=>{
+  const c=Math.cos(angle/1000), s=Math.sin(angle/1000);
+  if(Math.abs((x-X)*s-(z-Z)*c)>half) return false;
+  return [0,2,-2].some(d=>{ // corners are rounded, so allow 20 cm along the road
+    const px=x+c*d, pz=z+s*d;
+    let r=false;
+    for(let i=0,j=ring.length-3;i<ring.length;j=i,i+=3)
+      if((ring[i+1]>pz)!==(ring[j+1]>pz) && px<(ring[j]-ring[i])*(pz-ring[i+1])/(ring[j+1]-ring[i+1])+ring[i]) r=!r;
+    return r;
+  });
+});
 
 // Split only where a straight triangle edge would cut through a hill or
 // float over it. Adjacent faces test the same midpoint and agree on height.
@@ -378,7 +547,7 @@ export function buildRoads(list, T, ox, oz, record) {
         const offset=w*mi+(divided && e<0 ? .18 : 0);
         const x=c[i*3]-dz*offset*e, z=c[i*3+2]+dx*offset*e;
         const g=T.at(x,z), y=r.br[i] ? Math.max(c[i*3+1],g) : g;
-        row.push(v(x,y+lift,z,e,r.k,s,end,W,dk));
+        row.push(v(x,y+lift,z,e,r.k,s,r.kerb ? w*1.1+r.kerb[i*2+(e>0?1:0)] : end,W,dk));
       }
       rows.push(row);
     }

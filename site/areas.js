@@ -369,7 +369,7 @@ function delisiArea(k,T) {
   for(const [i,[x,z,a]] of delisi.entries()) {
     const side=i===0||i===3?-1:1; // Away from the avenue.
     for(let j=0;j<4;j++) stall(k,T,...offset(x,z,a,side*2.6,-5.4+j*2.1),a+PI/2,paints[j],j%2===0);
-    kiosk(k,T,...offset(x,z,a,side*4.6,5.2),a+side*PI/2+PI,[0xc8362f,0x3a8a5c,0xe0a32e,0x2f6fae][i]);
+    kiosk(k,T,...offset(x,z,a,side*4.6,i===1?6.4:5.2),a+side*PI/2+PI,[0xc8362f,0x3a8a5c,0xe0a32e,0x2f6fae][i]);
   }
   for(const [i,p] of [[-6262,481.5],[-6257.5,480.8],[-6253,480.2]].entries()) kiosk(k,T,...p,.1,[0xd9678f,0xe7e4da,0x3a8a5c][i],3.4); // Flower sellers.
   // Hoarding and unfinished foundations behind the northern pavement.

@@ -9,7 +9,7 @@ const resolve = `export function resolve(s,c,next) {
   return s==='three' ? {url:${JSON.stringify(three.href)},shortCircuit:true} : next(s,c);
 }`;
 register('data:text/javascript,'+encodeURIComponent(resolve));
-const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk} = await import('../site/geo.js');
+const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk,inPassage,inside} = await import('../site/geo.js');
 const {buildLandmarks,HIDE,PLACES} = await import('../site/landmarks.js');
 const {metroWall,metroStep,cuts,nearestCuts,buildMetro}=await import('../site/metro.js');
 const {stations,links,replace}=await import('../site/data/metro.js');
@@ -20,6 +20,7 @@ const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
 const {buildBanks,bankPlaces,bankWalls,bankList}=await import('../site/banks.js');
 const {attributes} = await import('../site/data/mapped.js');
+const {passages,passageLinks} = await import('../site/data/passages.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
 const terrain = await unpack(read('terrain.txt'));
@@ -28,7 +29,8 @@ const T = new Terrain(meta,terrain);
 const output = process.argv[2];
 const hidden = b => HIDE.some(([x,z,r]) => Math.hypot(b.cx-x,b.cz-z)<r);
 const buildings = [];
-let count=0, matches=0;
+let count=0, matches=0, opened=0;
+const openings=[];
 const {groceryReplacements}=await import('../site/data/grocers.js');
 const replacements=new Set(), swaps=[...groceryReplacements,...replace,...[...replaced,...venueShells,...bankShells].map(p=>[...p,.12])];
 for(const [i,n] of meta.files.entries()){
@@ -43,8 +45,23 @@ for(const [i,n] of meta.files.entries()){
           replacements.add(spot);
         }
       }
-      if(output && !hidden(b)) buildings.push([b.gd+b.h,b.mh,...b.rings.map(r =>
-        Array.from(r,(v,j) => (j%2?c.oz:c.ox)+v/10))]);
+      const place=r => Array.from(r,(v,j) => (j%2?c.oz:c.ox)+v/10);
+      if(b.open) {
+        opened++; openings.push([c,b]);
+        assert(!hidden(b) && b.mh<2.5 && b.open.span.length);
+        // Below an opening only the walls beside it stand on the ground.
+        const corners=r=>r.filter((_,j)=>j%3<2);
+        if(output) {
+          const raised=b.open.span.reduce((low,s)=>Math.min(low,s[4]/10),1e9)-T.at(b.cx,b.cz);
+          for(const r of b.open.low) { // Courtyard outlines run the other way and follow their building.
+            let turn=0;
+            for(let i=0,j=r.length-3;i<r.length;j=i,i+=3) turn+=r[j]*r[i+1]-r[i]*r[j+1];
+            if(turn>0) buildings.push([b.gd+b.h,0,place(corners(r))]);
+            else buildings.at(-1).push(place(corners(r)));
+          }
+          for(const s of b.open.span) buildings.push([b.gd+b.h,Math.max(2.5,raised),place(corners(s[6]))]);
+        }
+      } else if(output && !hidden(b)) buildings.push([b.gd+b.h,b.mh,...b.rings.map(place)]);
     }
     for(const lite of [true,false]){
       const d=buildChunk(c,hidden,[],lite);
@@ -57,7 +74,17 @@ assert.equal(replacements.size,swaps.length);
 assert.equal(count,meta.buildings);
 assert.equal(matches,Object.values(attributes).reduce((n,a)=>n+Object.keys(a).length,0));
 const roads=readRoads(await unpack(read('roads.txt')));
-assert.equal(roads.length,meta.roads+links.length);
+assert.equal(roads.length,meta.roads+links.length+passageLinks.length);
+// Every street that runs through a building keeps a full opening over its middle.
+for(const r of roads) if(r.passage) for(let i=0;i<=20;i++) {
+  const n=(r.m-1)*3, x=r.c[0]+(r.c[n]-r.c[0])*i/20, z=r.c[2]+(r.c[n+2]-r.c[2])*i/20;
+  for(const [c,b] of openings) {
+    const X=(x-c.ox)*10, Z=(z-c.oz)*10;
+    if(X<b.box[0] || X>b.box[2] || Z<b.box[1] || Z>b.box[3]) continue;
+    if(inside(b.rings[0],X,Z) && !b.rings.slice(1).some(h=>inside(h,X,Z))) assert(inPassage(b,X,Z),'A walker is stopped at '+[x,z]);
+  }
+}
+assert.equal(opened,Object.values(passages).reduce((n,a)=>n+Object.keys(a).length,0));
 assert.equal(stations.length,23);
 assert.deepEqual([1,2].map(line=>stations.filter(st=>st.line===line).length),[16,7]);
 const approaches=buildFlat(T,{cross:[],pitch:[],pave:[]});

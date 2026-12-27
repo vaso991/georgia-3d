@@ -1,0 +1,20 @@
+--- a/site/app.js
++++ b/site/app.js
+@@ -440,7 +440,6 @@
+       const dx=(r.c[a+3]-r.c[a])/l, dz=(r.c[a+5]-r.c[a+2])/l;
+       const width=(r.wv[i]*(1-f)+r.wv[i+1]*f)/8;
+       const offset=r.one ? u.lane*Math.max(0,Math.min(1.75,width/2-2.5)) : dir*Math.min(1.47,width*.21);
+-      const x=r.c[a]+dx*f*l-dz*offset, z=r.c[a+2]+dz*f*l+dx*offset;
+       // Blend the heading for one wheelbase either side of a corner.
+       const adj=f<.5 ? a-3 : a+3;
+       const blend=Math.max(0,.5-Math.min(f,1-f)*l/5.4);
+@@ -451,6 +450,9 @@
+         hz+=(vz/len-hz)*blend;
+       }
+       const norm=dir/(Math.hypot(hx,hz)||1);
++      // Use the same blended normal on both sides of each vertex.
++      const lateral=offset*Math.abs(norm);
++      const x=r.c[a]+dx*f*l-hz*lateral, z=r.c[a+2]+dz*f*l+hx*lateral;
+       if(!fitCar(mm,r,i,x,z,norm*hx,norm*hz) && !fitCar(mm,r,i,r.c[a]+dx*f*l,r.c[a+2]+dz*f*l,dir*dx,dir*dz))
+         mm.makeScale(0,0,0);
+       cars.setMatrixAt(n,mm);
