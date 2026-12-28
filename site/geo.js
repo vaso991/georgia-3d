@@ -7,6 +7,7 @@ import {yards as venueYards} from './data/venues.js';
 import {yards as bankYards, branches} from './data/banks.js';
 import {embassyYards,embassyWallAt} from './embassy.js';
 import {mirtskhulavaYards,oldPitch} from './mirtskhulava.js';
+import {m2Yards,m2Pitch} from './m2.js';
 import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
@@ -19,7 +20,7 @@ import { corners, tapers, joins } from './data/roadfixes.js';
 import { tight } from './data/kerbcorners.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards,...m2Yards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
@@ -458,7 +459,7 @@ export function buildChunk(c, skip, churches, lite) {
           box(x,y,dx/l,dz/l,l/2+1,d,h,h+.22,b.gd,trim,9,seed);
       }
     }
-    if (!lite && one && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
+    if (!lite && one && !b.bare && (t === 1 || t === 5 && b.h > 5.6)) for (let i = 0; i < n; i++) { // balconies
       const j = (i + 1) % n, dx = o[j * 2] - o[i * 2], dz = o[j * 2 + 1] - o[i * 2 + 1], l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = tz * sg, nz = -tx * sg;
       if (t === 1) { if (l < 85) continue; const k = Math.max(1, Math.round(l / 66)), stp = l / k; for (let q = 0; q < k; q++) { if ((seed + q * 7 + i * 3) % 5 === 0) continue; const u = (q + .5) * stp, x = o[i * 2] + tx * u + nx * 5.5, z = o[i * 2 + 1] + tz * u + nz * 5.5, y0 = b.gd + 3 + Math.max(overShop(c.ox + x / 10, c.oz + z / 10, 1.6, b.gd), overPassage(b, x, z, 16, 3)), y1 = Math.min(top - .3, b.gd + 3 + Math.floor((H - 3.4) / 3) * 3); if (y1 - y0 > 2) box(x, z, tx, tz, 15.5, 5.6, y0, y1, b.gd, col, 7, seed); } }
       else if (l > 60 && b.h < 14 && rnd() < .5) { const hl = Math.min(l * .42, 62), y1 = Math.min(eave - .1, b.gd + 3.15 + Math.max(1, Math.floor((eave - b.gd - 3.1) / 3.3)) * 3.3); const y0 = b.gd + 3.15 + Math.max(overShop(c.ox + (o[i * 2] + dx / 2) / 10, c.oz + (o[i * 2 + 1] + dz / 2) / 10, hl / 10, b.gd) * 1.1, overPassage(b, o[i * 2] + dx / 2, o[i * 2 + 1] + dz / 2, hl, 3.3)); if (y1 - Math.max(y0, b.gd + 3) > 1.8) box(o[i * 2] + dx / 2 + nx * 6, o[i * 2 + 1] + dz / 2 + nz * 6, tx, tz, hl, 6, y0, y1, b.gd, [[104, 66, 42], [84, 58, 44], [92, 118, 112], [132, 108, 84]][seed % 4], 8, seed); }
@@ -889,7 +890,7 @@ export function buildFlat(T, X, crossingHeight) {
       }
     }
   }
-  for (const [n, p] of X.pitch.entries()) { if(oldPitch(p[0],p[1])) continue; const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
+  for (const [n, p] of X.pitch.entries()) { if(oldPitch(p[0],p[1]) || m2Pitch(p.filter((_,i)=>i%2===0).reduce((s,v)=>s+v,0)/(p.length/2),p.filter((_,i)=>i%2).reduce((s,v)=>s+v,0)/(p.length/2))) continue; const r = []; for (let i = 0; i < p.length; i += 2) r.push(new Vector2(p[i], p[i + 1])); let A = 0; r.forEach((q, i) => { const o = r[(i + 1) % r.length]; A += q.x * o.y - o.x * q.y; }); A = Math.abs(A) / 2; let t = []; try { t = ShapeUtils.triangulateShape(r, []); } catch (e) { continue; } const f = nv; let m = -1e9; for (const q of r) m = Math.max(m, T.at(q.x, q.y)); for (const q of r) { P.push(q.x, m + .22, q.y); I.push(0, A > 1500 ? 11 : 12 + n % 3, 0, 0); S.push(8, 0); nv++; } for (const [a, b, c] of t) { const w = (r[b].x - r[a].x) * (r[c].y - r[a].y) - (r[b].y - r[a].y) * (r[c].x - r[a].x); w > 0 ? Q.push(f + a, f + c, f + b) : Q.push(f + a, f + b, f + c); } }
   const pavement=drape(T,P,I,S,Q,0,0);
   // Paved station approaches sit between the base paving and footways.
   if(X.pave) for(const [kind,ring] of [...yards,...marketPaving]) for(const face of ShapeUtils.triangulateShape(ring.map(p=>new Vector2(...p)),[])) {

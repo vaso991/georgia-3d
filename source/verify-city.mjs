@@ -16,6 +16,7 @@ const {stations,links,replace}=await import('../site/data/metro.js');
 const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
+const {m2Cars,m2Shells,m2Walls,m2Places,complexes}=await import('../site/m2.js');
 const {mirtskhulavaCars,mirtskhulavaShells,mirtskhulavaWalls,mirtskhulavaPlaces}=await import('../site/mirtskhulava.js');
 const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
@@ -216,7 +217,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
 // Vehicles in the station and shopping yards stay clear of carriageways and walls.
 {
   assert(parkedCars.length>100 && venueCars.length>500 && [...areaWalls,...venueWalls].every(w=>w.length>3 && w.flat().every(Number.isFinite)));
-  const parked=[...parkedCars,...venueCars,...mirtskhulavaCars].map(([x,z,a])=>[x,z,a,2]);
+  const parked=[...parkedCars,...venueCars,...mirtskhulavaCars,...m2Cars].map(([x,z,a])=>[x,z,a,2]);
   for(const [kind,x0,z0,x1,z1,a,n] of rows) if(kind!=='car') for(let i=0;i<n;i++) {
     const t=n>1?i/(n-1):0; parked.push([x0+(x1-x0)*t,z0+(z1-z0)*t,a,kind==='coach'?5.5:kind==='bus'?6:2.6]);
   }
@@ -497,6 +498,12 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   assert.equal(mirtskhulavaWalls.length,11);
   for(const p of mirtskhulavaPlaces) assert(PLACES.includes(p));
   for(const [x,z] of [[-3917.2,-1710.5],[-3843,-1725.7],[-3890,-1764.4],[-3863,-1770.6],[-3914,-1680],[-3815,-1740]]) assert(!metroWall(x,z),'Mirtskhulava drive '+[x,z]);
+}
+{ // The other m² complexes: replaced outlines are hidden, and nobody walks through the new walls.
+  for(const [x,z] of m2Shells) assert(hidden({cx:x,cz:z}),'m² shell '+[x,z]);
+  assert.equal(complexes.length,18); assert.equal(m2Places.length,18);
+  for(const p of m2Places) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite),p[0]);
+  for(const ring of m2Walls) { assert(ring.length>3 && ring.flat().every(Number.isFinite)); }
 }
 const L=buildLandmarks(T,meta);
 if(output){

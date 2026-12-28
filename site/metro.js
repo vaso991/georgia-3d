@@ -10,6 +10,7 @@ import {venueWalls} from './venues.js';
 import {educationWalls} from './education.js';
 import {embassyWalls} from './embassy.js';
 import {mirtskhulavaWalls} from './mirtskhulava.js';
+import {m2Walls} from './m2.js';
 import {bankWalls} from './banks.js';
 import {buildAreas,didubeBridge,areaWalls,areaBoards,buildingSite,gardenOval} from './areas.js';
 
@@ -51,7 +52,7 @@ const rampSides=ramps.flatMap(([,x,z,a,,w])=>[
 const gateWalls=stations.flatMap(s=>s.entries.filter(e=>e[4]==='gate' && s.name!=='Ghrmaghele').flatMap(([,x,z,a,,w])=>s.name==='Gotsiridze'
   ? [rectangle(x,z,a,w/2+1.7,-3.9,-3.2),...[-1,1].map(e=>rectangle(...offset(x,z,a,e*(w/2+.95),0),a,.75,-3.8,.1))]
   : [rectangle(x,z,a,w/2+.3,-1.95,-.1)])).concat([-1,1].map(e=>rectangle(...offset(-2983.9,-1427.55,.81,e*6.9,49),.81,2.2,-10.5,8.5)));
-const footprints=[...squareWalls,...buildings.map(b=>b[2]),...stations.filter(s=>s.hall).map(s=>s.hall),...areaWalls,...venueWalls,...educationWalls,...embassyWalls,...mirtskhulavaWalls,...bankWalls,...pits,...sides,...rampSides,...gateWalls];
+const footprints=[...squareWalls,...buildings.map(b=>b[2]),...stations.filter(s=>s.hall).map(s=>s.hall),...areaWalls,...venueWalls,...educationWalls,...embassyWalls,...mirtskhulavaWalls,...m2Walls,...bankWalls,...pits,...sides,...rampSides,...gateWalls];
 const solids=footprints.map(ring=>{
   const xs=ring.map(p=>p[0]), zs=ring.map(p=>p[1]);
   return {ring,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};

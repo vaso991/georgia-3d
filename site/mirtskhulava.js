@@ -15,7 +15,7 @@ const P=(x,y)=>[A*x-B*y+shift[0],B*x+A*y+shift[1]];
   let u=0, v=0; for(const [x,y,X,Z] of pairs) { const p=P(x,y); u+=(X-p[0])/pairs.length; v+=(Z-p[1])/pairs.length; } shift=[u,v];
 }
 const plan=(...list)=>list.map(p=>P(...p));
-const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+export const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 
 // Mapped outlines, split where one building meets the next.
 const r34=[[-3981.8,-1661.5],[-3920,-1673.5],[-3923.6,-1692.1],[-3985.4,-1680.1]];
@@ -88,14 +88,14 @@ for(const [a,b,n,s] of [
 mirtskhulavaTrees.push([-3823,-1685.6,-3782,-1694.4,6,1.35]);
 
 // ---- Buildings ----
-const turning=ring=>{ let s=0; ring.forEach((p,i)=>{ const q=ring[(i+1)%ring.length]; s+=p[0]*q[1]-q[0]*p[1]; }); return Math.sign(s); };
+export const turning=ring=>{ let s=0; ring.forEach((p,i)=>{ const q=ring[(i+1)%ring.length]; s+=p[0]*q[1]-q[0]*p[1]; }); return Math.sign(s); };
 // Moves every wall inwards, except those shared with a neighbour.
 function inset(ring,d,shared={}) {
   const s=turning(ring), n=ring.length, wall=ring.map((p,i)=>{ const q=ring[(i+1)%n], l=Math.hypot(q[0]-p[0],q[1]-p[1]), o=i in shared ? 0 : d; return {p:[p[0]-(q[1]-p[1])/l*s*o,p[1]+(q[0]-p[0])/l*s*o],v:[(q[0]-p[0])/l,(q[1]-p[1])/l]}; });
   return ring.map((_,i)=>{ const a=wall[(i+n-1)%n], b=wall[i], c=a.v[0]*b.v[1]-a.v[1]*b.v[0]; if(Math.abs(c)<.05) return b.p;
     const t=((b.p[0]-a.p[0])*b.v[1]-(b.p[1]-a.p[1])*b.v[0])/c; return [a.p[0]+a.v[0]*t,a.p[1]+a.v[1]*t]; });
 }
-const pane=(k,w,h,x,y,z,c=dark,m=5)=>k.quads([[[x-w/2,y+h,z],[x+w/2,y+h,z]],[[x-w/2,y,z],[x+w/2,y,z]]],c,m);
+export const pane=(k,w,h,x,y,z,c=dark,m=5)=>k.quads([[[x-w/2,y+h,z],[x+w/2,y+h,z]],[[x-w/2,y,z],[x+w/2,y,z]]],c,m);
 const DEEP=1.25;
 
 function facade(k,o,len,left,right) {
@@ -168,14 +168,14 @@ function tower(k,T,o) {
 
 // ---- Courtyards ----
 // A four-cornered patch laid over the ground in small pieces.
-function patch(k,T,c,up,colour) {
+export function patch(k,T,c,up,colour) {
   const L=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(Math.max(L(c[0],c[1]),L(c[3],c[2]))/2.5)), m=Math.max(1,Math.ceil(Math.max(L(c[1],c[2]),L(c[0],c[3]))/2.5));
   const rows=[]; for(let j=0;j<=m;j++) { const a=mix(c[0],c[3],j/m), b=mix(c[1],c[2],j/m); rows.push(Array.from({length:n+1},(_,i)=>{ const p=mix(a,b,i/n); return [p[0],T.at(...p)+up,p[1]]; })); }
   k.at(0,0,0,0).quads(rows,colour,0);
 }
-const strip=(a,b,w)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]), u=-(b[1]-a[1])/l*w/2, v=(b[0]-a[0])/l*w/2; return [[a[0]-u,a[1]-v],[b[0]-u,b[1]-v],[b[0]+u,b[1]+v],[a[0]+u,a[1]+v]]; };
-function bench(k,T,p,a) { k.at(...p,a,T.at(...p)+.4).box(1.7,.09,.45,0,.42,0,0xb5803f).box(1.7,.4,.07,0,.55,-.22,0xb5803f); for(const u of [-.7,.7]) k.box(.08,.42,.42,u,0,0,0x2c2f31); }
-function lamp(k,T,p) { k.at(...p,0,T.at(...p)+.2).cyl(.05,.08,5.6,0,0,0,0x3a3d40,6).box(.9,.08,.2,.35,5.6,0,0x3a3d40).box(.5,.05,.16,.5,5.55,0,0xfff2d0,9); }
+export const strip=(a,b,w)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]), u=-(b[1]-a[1])/l*w/2, v=(b[0]-a[0])/l*w/2; return [[a[0]-u,a[1]-v],[b[0]-u,b[1]-v],[b[0]+u,b[1]+v],[a[0]+u,a[1]+v]]; };
+export function bench(k,T,p,a) { k.at(...p,a,T.at(...p)+.4).box(1.7,.09,.45,0,.42,0,0xb5803f).box(1.7,.4,.07,0,.55,-.22,0xb5803f); for(const u of [-.7,.7]) k.box(.08,.42,.42,u,0,0,0x2c2f31); }
+export function lamp(k,T,p) { k.at(...p,0,T.at(...p)+.2).cyl(.05,.08,5.6,0,0,0,0x3a3d40,6).box(.9,.08,.2,.35,5.6,0,0x3a3d40).box(.5,.05,.16,.5,5.55,0,0xfff2d0,9); }
 function courtyards(k,T) {
   const lay=(list,up,c)=>patch(k,T,plan(...list),up,c), yaw=along(1,0);
   // Paving first, then lawns, bays and play areas over it.
@@ -208,12 +208,12 @@ function courtyards(k,T) {
   // Entrance steps with canopies on the courtyard side.
   for(const [x,y,a] of [[551,300,-PI/2],[551,420,-PI/2],[452,488,PI],[590,488,PI],[230,488,PI],[790,360,-PI/2],[790,455,-PI/2]]) { const p=P(x,y); k.at(...p,yaw+a,T.at(...p)).box(3.4,.18,2,0,3.1,-.4,brown); for(const u of [-1.5,1.5]) k.box(.12,3.1,.12,u,0,.4,0x3a3d40); }
 }
-function playSet(k) {
+export function playSet(k) {
   const y=0xe0b63a, w=0xe9e9e4;
   for(const [x,z] of [[0,0],[2.6,.4]]) { for(const u of [-.6,.6]) for(const v of [-.6,.6]) k.box(.1,2.8,.1,x+u,0,z+v,y); k.box(1.4,.1,1.4,x,1.25,z,0xb5803f).box(1.6,.12,1.6,x,2.8,z,0x4c8f5a).box(1.3,.6,.06,x,1.35,z-.65,w); }
   k.box(1.3,.08,.8,1.3,1.25,.2,0xb5803f); k.beam([0,1.3,.7],[0,.1,2.9],.22,y,4).beam([2.6,1.3,1.1],[2.6,.1,3.2],.22,w,4);
 }
-function swing(k) { for(const u of [-1.5,1.5]) k.beam([u,0,-.8],[u,2.3,0],.05,0x4d6a8a,5).beam([u,0,.8],[u,2.3,0],.05,0x4d6a8a,5); k.beam([-1.5,2.3,0],[1.5,2.3,0],.05,0x4d6a8a,5); for(const u of [-.7,.7]) k.box(.03,1.7,.03,u-.2,.6,0,0x444444).box(.03,1.7,.03,u+.2,.6,0,0x444444).box(.5,.05,.25,u,.55,0,0xb5803f); }
+export function swing(k) { for(const u of [-1.5,1.5]) k.beam([u,0,-.8],[u,2.3,0],.05,0x4d6a8a,5).beam([u,0,.8],[u,2.3,0],.05,0x4d6a8a,5); k.beam([-1.5,2.3,0],[1.5,2.3,0],.05,0x4d6a8a,5); for(const u of [-.7,.7]) k.box(.03,1.7,.03,u-.2,.6,0,0x444444).box(.03,1.7,.03,u+.2,.6,0,0x444444).box(.5,.05,.25,u,.55,0,0xb5803f); }
 
 export function buildMirtskhulava(k,T) {
   for(const o of towers) tower(k,T,o);
