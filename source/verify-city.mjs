@@ -493,6 +493,11 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   // Mapped drives and the footpath to the visitor building stay walkable.
   for(const [x,z] of [[-3705,-6464.5],[-3617,-6410.5],[-3743,-6426],[-3724,-6396],[-3586,-6508],[-3580,-6515]]) assert(!metroWall(x,z),'Embassy path '+[x,z]);
 }
+{ // The Tiger and the Youth: the block stops walkers, the plaza round it stays open.
+  const {tigerSpot:[x,z],tigerWall}=await import('../site/monuments.js');
+  assert(PLACES.some(p=>p[0]==='The Tiger and the Youth' && p[2]===x && p[3]===z));
+  assert(tigerWall(x,z) && tigerWall(x+1.7,z-.45) && !tigerWall(x+3,z) && !tigerWall(x,z-2.5));
+}
 { // m² at Mirtskhulava: replaced outlines are hidden, walls stop walkers, the drives stay open.
   for(const [x,z] of mirtskhulavaShells) assert(hidden({cx:x,cz:z}),'Mirtskhulava shell '+[x,z]);
   assert.equal(mirtskhulavaWalls.length,11);

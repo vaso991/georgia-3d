@@ -363,3 +363,90 @@ export function stationArt(k) {
     });
   }
 }
+
+// The Tiger and the Youth by Elguja Amashukeli, Marshal Gelovani Avenue (41.7399 N, 44.7702 E).
+// The figures follow a frontal photograph: `at` turns its pixels into metres above the plinth.
+// The front looks north, with the youth on the east side.
+export const tigerSpot = [-4147.6,-1096.3], tigerTurn = Math.PI*195/180;
+const tigerRing = r => Array.from({length:32}, (_,i) => [tigerSpot[0]+r*Math.cos(i*tau/32), tigerSpot[1]+r*Math.sin(i*tau/32)]);
+export const tigerClear = tigerRing(11.5);
+// Low clipped bushes along the two paths, and small trees behind the plaza.
+export const tigerTrees = [[-4157,-1079,-4139,-1079,7,.4],[-4155,-1075,-4140,-1075,5,.45],[-4156,-1066,-4138,-1066,6,.4],[-4152,-1061,-4136,-1061,5,.45],[-4133,-1105,-4131,-1086,6,.55]];
+export const tigerWall = (x,z) => {
+  const dx=x-tigerSpot[0], dz=z-tigerSpot[1], c=Math.cos(tigerTurn), s=Math.sin(tigerTurn);
+  return Math.abs(dx*c-dz*s)<2.35 && Math.abs(dx*s+dz*c)<1.45;
+};
+export function tigerAndYouth(k, T) {
+  const [X,Z]=tigerSpot, sand=0xd2b078, dark=0x5f5a55, metal=0x76746e, deep=0x4f514e, pale=0x8b8880, H=5.6, U=.00335;
+  k.at(0,0,0,0);
+  // Pale plaza and dark paving in a cross, laid on the slope.
+  const lay=(rows,lift,color)=>k.quads(rows.map(r=>r.map(([x,z])=>[x,T.at(x,z)+lift,z])),color,1);
+  const loop=r=>{ const a=tigerRing(r); return [...a,a[0]]; };
+  lay([.01,1.4,2.8,4.2,5.6,7,8.4,9.8,11.3].map(loop).reverse().map(r=>r.slice().reverse()),.08,0xcdb98e);
+  const c=Math.cos(tigerTurn), s=Math.sin(tigerTurn), world=(u,w)=>[X+u*c+w*s,Z-u*s+w*c];
+  const panel=(u0,u1,w0,w1)=>lay([0,1,2,3,4,5,6].map(i=>[0,1,2,3,4].map(j=>world(u0+(u1-u0)*j/4,w0+(w1-w0)*i/6))),.15,dark);
+  panel(-2,2,1,6.4); panel(-2,2,-6.4,-1); panel(2,6,-1.1,1.1); panel(-6,-2,-1.1,1.1);
+  for (const [x,z,dx,dz] of [[-4151.6,-1109.5,-.17,-.98],[-4160.6,-1099.9,-.98,-.12]])
+    for (let i=0;i<6;i++) for (const e of [-1,1]) { const u=x+dx*i*2.1-dz*e*1.95, v=z+dz*i*2.1+dx*e*1.95; oval(k,0x5e7a35,u,T.at(u,v)+.38,v,.62,.55,.62); }
+  const y=T.at(X,Z)+.12;
+  k.at(X,Z,tigerTurn,y);
+  // Sandstone block, a little wider below, with the poem in two raised columns on the long sides.
+  k.box(4,H+1.2,2.1,0,-1.2,0,sand,1).box(4.14,3.7,2.24,0,-1.2,0,sand,1);
+  for (const side of [0,Math.PI]) k.sub(0,0,0,side,()=>{
+    for (const e of [-1,1]) {
+      k.box(1.72,H-.35,.1,e*.93,.1,1.1,0xc9a469,1);
+      for (let r=0;r<19;r++) for (let j=0,u=-.74;u<.66;j++) { const w=.1+.13*((r*7+j*5)%4)/3; k.box(w,.13,.035,e*.93+u+w/2,.36+r*.265,1.15,sand); u+=w+.05; }
+    }
+  });
+  k.box(3.85,.42,1.75,0,H,0,0x6c6c66).box(2.55,.2,1.5,.6,H+.42,0,0x6c6c66);
+  const base=H+.5, at=(px,py)=>[(px-945)*U,base+(1140-py)*U];
+  // Points are [px, py, z, radius px, depth px].
+  const limb=(points,color=metal)=>{
+    const p=points.map(([px,py,z,r,d])=>[...at(px,py),z,r*U,(d??r)*U]), thick=Math.max(...points.map(q=>q[3]))>40, out=[];
+    // Heavy limbs get a rounded path with one more section between every two.
+    p.forEach((q,i)=>{ out.push(q); const n=p[i+1]; if(!thick || !n) return; const a=p[i-1] ?? q, b=p[i+2] ?? n; out.push(q.map((v,j)=>(9*(v+n[j])-a[j]-b[j])/16)); });
+    sweep(k,color,out,thick ? 16 : 8);
+  };
+  const lump=(px,py,z,w,h,d,turn=0,color=metal)=>{ const [x,v]=at(px,py); oval(k,color,x,v,z,w*U,h*U,d*U,turn); };
+  // ---- Youth ----
+  limb([[600,935,0,95,130],[540,850,0,100,125],[465,750,0,88,115],[425,640,0,102,130],[410,530,0,108,165],[440,435,0,90,190],[480,385,0,45,90]]);
+  for (const e of [-1,1]) { lump(478,535,e*.24,45,62,70,.25,pale); for (let i=0;i<3;i++) lump(505-i*2,625+i*52,e*.12,26,26,42,.2); }
+  limb([[480,410,0,55],[520,360,0,52],[548,320,0,50]]);
+  lump(560,300,0,62,88,64,-.08); lump(585,350,0,36,38,42); lump(622,318,0,13,24,14,.3); lump(606,356,0,22,8,26,0,deep);
+  for (const e of [-1,1]) { lump(600,292,e*.13,20,9,20,0,deep); lump(560,315,e*.21,16,24,8); }
+  for (const e of [-1.4,0,1.4]) limb([[630,250,e*.1,22],[575,228,e*.13,36],[500,232,e*.13,42],[435,232+e*8,e*.12,34],[398,222+e*14,e*.12,10]],pale);
+  limb([[545,262,.13,34],[480,285,.15,38],[420,315,.1,30]],pale); limb([[545,262,-.13,34],[480,285,-.15,38],[420,315,-.1,30]],pale);
+  lump(505,262,0,85,58,66);
+  // Near arm across to the tiger's elbow, far arm bent up against its jaw.
+  limb([[425,425,.52,72],[520,430,.62,72],[640,462,.66,58],[760,455,.64,62],[880,415,.6,47],[985,385,.58,36]]);
+  lump(1050,385,.6,62,42,44,-.35); for (let i=0;i<4;i++) limb([[1030+i*22,350+i*9,.66,15],[1075+i*18,385+i*10,.72,16],[1105+i*10,425+i*8,.66,12]]);
+  limb([[480,470,-.5,66],[620,560,-.58,62],[740,600,-.6,56],[810,612,-.58,48],[842,520,-.52,46],[868,410,-.42,36],[885,340,-.3,38]]);
+  // Near leg stretched along the plinth, far leg folded under.
+  limb([[560,900,.22,108,95],[700,890,.36,112,88],[850,885,.42,88,80],[985,925,.44,66],[1090,985,.46,74],[1180,1060,.46,46],[1235,1098,.46,40]]);
+  limb([[1210,1090,.46,42],[1310,1112,.5,34,48],[1400,1130,.52,16,46]]);
+  limb([[590,930,-.2,100,90],[740,950,-.4,88,80],[900,1000,-.46,66],[800,1070,-.4,52],[650,1105,-.3,48],[540,1160,-.2,24,40]]);
+  lump(645,1105,.1,46,72,60,-.3);
+  // Cloth round the waist, blown back.
+  limb([[660,815,.1,14,120],[560,830,.12,36,140],[430,850,.1,42,135],[330,870,.05,40,110],[250,875,0,16,80]],pale);
+  limb([[600,880,0,52,130],[470,905,0,52,120],[340,925,0,40,100],[245,935,0,24,72]]);
+  // ---- Tiger ----
+  limb([[1220,985,0,70,100],[1330,1000,0,95,130],[1420,930,0,95,135],[1450,810,0,105,120],[1455,680,0,110,112],[1440,560,0,122,130],[1390,440,0,140,160],[1310,330,0,135,165],[1210,240,0,112,140],[1110,215,0,100,115],[1040,225,0,70,90]]);
+  for (let i=0;i<6;i++) for (const e of [-1,1]) limb([[1290+i*11,440+i*30,e*.3,10],[1340+i*8,430+i*29,e*.41,17],[1400+i*5,405+i*30,e*.43,10]],pale);
+  limb([[1300,200,0,26,60],[1410,330,0,22,50],[1500,480,0,20,40],[1548,640,0,18,34],[1535,800,0,16,34],[1480,930,0,12,30]],pale);
+  // Head with an open mouth.
+  lump(1000,215,0,112,92,92,.2); lump(905,240,0,72,55,62,.45); lump(868,238,0,26,20,34,.6,deep);
+  limb([[1040,300,0,50,72],[960,328,0,34,58],[895,322,0,20,42]]); lump(930,290,0,48,18,50,-.12,0x23292a);
+  for (const e of [-1,1]) { limb([[1010,140,e*.22,34,20],[1035,100,e*.26,24,14],[1040,84,e*.26,6]]); lump(908,172,e*.2,18,22,14,.4,deep); lump(912,160,e*.19,28,10,18,.6,pale); lump(985,250,e*.24,60,50,26); lump(882,292,e*.09,7,22,7,0,0xb9b4a6); }
+  for (const e of [-1,0,1]) for (let i=0;i<3;i++) limb([[1070+i*8,125+i*42,e*.28,20],[1150,120+i*40-Math.abs(e)*-14,e*.33,30],[1240,115+i*42,e*.34,28],[1318-i*28,88+i*48,e*.3,12]],i%2 ? metal : pale);
+  // Forelegs: the near paw rests on the youth's forearm.
+  for (const e of [1,-1]) {
+    limb([[1300,280,e*.42,88],[1235,330,e*.56,98],[1215,420,e*.62,74],[1130,478,e*.68,58],[1000,460,e*.72,50],[890,432,e*.74,46],[830,428,e*.74,34]]);
+    for (let i=0;i<4;i++) limb([[850,395+i*25,e*.82,18],[805,390+i*25,e*.84,20],[780,398+i*25,e*.78,12]]);
+  }
+  for (const e of [1,-1]) {
+    limb([[1400,960,e*.28,120,90],[1270,880,e*.42,118,85],[1130,830,e*.46,86,74],[1050,850,e*.46,62],[1045,940,e*.42,48],[1010,1040,e*.4,40]]);
+    limb([[1040,1050,e*.4,38,48],[950,1085,e*.4,32,50],[880,1100,e*.4,18,44]]);
+  }
+  limb([[1330,1080,.62,22],[1100,1128,.72,24],[850,1125,.74,27],[745,1100,.72,29],[712,1035,.7,29],[750,1008,.68,28],[790,1030,.68,24],[772,1052,.68,12]]);
+  k.at(0,0,0,0);
+}

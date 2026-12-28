@@ -8,6 +8,7 @@ import {venueBoards,venueCars} from './venues.js';
 import {parkTrees} from './data/freedom.js';
 import {mirtskhulavaCars,mirtskhulavaTrees} from './mirtskhulava.js';
 import {m2Cars,m2Trees} from './m2.js';
+import {tigerTrees,tigerWall} from './monuments.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
@@ -307,7 +308,7 @@ function around(c, X, Z) {
 function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]]) { const c = cellOf(x + a, z + b); if (!c) continue; const X = (x - c.ox) * 10, Z = (z - c.oz) * 10; for (const b of around(c, X, Z)) if (X > b.box[0] && X < b.box[2] && Z > b.box[1] && Z < b.box[3] && inside(b.rings[0], X, Z) && !b.rings.slice(1).some(r => inside(r, X, Z))) return b; } return null; }
 const covers = new Map(); for (const h of HIDE) for (let i = Math.floor((h[0] - h[2]) / 50); i <= Math.floor((h[0] + h[2]) / 50); i++) for (let j = Math.floor((h[1] - h[2]) / 50); j <= Math.floor((h[1] + h[2]) / 50); j++) { const k = i * 10000 + j; if (!covers.has(k)) covers.set(k, []); covers.get(k).push(h); }
 const hidden = b => (covers.get(Math.floor(b.cx / 50) * 10000 + Math.floor(b.cz / 50)) || none).some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
-  if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25) return true;
+  if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25 || tigerWall(x,z)) return true;
   if(inCutting(x,z) || roomWall(x,z) || metroWall(x,z) || fuelWall(x,z) || T.wet(x,z) && !(deck(x,z,-1e8)>-1e7)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
 
 // ---------- names ----------
@@ -585,7 +586,7 @@ async function trees(img, X) {
   for (const t of meta.trees) add(t[0], t[1], 1);
   // Kerbside trees stand inside paved areas, where scattered trees are not allowed.
   let kerb = 0;
-  for (const [x0,z0,x1,z1,count,s] of [...streetTrees,...mirtskhulavaTrees,...m2Trees]) for (let i=0; i<count; i++) {
+  for (const [x0,z0,x1,z1,count,s] of [...streetTrees,...mirtskhulavaTrees,...m2Trees,...tigerTrees]) for (let i=0; i<count; i++) {
     const t=count>1?i/(count-1):0, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t, k=Math.floor(x/450)+','+Math.floor(z/450);
     if (onRoad(x,z) || blocked(x,z)) continue;
     if (!cells.has(k)) cells.set(k, []);
