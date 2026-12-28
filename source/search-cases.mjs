@@ -29,7 +29,7 @@ export const cases={
   places:[
     ['Dinamo Arena','Dinamo Arena'],['დინამო არენა','Dinamo Arena'],['Freedom Square','Freedom Square and City Hall'],['თავისუფლების მოედანი','Freedom Square and City Hall'],['liberty square','Freedom Square and City Hall'],['narikala','Narikala Fortress'],['sameba','Holy Trinity Cathedral'],
     ['სამება','Holy Trinity Cathedral'],['Turtle Lake','Turtle Lake'],['tbilisi mall','Tbilisi Mall'],['vake','Vake'],['ვაკე','Vake'],['vake park','Vake Park'],['ვაკის პარკი','Vake Park'],['mtatsminda','Mtatsminda'],['old tbilisi','Old Tbilisi'],
-    ['rustaveli metro','Rustaveli Metro'],['metro didube','Didube Metro'],['rustaveli theatre','Rustaveli Theatre'],['peace bridge','Peace Bridge'],['US Embassy',/Embassy/],['kartlis deda','Mother of Georgia'],['fabrika','Fabrika'],['tbilisi zoo','Tbilisi Zoo'],['naricala','Narikala Fortress']
+    ['rustaveli metro','Rustaveli Metro'],['metro didube','Didube Metro'],['rustaveli theatre','Rustaveli Theatre'],['peace bridge','Peace Bridge'],['US Embassy',/Embassy/],['kartlis deda','Mother of Georgia'],['fabrika','Fabrika'],['tbilisi zoo','Tbilisi Zoo'],['naricala','Narikala Fortress'],['m² mirtskhulava','m² at Mirtskhulava'],['m² მირცხულავაზე','m² at Mirtskhulava'],['m2 მირცხულავაზე','m² at Mirtskhulava'],['mega didube','Mega Didube']
   ],
   brands:[
     ['spar',/^SPAR · /],['SPAR',/^SPAR · /],['სპარი',/^SPAR · /],['nikora',/^Nikora/],['ნიკორა',/^Nikora/],['2 nabiji',/^2 Nabiji/],['carefour',/^Carrefour/],["McDonald's",/^McDonald’s/],['mcdonalds',/^McDonald’s/],['aversy',/^Aversi/],['bank of georgia','Bank of Georgia HQ'],

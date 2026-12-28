@@ -21,7 +21,7 @@ import {venueList} from './venues.js';
 import {bankList} from './banks.js';
 import {metroPlaces} from './metro.js';
 
-export const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’()]/g,'');
+export const norm=s=>s.replace(/²/g,'2').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’()]/g,'');
 
 // ---------- spelling ----------
 // Every word is reduced to one short Latin form, so Georgian, Russian and all usual Latin spellings meet:
@@ -54,7 +54,7 @@ const roman=s=>{ let n=0; for(let i=0;i<s.length;i++) { const a=ROMAN[s[i]],b=RO
 // Splits a name into folded words, numbers and the kind of street. "II", "2nd" and "მე-2" all become 2.
 export function parse(text) {
   const known=parsed?.get(text); if(known) return known;
-  const words=[], raw=[], types=[]; let s=text.normalize('NFD').replace(/[\u0300-\u036f'’`´ʼ]/g,'').normalize('NFC');
+  const words=[], raw=[], types=[]; let s=text.replace(/²/g,'2').normalize('NFD').replace(/[\u0300-\u036f'’`´ʼ]/g,'').normalize('NFC');
   const georgian=/[ა-ჿ]/.test(s);
   s=s.replace(/dead[\s-]*end|blind alley|cul[\s-]de[\s-]sac/gi,'deadend').replace(/მე-(\d+)/g,'$1').replace(/(\d+)-(ლი|ე|ლ)(?![ა-ჿ])/g,'$1').replace(/(\d+)(st|nd|rd|th)\b/gi,'$1');
   const add=(w,part)=>{

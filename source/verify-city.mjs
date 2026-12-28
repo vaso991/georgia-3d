@@ -16,6 +16,7 @@ const {stations,links,replace}=await import('../site/data/metro.js');
 const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
+const {mirtskhulavaCars,mirtskhulavaShells,mirtskhulavaWalls,mirtskhulavaPlaces}=await import('../site/mirtskhulava.js');
 const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
 const {buildBanks,bankPlaces,bankWalls,bankList}=await import('../site/banks.js');
@@ -215,7 +216,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
 // Vehicles in the station and shopping yards stay clear of carriageways and walls.
 {
   assert(parkedCars.length>100 && venueCars.length>500 && [...areaWalls,...venueWalls].every(w=>w.length>3 && w.flat().every(Number.isFinite)));
-  const parked=[...parkedCars,...venueCars].map(([x,z,a])=>[x,z,a,2]);
+  const parked=[...parkedCars,...venueCars,...mirtskhulavaCars].map(([x,z,a])=>[x,z,a,2]);
   for(const [kind,x0,z0,x1,z1,a,n] of rows) if(kind!=='car') for(let i=0;i<n;i++) {
     const t=n>1?i/(n-1):0; parked.push([x0+(x1-x0)*t,z0+(z1-z0)*t,a,kind==='coach'?5.5:kind==='bus'?6:2.6]);
   }
@@ -416,7 +417,7 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   assert(venueList('carrefour').some(p=>p[0]==='East Point'));
   // Branches added from Google Maps keep the listed point in their ID; the front stays close to it.
   const added=[...markets,...pharmacies,...supermarkets].filter(r=>r[10][0]==='g');
-  assert.equal(added.length,283);
+  assert.equal(added.length,284);
   // 2 Nabiji branches from the chain's own list do the same.
   const listed=markets.filter(r=>r[10][0]==='c');
   assert.equal(listed.length,72);
@@ -490,6 +491,12 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   assert.equal(lines.length,3);
   // Mapped drives and the footpath to the visitor building stay walkable.
   for(const [x,z] of [[-3705,-6464.5],[-3617,-6410.5],[-3743,-6426],[-3724,-6396],[-3586,-6508],[-3580,-6515]]) assert(!metroWall(x,z),'Embassy path '+[x,z]);
+}
+{ // m² at Mirtskhulava: replaced outlines are hidden, walls stop walkers, the drives stay open.
+  for(const [x,z] of mirtskhulavaShells) assert(hidden({cx:x,cz:z}),'Mirtskhulava shell '+[x,z]);
+  assert.equal(mirtskhulavaWalls.length,11);
+  for(const p of mirtskhulavaPlaces) assert(PLACES.includes(p));
+  for(const [x,z] of [[-3917.2,-1710.5],[-3843,-1725.7],[-3890,-1764.4],[-3863,-1770.6],[-3914,-1680],[-3815,-1740]]) assert(!metroWall(x,z),'Mirtskhulava drive '+[x,z]);
 }
 const L=buildLandmarks(T,meta);
 if(output){

@@ -6,6 +6,7 @@ import {metroBoards,metroWall,metroStep,nearestCuts} from './metro.js';
 import {parkedCars} from './areas.js';
 import {venueBoards,venueCars} from './venues.js';
 import {parkTrees} from './data/freedom.js';
+import {mirtskhulavaCars,mirtskhulavaTrees} from './mirtskhulava.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
 import { grassPatch } from './grass.js';
@@ -583,7 +584,7 @@ async function trees(img, X) {
   for (const t of meta.trees) add(t[0], t[1], 1);
   // Kerbside trees stand inside paved areas, where scattered trees are not allowed.
   let kerb = 0;
-  for (const [x0,z0,x1,z1,count,s] of streetTrees) for (let i=0; i<count; i++) {
+  for (const [x0,z0,x1,z1,count,s] of [...streetTrees,...mirtskhulavaTrees]) for (let i=0; i<count; i++) {
     const t=count>1?i/(count-1):0, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t, k=Math.floor(x/450)+','+Math.floor(z/450);
     if (onRoad(x,z) || blocked(x,z)) continue;
     if (!cells.has(k)) cells.set(k, []);
@@ -711,7 +712,7 @@ async function trees(img, X) {
     }
   }
   // Cars around the metro stations, restaurants and shopping centres.
-  for(const [x,z,a] of [...parkedCars,...venueCars]) {
+  for(const [x,z,a] of [...parkedCars,...venueCars,...mirtskhulavaCars]) {
     if(!seatCar(mm,(X,Z)=>T.at(X,Z)+.27,x,z,Math.sin(a),Math.cos(a),.97+rnd()*.06,.97+rnd()*.15,.92+rnd()*.15)) continue;
     const key=Math.floor(x/220)+','+Math.floor(z/220);
     if(!pk.has(key)) pk.set(key,[]);
