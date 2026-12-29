@@ -103,6 +103,12 @@ with tempfile.TemporaryDirectory() as tmp:
             if values[j] > .001:
                 print("  ", np.round(footprints[j].centroid.coords[0], 1).tolist(), round(float(values[j]), 3))
     print("Landmark obstructions on car roads:", len(hits))
+    # Shelters on Tsereteli Avenue stand on platforms between the bus road and the car lanes.
+    islands = json.loads((Path(tmp) / "islands.json").read_text())
+    own = {h for h in hits for x, z, a in islands
+           if abs((h[0] - x) * np.cos(a) - (h[1] - z) * np.sin(a)) < 18.3 and abs((h[0] - x) * np.sin(a) + (h[1] - z) * np.cos(a)) < 1.7}
+    hits -= own
+    print("Of these on bus stop platforms in the street, as in reality:", len(own))
     if hits:
         print("Sample (x, z) positions:", sorted({(round(x), round(z)) for x, z in hits})[:20])
     if hits or np.any(area > .001):

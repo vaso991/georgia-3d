@@ -31,7 +31,7 @@ for(const s of S.streets) if(s.pieces && s.en) { const p=parse(s.en), k=[p.words
 const avenue=items('rustaveli avenue')[0].street;
 assert(avenue.pieces.length>10 && avenue.pieces.every(r=>Math.hypot(r.c[0]+2050,r.c[2]-3400)<1100));
 // Chains give their full lists.
-for(const q of ['spar','nikora','pharmacy','bank','mall','metro','subway','petrol station','archi','არქი','domus','anagi','lisi development']) assert.deepEqual(items(q).map(i=>i.title),fullList(q).map(p=>p[0]));
+for(const q of ['spar','nikora','pharmacy','bank','mall','metro','subway','petrol station','bus stop','bus 319','archi','არქი','domus','anagi','lisi development']) assert.deepEqual(items(q).map(i=>i.title),fullList(q).map(p=>p[0]));
 // Nothing found still helps.
 for(const q of ['kfjghdfkjgh','qqqq','???','%','(','.*']) assert(Array.isArray(S.query(q).groups));
 assert(S.query('rustaveli xyzzy').near.length>0);

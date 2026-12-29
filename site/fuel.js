@@ -117,7 +117,7 @@ function station(k,T,[b,,,face,,,,,,,,,canopies,totem,,shops]) {
   }
   for(const [ring,islands,columns] of canopies) {
     const under=ring.flatMap(([x,z],i)=>{ const [a,b]=ring[(i+1)%ring.length]; return [0,.2,.4,.6,.8].map(t=>T.at(x+(a-x)*t,z+(b-z)*t)); });
-    const y=Math.max(...under,...islands.map(p=>T.at(...p)))+5.1, h=b===SOCAR?.6:b===ROMPETROL?1.4:1.2;
+    const y=Math.max(...under,...islands.map(p=>T.at(...p)))+5.2, h=b===SOCAR?.6:b===ROMPETROL?1.4:1.2;
     k.at(...ring[0],0,y).poly([ring],.4,y,0xecebe4,9,0xb9bcba);
     k.band(ring,y+.02,h,.09,edge);
     if(b===GULF) k.band(ring,y+.05,.17,.12,stripe).band(ring,y+.22,.05,.11,white);

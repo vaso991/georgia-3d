@@ -18,6 +18,7 @@ const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
 const {m2Cars,m2Shells,m2Walls,m2Places,complexes}=await import('../site/m2.js');
 const {residences,residenceShells,residenceWalls,residencePlaces}=await import('../site/residences.js');
+const {sights,sightShells,sightWalls,sightYards,sightPlaces,sightParts,buildSights,detailSights}=await import('../site/sights.js');
 const {mirtskhulavaCars,mirtskhulavaShells,mirtskhulavaWalls,mirtskhulavaPlaces}=await import('../site/mirtskhulava.js');
 const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
@@ -148,7 +149,7 @@ for(const station of stations){
       const [X,Z]=at(0,v), ax=r.c[3*i-3], az=r.c[3*i-1], dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az;
       if(Math.abs(ax-X)>200 || Math.abs(az-Z)>200) continue;
       const t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
-      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>r.w/2,station.name+' stair under a road');
+      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>(r.wv[i-1]*(1-t)+r.wv[i]*t)/16,station.name+' stair under a road');
     }
   }
 }
@@ -183,7 +184,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
         const ax=r.c[3*i-3], az=r.c[3*i-1];
         if(Math.abs(ax-x)>400 || Math.abs(az-z)>400) continue;
         const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
-        assert(Math.hypot(ax+t*dx-x,az+t*dz-z)>r.w/2,`${name} stands on a road at ${x},${z}`);
+        assert(Math.hypot(ax+t*dx-x,az+t*dz-z)>(r.wv[i-1]*(1-t)+r.wv[i]*t)/16,`${name} stands on a road at ${x},${z}`);
       }
     }
   }
@@ -211,7 +212,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
       if(Math.abs(ax-x)>400 || Math.abs(az-z)>400) continue;
       const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((door[0]-ax)*dx+(door[1]-az)*dz)/(dx*dx+dz*dz||1)));
       // The mapped house on Dusheti Street stands at the kerb.
-      assert(Math.hypot(ax+t*dx-door[0],az+t*dz-door[1])>r.w/2-(id==='BEXP259'?1.6:0),`door of ${id} opens onto a road`);
+      assert(Math.hypot(ax+t*dx-door[0],az+t*dz-door[1])>(r.wv[i-1]*(1-t)+r.wv[i]*t)/16-(id==='BEXP259'?1.6:0),`door of ${id} opens onto a road`);
     }
   }
 }
@@ -230,7 +231,7 @@ assert.equal(cuts.length,3+stations.flatMap(s=>s.entries).filter(e=>e[4]==='stai
       const ax=r.c[3*i-3], az=r.c[3*i-1];
       if(Math.abs(ax-X)>300 || Math.abs(az-Z)>300) continue;
       const dx=r.c[3*i]-ax, dz=r.c[3*i+2]-az, t=Math.max(0,Math.min(1,((X-ax)*dx+(Z-az)*dz)/(dx*dx+dz*dz||1)));
-      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>r.w/2,`vehicle on a road at ${X},${Z}`);
+      assert(Math.hypot(ax+t*dx-X,az+t*dz-Z)>(r.wv[i-1]*(1-t)+r.wv[i]*t)/16,`vehicle on a road at ${X},${Z}`);
     }
   }
 }
@@ -517,6 +518,55 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   for(const p of residencePlaces) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite),p[0]);
   for(const c of residences) for(const o of c.towers) assert(o.ring?.length>3 && o.ring.flat().every(Number.isFinite),c.id);
   for(const ring of residenceWalls) assert(ring.length>3 && ring.flat().every(Number.isFinite));
+}
+{ // Bus stops and lanes: every stop stands off the streets, platforms included, and the paint lies on them.
+  const {busStops,stopForms,stopPlaces,stopList,paintCells,busLanesOf,besideBus,noParking}=await import('../site/transit.js');
+  const {busSides,lines,words}=await import('../site/data/transit.js');
+  const {buildPaint}=await import('../site/geo.js');
+  assert(busStops.length>2300 && lines.length>600 && words.length>600);
+  assert.equal(new Set(busStops.map(s=>s[6])).size,busStops.length);
+  assert(stopPlaces.every(p=>p[0] && p.slice(2,5).every(Number.isFinite) && Number.isFinite(p[7])));
+  const squares=new Map(), at=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);
+  for(const s of busStops) { const k=at(s[0],s[1]); if(!squares.has(k)) squares.set(k,[]); squares.get(k).push(s); }
+  let near=0;
+  for(const r of roads) if(r.k<4) for(let i=1;i<r.m;i++) {
+    const ax=r.c[i*3-3], az=r.c[i*3-1], ex=r.c[i*3]-ax, ez=r.c[i*3+2]-az, l=ex*ex+ez*ez; if(!l) continue;
+    const seen=new Set(); for(let t=0;t<=1;t+=Math.min(1,20/Math.sqrt(l))) for(const a of [-40,0,40]) for(const b of [-40,0,40]) seen.add(at(ax+ex*t+a,az+ez*t+b));
+    for(const k of seen) for(const [x,z,,form,,,code] of squares.get(k)??[]) {
+      const t=((x-ax)*ex+(z-az)*ez)/l; if(t<0 || t>1) continue;
+      const half=(r.wv[i-1]*(1-t)+r.wv[i]*t)/16, d=Math.abs((x-ax)*ez-(z-az)*ex)/Math.sqrt(l); if(d<half+12) near++;
+      assert(d>half ,'Stop '+code+' stands on a street');
+    }
+  }
+  assert(near>2000);
+  let tight=0;
+  for(const [road,from,to,side,line] of busSides) {
+    const r=roads[road]; assert(r && r.k<4 && to<=r.s[r.m-1]+.2 && from<to && Math.abs(side)<2 && Number.isFinite(line));
+    const middle=(from+to)/2; if(!side) { for(const o of [-4.6,0,4.6]) { const d=Math.abs(besideBus(busLanesOf(road),middle,o)); assert(d>line+1 && d<line*3); } continue; }
+    assert(noParking(road,middle,side));
+    // Between bus lanes on both sides a narrow street can leave less room than a car needs.
+    if(busSides.some(b=>b[0]===road && b[3]===-side && b[4]+line<2.3 && b[1]<middle+30 && b[2]>middle-30)) { tight++; continue; }
+    assert(besideBus(busLanesOf(road),middle,9*side)*side<=line-1.1,`car in a bus lane on street ${road}`);
+  }
+  assert(tight<25,tight+' streets too narrow for cars between bus lanes');
+  let paint=0; for(const cell of paintCells(500).values()) { const m=buildPaint(T,cell); paint+=m.idx.length/3; assert(m.pos.every(Number.isFinite)); }
+  assert(paint>20000);
+  assert.equal(stopList('bus stop').length,busStops.length); assert.equal(stopList('bus stop 814').length,1); assert(stopList('bus 319').length>20 && stopList('ავტობუსის გაჩერება რუსთაველი').length>0);
+  if(output) writeFileSync(join(output,'islands.json'),JSON.stringify(busStops.filter(s=>s[3]===stopForms.MIDDLE).map(s=>s.slice(0,3))));
+}
+{ // The well-known buildings of sights.js: packed boxes are hidden, names are unique, and every model builds.
+  const {Kit}=await import('../site/landmarks.js');
+  for(const [x,z] of sightShells) assert(hidden({cx:x,cz:z}),'Sight shell '+[x,z]);
+  assert.equal(sights.length,28); assert.equal(new Set(sights.map(s=>s.id)).size,28); assert.equal(new Set(sightPlaces.map(p=>p[0])).size,28);
+  for(const p of sightPlaces) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite) && p.slice(6,9).every(Number.isFinite) && /[ა-ჰ]/.test(p[1]),p[0]);
+  for(const ring of [...sightWalls,...sightYards.map(y=>y[1])]) assert(ring.length>2 && ring.flat().every(Number.isFinite));
+  let always=0;
+  for(const row of sightParts) {
+    const k=new Kit(); detailSights(k,T,[row]);
+    for(const key of ['pos','col']) assert(k[key].every(Number.isFinite),row[0]+' detail '+key);
+  }
+  const k=new Kit(); buildSights(k,T); always=k.pos.length/9;
+  assert(always>10000 && always<250000,'Sight triangles '+always);
 }
 const L=buildLandmarks(T,meta);
 if(output){

@@ -1,0 +1,281 @@
+{
+ "generated": "2026-12-27",
+ "note": "No dimension here was measured on site. Colours are read by eye.",
+ "types": [
+  {
+   "id": "alma_curved",
+   "name": "Standard street shelter with curved roof",
+   "status": "the common city type; installed from 2016 on",
+   "dimensions_m": {
+    "length": "3 to 5 (programme of 2016); 3.0 or 4.5 (60 units tendered in 2025)",
+    "model_length": [
+     3.0,
+     4.5
+    ],
+    "depth": 1.3,
+    "height_front": 2.6,
+    "height_back": 2.3,
+    "ad_panel": {
+     "width": 1.25,
+     "height": 1.85,
+     "thickness": 0.2
+    }
+   },
+   "dimensions_basis": "lengths and depth from City Hall reports; heights and panel estimated from photo proportions (people, buses)",
+   "parts": [
+    "curved roof of dark tinted translucent sheet on 4 to 5 curved ribs, falling towards the back",
+    "two or three rear posts, square tube about 0.1 m",
+    "rear wall of glass or poster panels, in some a perforated metal sheet between them",
+    "lit double-sided advertising panel standing across one end, facing along the street",
+    "narrow metal cabinet or closed post at the other end with an A4 notice window",
+    "slatted dark metal bench along the back, about 0.45 m high, 1.5 to 2 m long"
+   ],
+   "colours": {
+    "frame": "#20242b",
+    "roof": "#3a3f45, translucent",
+    "older_finish": "#9a9c9b light grey frame seen on Chavchavadze Avenue before its rebuild",
+    "bench": "#25282c",
+    "panel_light": "#f2f5f7"
+   },
+   "signs": "no large stop name seen on the shelter in the photos; stop sign stands on a separate pole",
+   "photos": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Тбилиси,_остановка_на_Руставели_26.jpg",
+     "licence": "CC BY-SA 4.0",
+     "shows": "side view, 21 October (year not shown), Rustaveli Avenue before the 2026 rebuild"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:9_Ilia_Chavchavadze_Avenue,_Tbilisi.jpg",
+     "licence": "CC BY 2.0",
+     "shows": "front, light grey version"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Georgian_Dream_Street_Signs.jpg",
+     "licence": "CC BY 4.0",
+     "shows": "rear wall, perforated sheet and post foot, stop 4594"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:2025-04-19_Saarbrücken_Square,_Tbilisi.jpg",
+     "licence": "CC BY 4.0",
+     "shows": "distant view, April 2025, stop 865"
+    }
+   ],
+   "sources": [
+    "https://agenda.ge/en/news/2016/984 (size read from a search extract, page text not re-read)",
+    "http://ghn.ge/com/news/view/152330",
+    "https://commersant.ge/news/infrastructure/tbilisshi-mgzavrta-60-akhali-mosatsdeli-damontazhdeba"
+   ]
+  },
+  {
+   "id": "median_canopy",
+   "name": "Long canopy on the central island of Chavchavadze Avenue",
+   "status": "in use since the 2020 rebuild",
+   "dimensions_m": {
+    "roof_length": 24,
+    "roof_depth": 3.0,
+    "height": 2.8,
+    "platform_kerb": 0.15
+   },
+   "dimensions_basis": "roof length measured on Google satellite at stops 3966 and 3968 (about 24 m, plus or minus 2); the rest estimated from photo proportions (people, buses)",
+   "parts": [
+    "straight roof, nearly flat, dark steel frame with light perforated or dotted ceiling panels",
+    "dark square posts",
+    "clear glass wall sections",
+    "electronic board hung under the roof across its end",
+    "dark bench",
+    "paved island with a tactile strip along each edge; buses stop on both sides, each side has its own stop number"
+   ],
+   "colours": {
+    "frame": "#1f2226",
+    "ceiling": "#d9d5c8",
+    "glass": "clear, green tint",
+    "board": "#120808 with red letters #ff3b30"
+   },
+   "photos": [
+    {
+     "url": "https://www.bpn.ge/article/137737-tbilisshi-mgzavrta-60-axali-mosacdeli-damontazhdeba-rogori-ikneba-poto/",
+     "licence": "copyright, link only",
+     "shows": "roof, glass and board from below; place not named, taken to be Chavchavadze Avenue"
+    },
+    {
+     "url": "https://civil.ge/archives/364069",
+     "licence": "copyright, link only (Tbilisi City Hall photo)",
+     "shows": "island tip, yellow lines, buses either side"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:2025-04-17_Otokar_Centro_bus_at_Chavchavadze_Avenue.jpg",
+     "licence": "CC BY-SA 4.0",
+     "shows": "canopy edge, tactile strip and double yellow line, stops 3962 and 3964"
+    }
+   ],
+   "sources": [
+    "Google satellite",
+    "OpenStreetMap"
+   ]
+  },
+  {
+   "id": "slim_glass_2026",
+   "name": "Slim flat shelter of the rebuilt Rustaveli Avenue",
+   "status": "new, seen December 2026",
+   "dimensions_m": {
+    "module_length": 4.5,
+    "modules": "2 or more in a row",
+    "depth": 1.5,
+    "height": 2.6
+   },
+   "dimensions_basis": "estimated from photo proportions (people, buses); module length is a rough estimate",
+   "parts": [
+    "thin, nearly flat black roof plate overhanging the kerb side",
+    "black square posts on visible foot plates",
+    "framed clear glass or poster panels raised about 0.3 m above the paving"
+   ],
+   "colours": {
+    "frame": "#17191b",
+    "glass": "clear",
+    "paving": "#c9b9a6"
+   },
+   "photos": [
+    {
+     "url": "https://jam-news.net/rehabilitation-after-restoration-how-tbilisis-rustaveli-avenue-became-headache-for-citys-mayor/",
+     "licence": "copyright, link only",
+     "shows": "row of shelters seen from behind"
+    }
+   ],
+   "sources": [
+    "https://rustavi2.ge/en/news/373161"
+   ]
+  },
+  {
+   "id": "terminal_canopy",
+   "name": "Long island canopies at Didube terminal",
+   "status": "seen only from above",
+   "dimensions_m": {
+    "roof_length": "12 to 25",
+    "roof_depth": "2 to 3",
+    "height": null
+   },
+   "dimensions_basis": "rough reading of Google satellite; height unknown",
+   "parts": [
+    "long narrow dark roofs on bus islands"
+   ],
+   "colours": {
+    "roof": "dark grey"
+   },
+   "photos": [],
+   "sources": [
+    "Google satellite at stops 4597 and 4598"
+   ]
+  },
+  {
+   "id": "pole_only",
+   "name": "Stop with a sign on a pole, no shelter",
+   "status": "common away from main streets",
+   "dimensions_m": {
+    "pole_height": 2.8,
+    "pole_diameter": 0.06,
+    "sign": {
+     "width": 0.6,
+     "height": 0.9
+    }
+   },
+   "dimensions_basis": "estimated from photo proportions (people, buses)",
+   "parts": [
+    "grey steel pole",
+    "blue upright sign with a white field and a black bus"
+   ],
+   "colours": {
+    "sign": "#1d5fae",
+    "field": "#ffffff",
+    "pole": "#8d9194"
+   },
+   "photos": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Arrivals,_Tbilisi_International_Airport,_TBS_(25876178687).jpg",
+     "licence": "CC BY 2.0",
+     "shows": "sign on pole at the airport"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Tiflis_Straßenszene_25.jpg",
+     "licence": "CC BY-SA 3.0",
+     "shows": "same sign on Rustaveli Avenue, 2018"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "led_board",
+   "name": "Free-standing electronic arrival board",
+   "status": "extra element beside a shelter or pole; older design, those on Rustaveli Avenue may have gone in the 2026 rebuild",
+   "dimensions_m": {
+    "height": 3.0,
+    "width": 1.4,
+    "screen": {
+     "width": 1.2,
+     "height": 0.75
+    }
+   },
+   "dimensions_basis": "estimated from photo proportions (people, buses)",
+   "parts": [
+    "two dark square posts with small pyramid caps",
+    "red LED text, 8 lines: route, destination in Georgian, minutes; last line shows the stop number as ID and the text-message number",
+    "poster board below, often a payment kiosk in front"
+   ],
+   "colours": {
+    "frame": "#2b2523",
+    "text": "#ff3a2a"
+   },
+   "photos": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_public_transport_display_2023_06_43_01_900000.jpg",
+     "licence": "CC BY-SA 4.0",
+     "shows": "board of stop 814, 19 September 2023"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Tiflis_Straßenszene_25.jpg",
+     "licence": "CC BY-SA 3.0",
+     "shows": "board with kiosk, 2018"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "road_markings": {
+  "bus_lane_line": {
+   "with_flow": "single solid yellow line",
+   "contraflow": "double solid yellow line",
+   "line_width_m": 0.15,
+   "basis": "colour and number from photos; width estimated"
+  },
+  "lettering": {
+   "text": [
+    "BUS",
+    "BUS STOP"
+   ],
+   "colour": "#e8b23a",
+   "letter_height_m": 1.6,
+   "basis": "seen on Pirosmani Street (BUS) and Rustaveli Avenue in 2021 (BUS STOP); size estimated"
+  },
+  "zigzag": "yellow or white zigzag beside the kerb at many stops, about 20 to 30 m long, read from satellite",
+  "surface": "plain asphalt; no coloured bus lane surface seen. Red and white paint belongs to pedestrian crossings.",
+  "signs": [
+   "blue square sign with a white arrow above a bus, over or beside the lane; with a no-entry sign below it at a contraflow lane"
+  ],
+  "photos": [
+   {
+    "url": "https://netgazeti.ge/news/613245/",
+    "licence": "copyright, link only",
+    "shows": "Pirosmani Street: double yellow line, BUS, signs"
+   },
+   {
+    "url": "https://formulanews.ge/News/50477",
+    "licence": "copyright, link only",
+    "shows": "Rustaveli Avenue 2021: BUS STOP lettering"
+   },
+   {
+    "url": "https://commons.wikimedia.org/wiki/File:Тбилиси,_Otokar_Centro_на_Горгасали.jpg",
+    "licence": "CC BY-SA 4.0",
+    "shows": "overhead lane signs, October 2024"
+   }
+  ]
+ }
+}

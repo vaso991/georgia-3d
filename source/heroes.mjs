@@ -57,7 +57,9 @@ const PLAN=[
   [V,0,[[414217743,9]],null,0,1],
   [V,0,[[623938941,7]]],
   [V,0,[[194900179,8]],null,0,1],
-  [V,1,[[194900180,[[0,17],[18,19],[40,22],[78,20],[100,17],[122,14.5],[400,14.5]]]],null,0,1],
+  // Eight strips between kerbs that stay about as far apart all the way: parking, two lanes, two bus lanes, two lanes, parking.
+  // The last table moves the line to the right of its mapped place, as on satellite images and between its footways.
+  [V,1,[[194900180,[[0,17],[18,20],[40,22.5],[232,22.5],[262,19.5],[400,19.5]]]],null,0,1,[[0,0],[40,1.8],[215,1.8],[262,0],[400,0]]],
   [A,0,[[108464910,8.5],[1290767085,8]]],
   [A,0,[[1290767083,[[0,8],[570,8],[600,5.6],[645,5.6],[675,8],[735,8]]],[224386162,8],[1375714759,8],[224386160,8]],[[-3412,2003.6,null],[-3343.5,1990.5,407.4,3],[-3318.3,1983.8,406.4,3],[-3293,1977,406.7,2],[-3245,1951.3,null]],1],
 ];
@@ -83,7 +85,7 @@ function smooth(p,step=5) { // centripetal Catmull-Rom curve through the mapped 
 }
 const along=p=>p.reduce((s,q,i)=>(s.push(i ? s[i-1]+near(q,p[i-1]) : 0),s),[]);
 const table=(rows,s)=>{ let i=1; while(i<rows.length-1 && rows[i][0]<s) i++; const [a,b]=[rows[i-1],rows[i]], t=Math.max(0,Math.min(1,(s-a[0])/(b[0]-a[0]||1))); return a[1]+(b[1]-a[1])*t; };
-const built=PLAN.map(([name,k,pieces,heights,sunk,setts])=>{
+const built=PLAN.map(([name,k,pieces,heights,sunk,setts,aside])=>{
   let line=[], widths=[], total=0;
   for(const [n,[id,w]] of pieces.entries()) {
     const p=ways.get(id); if(!p) throw new Error('missing way '+id);
@@ -102,6 +104,7 @@ const built=PLAN.map(([name,k,pieces,heights,sunk,setts])=>{
     all.sort((a,b)=>a[0]-b[0]); p=all.map(a=>a[1]);
   }
   const s=along(p), f=s.at(-1)/total; widths=widths.map(([a,w])=>[a*f,w]);
+  if(aside) p=p.map(([x,z],i)=>{ const a=p[Math.max(0,i-1)], b=p[Math.min(p.length-1,i+1)], l=near(a,b), d=table(aside,s[i]); return [x-(b[1]-a[1])/l*d,z+(b[0]-a[0])/l*d]; });
   const pts=p.map(([x,z],i)=>{
     let y=T.at(x,z), level=0;
     if(marks.length && s[i]>=marks[0][0]-.7 && s[i]<=marks.at(-1)[0]+.7) {

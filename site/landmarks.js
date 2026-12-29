@@ -1,7 +1,9 @@
 import {educationPlaces,educationClear,educationShells,educationModels,buildEducation,educationDetails} from './education.js';
 import {embassyPlaces,embassyClear,embassyShells,buildEmbassy} from './embassy.js';
 import {m2Places,m2Clear,m2Shells,m2Parts,buildM2,detailM2} from './m2.js';
+import {transitParts,transitClear} from './transit.js';
 import {residencePlaces,residenceClear,residenceShells,residenceParts,buildResidences,detailResidences} from './residences.js';
+import {sightPlaces,sightClear,sightShells,sightParts,buildSights,detailSights} from './sights.js';
 import {mirtskhulavaPlaces,mirtskhulavaClear,mirtskhulavaShells,buildMirtskhulava} from './mirtskhulava.js';
 import {fuelPlaces,fuelClear,buildFuel} from './fuel.js';
 import {replaced as fuelShells, stations as fuelStations} from './data/fuel.js';
@@ -93,7 +95,7 @@ for (const part of ['add', 'box', 'cyl', 'lathe', 'beam', 'quads', 'arch', 'fram
 // The TBC head office is a whole building and always stays.
 const buildSchoolDetails = (k, T, rows) => { k.dim = true; educationDetails(k, T, rows.map(r => r.model)); k.dim = false; };
 const always = row => row[1] === 'tbcHead';
-const streamed = [[branches.filter(r => !always(r)), 2, buildBanks], [markets, 1, buildMarkets], [pharmacies, 1, buildPharmacies], [supermarkets, 1, buildSupermarkets], [fastfood, 1, buildFastfood], [fuelStations, 1, buildFuel], [educationModels.map(m => Object.assign([m.id, m.x, m.z], { model: m })), 1, buildSchoolDetails], [m2Parts, 1, detailM2], [residenceParts, 1, detailResidences]];
+const streamed = [[branches.filter(r => !always(r)), 2, buildBanks], [markets, 1, buildMarkets], [pharmacies, 1, buildPharmacies], [supermarkets, 1, buildSupermarkets], [fastfood, 1, buildFastfood], [fuelStations, 1, buildFuel], [educationModels.map(m => Object.assign([m.id, m.x, m.z], { model: m })), 1, buildSchoolDetails], [m2Parts, 1, detailM2], [residenceParts, 1, detailResidences], [sightParts, 1, detailSights], ...transitParts];
 export function shopCells(size) {
   const cells = new Map();
   streamed.forEach(([rows, at, build], kind) => {
@@ -126,7 +128,7 @@ function church(k, o) {
 }
 
 // Replace the sixteen mapped Chronicle piers and the two Aragvians footprints.
-export const HIDE = [[-4272.05,-3506.2,.12], ...groceryReplacements, ...squareReplacements, ...replace, ...[...replaced,...venueShells,...bankShells,...fuelShells,...embassyShells,...mirtskhulavaShells,...m2Shells,...residenceShells,...educationShells].map(p=>[...p,.12]), ...replacements, [-463.6,3559.5,3], [-791.6, -4508, 23.5], [39, 4824, 3], [39, 4838, 3], [-1539.5, 4065.5, 2], [-288, 3605, 45], [-733, 4433, 24], [-1038, 4294, 16], [-2918, 3803, 42], [-2512, 768, 100], [-2898, 1745, 40], [-4086, -640, 45], [-1722, 3557, 15], [-1092, 3830, 8], [-907, 4679, 12], [-866, 3932, 40], [-994, 4112, 3], [-3122, 1869, 34], [-2081, 2404, 9], [-4071, -570, 5], [-4071, -537, 10], [-4080.5, -590, 2.5]];
+export const HIDE = [[-4272.05,-3506.2,.12], ...groceryReplacements, ...squareReplacements, ...replace, ...[...replaced,...venueShells,...bankShells,...fuelShells,...embassyShells,...mirtskhulavaShells,...m2Shells,...residenceShells,...sightShells,...educationShells].map(p=>[...p,.12]), ...replacements, [-463.6,3559.5,3], [-791.6, -4508, 23.5], [39, 4824, 3], [39, 4838, 3], [-1539.5, 4065.5, 2], [-288, 3605, 45], [-733, 4433, 24], [-1038, 4294, 16], [-2918, 3803, 42], [-2512, 768, 100], [-2898, 1745, 40], [-4086, -640, 45], [-1722, 3557, 15], [-1092, 3830, 8], [-907, 4679, 12], [-866, 3932, 40], [-994, 4112, 3], [-3122, 1869, 34], [-2081, 2404, 9], [-4071, -570, 5], [-4071, -537, 10], [-4080.5, -590, 2.5]];
 HIDE.push(...[[-1059.7,4445.9,4],[-1367,4133.1,4],[-636.4,4265.8,4],[-608,4255,4],[-1124.2,4369,4],[-1120.6,4335.4,4],[-1007.5,4324.9,4],[-1113.1,3831.3,4],[-1122.3,3797.8,4],[-1243.8,4562.4,4],[-1198.5,4569.3,4],[-1283.7,4568,4],[-1333.7,4528.5,4],[-873,4570.1,4],[-1806.2,3424.8,4],[-1763.3,3520.2,4],[-1861.5,3370.6,4],[-2071.2,3401.8,4],[-2066.8,3154.2,4],[-1690.8,4415.1,4],[-1620.5,3759.2,4],[-1563,3714.7,4],[-1785.6,2413.4,4],[-1512.7,2226.4,4],[-2119.2,2348.3,4],[-1438.4,2274.6,4],[-824.4,4754.3,4],[-579,4926.6,4],[-2575.9,3805.2,4],[-2590.2,3795.3,4],[-2580.8,2452.6,4],[-2877.3,2487.7,4],[-1723.6,1006.2,4],[651.7,4996.4,4],[-3362.1,1156.7,4],[-2645.3,901.4,4],[-3552.3,2199.8,4]]);
 for (const f of Object.values(FOOT)) { const x = f[0].map(p => p[0]), z = f[0].map(p => p[1]); HIDE.push([(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2, 5]); }
 
@@ -387,8 +389,10 @@ export function* landmarkSteps(T, meta, {includeBridges=true, shops=true, take}=
   const f = shops ? k : new SignKit(T);
   for (const row of branches) buildBanks(always(row) ? k : f, T, [row]);
   buildSquare(k,T); buildMarkets(f,T); buildPharmacies(f,T); buildSupermarkets(f,T); buildFastfood(f,T); buildFuel(f,T); buildEmbassy(k,T);
-  portion(); yield; k.dim=true; buildMirtskhulava(k,T); portion(); yield; buildM2(k,T); portion(); yield; detailM2(f,T,m2Parts); portion(); yield; buildResidences(k,T); portion(); yield; detailResidences(f,T,residenceParts); portion(); yield; buildEducation(k,T); portion(); yield; educationDetails(f,T,educationModels); k.dim=false;
+  portion(); yield; k.dim=true; buildMirtskhulava(k,T); portion(); yield; buildM2(k,T); portion(); yield; detailM2(f,T,m2Parts); portion(); yield; buildResidences(k,T); portion(); yield; detailResidences(f,T,residenceParts); portion(); yield; buildSights(k,T); portion(); yield; detailSights(f,T,sightParts); portion(); yield; buildEducation(k,T); portion(); yield; educationDetails(f,T,educationModels); k.dim=false;
   davidTheBuilder(k.at(-4272.05,-3506.2,-.04)); tigerAndYouth(k,T);
+  portion(); yield;
+  for (const [rows, , build] of transitParts) build(f,T,rows);
   portion(); yield;
   return { pos: k.pos, col: k.col, mat: k.mat, glass: new Float32Array(k.gpos) };
 }
@@ -433,7 +437,7 @@ export const PLACES = [
   ['Tbilisi Sea', 'თბილისის ზღვა|Tbilisi Sea', 2600, -2700, 3600, 'The big reservoir north-east of the centre.', 20],
 ];
 for (const p of PLACES2) { p[8] = p[0] === 'Mother of Georgia' ? 9000 : 2300; PLACES.push(p); } // their labels show only from nearby
-PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...embassyPlaces, ...mirtskhulavaPlaces, ...m2Places, ...residencePlaces, ...bankPlaces, ...marketPlaces, ...pharmacyPlaces, ...supermarketPlaces, ...fastfoodPlaces, ...fuelPlaces, ...educationPlaces,
+PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...embassyPlaces, ...mirtskhulavaPlaces, ...m2Places, ...residencePlaces, ...sightPlaces, ...bankPlaces, ...marketPlaces, ...pharmacyPlaces, ...supermarketPlaces, ...fastfoodPlaces, ...fuelPlaces, ...educationPlaces,
   ['David the Builder Statue','დავით აღმაშენებლის ძეგლი|დავით აღმაშენებელი David Aghmashenebeli Statue David Agmashenebeli King David IV Dighomi Digomi',-4272.05,-3506.2,22,'King David IV on horseback above the traffic island on Marshal Gelovani Avenue in Dighomi.',15,-.72,750,{low:true}],
   ['The Tiger and the Youth','ვეფხი და მოყმე|ვეფხვი და მოყმე ვეფხისა და მოყმის ძეგლი Vepkhi da Mokme Vepkhvi da Moqme Tiger and the Knight Tiger and Youth statue',...tigerSpot,26,'Sculpture of 1969 by Elguja Amashukeli after the folk ballad, on a sandstone block beside Marshal Gelovani Avenue.',7,2.88,900,{low:true}],
   ['Shota Rustaveli Monument','შოთა რუსთაველის ძეგლი|Rustaveli statue square',-2502.8,2895.5,32,'Monument to the poet in front of Rustaveli Metro.',9,.95,600],
@@ -442,4 +446,4 @@ PLACES.push(...squarePlaces, ...metroPlaces, ...venuePlaces, ...embassyPlaces, .
 // most important first
 const TOP = 'Narikala Fortress;Holy Trinity Cathedral;Mother of Georgia;Peace Bridge;Chronicle of Georgia;Sulphur baths;Mtatsminda Park;Metekhi Church;Freedom Square and City Hall;Old Tbilisi;Rustaveli Avenue;Opera and Ballet Theatre;Gabriadze Clock Tower;National Botanical Garden;Funicular station;Vakhtang Gorgasali Statue;David the Builder Statue;The Tiger and the Youth;Rike Park;Orbeliani Baths;Leghvtakhevi Waterfall;Mtatsminda and TV tower;Sioni Cathedral;Anchiskhati Basilica;Mtatsminda Pantheon;Georgian National Museum;Dry Bridge Market;Shardeni Street;Meidan Square;Orbeliani Square;David Agmashenebeli Avenue;Fabrika;Parliament;Rustaveli Theatre;Kashveti Church;Presidential Palace;National Gallery;Turtle Lake;Lisi Lake;Tbilisi Sea;Vake Park;Museum of Ethnography;Tbilisi State University;Tbilisi Circus;Tbilisi Concert Hall'.split(';'), rank = p => { const i = TOP.indexOf(p[0]); return i < 0 ? 99 : i; }; PLACES.sort((a, b) => rank(a) - rank(b));
 // ground kept free of trees so ruins and terraces stay visible
-export const CLEAR = [interchangeClear, tigerClear, [[-4278,-3512],[-4266,-3512],[-4266,-3500],[-4278,-3500]], ...marketClear, ...pharmacyClear, ...supermarketClear, ...fastfoodClear, ...fuelClear, ...embassyClear, ...mirtskhulavaClear, ...m2Clear, ...residenceClear, ...educationClear, ...parkClear, ...metroClear, ...venueWalls, ...venueFronts, ...venueYards.map(y=>y[1]), ...bankWalls, ...bankFronts, ...bankYards.map(y=>y[1]), ...clearings, [[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];
+export const CLEAR = [...transitClear, interchangeClear, tigerClear, [[-4278,-3512],[-4266,-3512],[-4266,-3500],[-4278,-3500]], ...marketClear, ...pharmacyClear, ...supermarketClear, ...fastfoodClear, ...fuelClear, ...embassyClear, ...mirtskhulavaClear, ...m2Clear, ...residenceClear, ...sightClear, ...educationClear, ...parkClear, ...metroClear, ...venueWalls, ...venueFronts, ...venueYards.map(y=>y[1]), ...bankWalls, ...bankFronts, ...bankYards.map(y=>y[1]), ...clearings, [[23,4810],[55,4810],[55,4846],[23,4846]], [[-823,-4540],[-760,-4540],[-760,-4475],[-823,-4475]], [[-1034, 4650], [-1012, 4640], [-930, 4628], [-900, 4640], [-868, 4660], [-856, 4700], [-880, 4730], [-930, 4730], [-1012, 4702], [-1040, 4690]], [[-1130, 4655], [-1030, 4655], [-1030, 4685], [-1130, 4685]], [[-1330, 4640], [-1262, 4632], [-1258, 4664], [-1330, 4668]], [[-800, 4398], [-690, 4398], [-690, 4460], [-800, 4460]], [[-930, 4775], [-890, 4775], [-890, 4815], [-930, 4815]], [[-5650, 2494], [-5626, 2506], [-5672, 2606], [-5704, 2592]], [[-10700, 9905], [-10580, 9905], [-10580, 9965], [-10700, 9965]], [[-2612, 3780], [-2545, 3780], [-2545, 3832], [-2612, 3832]]];

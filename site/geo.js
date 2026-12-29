@@ -1,3 +1,4 @@
+import {busWidths} from './data/buswidths.js';
 import {holdsShop,marketWall,marketPaving} from './market-grid.js';
 import {stores,forecourts} from './data/grocers.js';
 import {parkPaving} from './data/freedom.js';
@@ -9,6 +10,7 @@ import {embassyYards,embassyWallAt} from './embassy.js';
 import {mirtskhulavaYards,oldPitch} from './mirtskhulava.js';
 import {m2Yards,m2Pitch} from './m2.js';
 import {residenceYards} from './residences.js';
+import {sightYards} from './sights.js';
 import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
@@ -21,7 +23,7 @@ import { corners, tapers, joins } from './data/roadfixes.js';
 import { tight } from './data/kerbcorners.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards,...m2Yards,...residenceYards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards,...m2Yards,...residenceYards,...sightYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));
@@ -501,7 +503,8 @@ export function readRoads(buf, open = true) {
       pier:new Uint8Array(m),one:0,t0:0,t1:0,id:65535});
   }
   if(open) joinPassages(out);
-  if(open && open!=='rough') { tidyRoads(out); kerbs(out); roundCorners(out); }
+  if(open && open!=='narrow') widen(out);
+  if(open && open!=='rough' && open!=='narrow') { tidyRoads(out); kerbs(out); roundCorners(out); }
   return out;
 }
 
@@ -559,6 +562,12 @@ function setPoints(r,points) { // [x,y,z,width,bridge,pier]
   const m=r.m=points.length; r.c=Float32Array.from(points.flatMap(p=>p.slice(0,3)));
   r.wv=Uint8Array.from(points,p=>p[3]); r.br=Uint8Array.from(points,p=>p[4]); r.pier=Uint8Array.from(points,p=>p[5]);
   r.s=new Float32Array(m); for(let i=1;i<m;i++) r.s[i]=r.s[i-1]+Math.hypot(r.c[i*3]-r.c[i*3-3],r.c[i*3+2]-r.c[i*3-1]);
+}
+
+// Streets with a bus lane get the width of their real number of lanes where there is room (source/buswidths.py).
+function widen(roads) {
+  for(const [i,...widths] of busWidths) for(const [p,w] of widths) roads[i].wv[p]=w;
+  for(const [i] of busWidths) roads[i].w=Math.max(...roads[i].wv)/8;
 }
 
 // Corrections found by source/roads-tidy.py: ends that stop just short of a street, sudden changes of
@@ -863,6 +872,28 @@ export function buildSquares(T) {
     lay(first,first+1,first+2,up);
   }
   return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: new Uint32Array(X) };
+}
+
+// Yellow bus lane paint: strips laid on the street surface, or level on a deck. See site/transit.js.
+export function buildPaint(T, strips) {
+  const P=[], I=[], S=[], X=[], up=.485, soft=drape(T,P,I,S,X,0,0), exact=follow(T,P,I,S,X,0,0);
+  for(const {p,w,kind=20} of strips) { // 21 and 22: a single or double line with asphalt beside it, which covers the white marks below
+    let last=-1, along=0;
+    p.forEach(([x,z,deck],i)=>{
+      const a=p[Math.max(0,i-1)], b=p[Math.min(p.length-1,i+1)], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1, dx=(b[0]-a[0])/l, dz=(b[1]-a[1])/l, n=P.length/3;
+      if(i) along+=Math.hypot(x-p[i-1][0],z-p[i-1][1]);
+      for(const e of [-1,1]) { const X1=x-dz*w/2*e, Z1=z+dx*w/2*e, g=T.at(X1,Z1); P.push(X1,(deck ? Math.max(deck,g) : g)+up,Z1); I.push(e,kind,along,0); S.push(w,0); }
+      if(i) {
+        if(deck || p[i-1][2]) X.push(last,last+1,n,last+1,n+1,n);
+        else {
+          const lay=nearAvenue(x,z) || inYard(x,z,4) ? soft : exact;
+          for(const [a,b,c] of [[last,last+1,n],[last+1,n+1,n]]) { const turn=(P[b*3]-P[a*3])*(P[c*3+2]-P[a*3+2])-(P[b*3+2]-P[a*3+2])*(P[c*3]-P[a*3]); if(turn>0) lay(a,c,b,up); else lay(a,b,c,up); }
+        }
+      }
+      last=n;
+    });
+  }
+  return { pos: new Float32Array(P), inf: new Float32Array(I), siz: new Float32Array(S), idx: P.length/3 > 65535 ? new Uint32Array(X) : new Uint16Array(X) };
 }
 
 export function roadCells(roads, size = 1500) {
