@@ -17,6 +17,7 @@ const {parkedCars,areaWalls}=await import('../site/areas.js');
 const {replaced,rows}=await import('../site/data/stationareas.js');
 const {replaced:venueShells,outlines:venueOutlines}=await import('../site/data/venues.js');
 const {m2Cars,m2Shells,m2Walls,m2Places,complexes}=await import('../site/m2.js');
+const {residences,residenceShells,residenceWalls,residencePlaces}=await import('../site/residences.js');
 const {mirtskhulavaCars,mirtskhulavaShells,mirtskhulavaWalls,mirtskhulavaPlaces}=await import('../site/mirtskhulava.js');
 const {buildVenues,venueList,venuePlaces,venueCars,venueWalls}=await import('../site/venues.js');
 const {branches,replaced:bankShells}=await import('../site/data/banks.js');
@@ -509,6 +510,13 @@ assert(buildSquares(T).pos.every(Number.isFinite));
   assert.equal(complexes.length,18); assert.equal(m2Places.length,18);
   for(const p of m2Places) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite),p[0]);
   for(const ring of m2Walls) { assert(ring.length>3 && ring.flat().every(Number.isFinite)); }
+}
+{ // Archi, Lisi Development, Anagi Development and Domus.
+  for(const [x,z] of residenceShells) assert(hidden({cx:x,cz:z}),'Residence shell '+[x,z]);
+  assert.equal(residences.length,72); assert.equal(residencePlaces.length,72); assert.equal(new Set(residencePlaces.map(p=>p[0])).size,72);
+  for(const p of residencePlaces) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite),p[0]);
+  for(const c of residences) for(const o of c.towers) assert(o.ring?.length>3 && o.ring.flat().every(Number.isFinite),c.id);
+  for(const ring of residenceWalls) assert(ring.length>3 && ring.flat().every(Number.isFinite));
 }
 const L=buildLandmarks(T,meta);
 if(output){

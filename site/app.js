@@ -8,6 +8,7 @@ import {venueBoards,venueCars} from './venues.js';
 import {parkTrees} from './data/freedom.js';
 import {mirtskhulavaCars,mirtskhulavaTrees} from './mirtskhulava.js';
 import {m2Cars,m2Trees} from './m2.js';
+import {residenceTrees} from './residences.js';
 import {tigerTrees,tigerWall} from './monuments.js';
 import {trees as streetTrees} from './data/stationareas.js';
 import * as THREE from 'three';
@@ -586,7 +587,7 @@ async function trees(img, X) {
   for (const t of meta.trees) add(t[0], t[1], 1);
   // Kerbside trees stand inside paved areas, where scattered trees are not allowed.
   let kerb = 0;
-  for (const [x0,z0,x1,z1,count,s] of [...streetTrees,...mirtskhulavaTrees,...m2Trees,...tigerTrees]) for (let i=0; i<count; i++) {
+  for (const [x0,z0,x1,z1,count,s] of [...streetTrees,...mirtskhulavaTrees,...m2Trees,...residenceTrees,...tigerTrees]) for (let i=0; i<count; i++) {
     const t=count>1?i/(count-1):0, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t, k=Math.floor(x/450)+','+Math.floor(z/450);
     if (onRoad(x,z) || blocked(x,z)) continue;
     if (!cells.has(k)) cells.set(k, []);

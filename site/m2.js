@@ -6,7 +6,7 @@ import {sign} from './venues.js';
 import {mix,turning,pane,patch,strip,bench,lamp,playSet,swing} from './mirtskhulava.js';
 
 // Daylight in the viewer deepens strong colours, so they start paler than in the photographs.
-const soft=(c,by=.38)=>{ const q=[c>>16,c>>8&255,c&255], g=q[0]*.3+q[1]*.59+q[2]*.11; return q.reduce((s,v)=>s*256+Math.round(Math.min(246,(v+(g-v)*by)*.93+16)),0); };
+export const soft=(c,by=.38)=>{ const q=[c>>16,c>>8&255,c&255], g=q[0]*.3+q[1]*.59+q[2]*.11; return q.reduce((s,v)=>s*256+Math.round(Math.min(246,(v+(g-v)*by)*.93+16)),0); };
 const PI=Math.PI, FLOOR=3.05, DEEP=1.05;
 const white=0xeceae4, cream=0xddd3bd, beige=0xcbbfa6, pale=0xbdbcb7, grey=0x85878a, slate=0x55595e, dark=0x2b3238, black=0x25282b, red=soft(0xb8573a), rust=soft(0xb4583c), terracotta=soft(0xb0644a), tan=soft(0xb98d5c), wood=0x9a6b43, coral=soft(0xb9535a), rail=0x4a5054, clear=0x9fb3b5, glazing=0x36454e, kerb=0x9a978f, steel=0xb8bdbf;
 
@@ -69,13 +69,13 @@ function front(k,o,l,text,fine) {
 // ---- One building ----
 // ring, floors; base: height of the ground part, bc its colour, shop: glass fronts in it; wall, tints, long, short:
 // fronts for long and short walls; faces: fronts by wall; open: the packed building stays below `base`.
-function settle(T,o) {
+export function settle(T,o) {
   if(o.y0!==undefined) return o;
   const g=o.ring.map(p=>T.at(...p)); o.low=Math.min(...g)-1.2; o.y0=(o.floor!==undefined ? T.at(...o.floor) : Math.max(...g))+.15+(o.up??0);
   const storey=o.storey ?? FLOOR; o.base??=4.1; o.y1=o.from!==undefined ? o.base+(o.from-1)*storey : o.base; o.levels=o.floors-1-(o.from!==undefined ? o.from-1 : 0); o.H=o.y1+o.levels*storey; return o;
 }
 const face=(o,l,i)=>o.faces?.[i] ?? (l>(o.cut??17) ? o.long : l>4.4 ? o.short ?? o.long : '.');
-function body(k,T,o) {
+export function body(k,T,o) {
   settle(T,o); const {ring,y0,y1,H}=o, S=o.kind ?? 0, skip=i=>o.shared?.[i]!==undefined;
   if(o.from===undefined && !o.open) k.at(...ring[0],0,y0).poly([ring],y0+y1-.02-o.low,o.low,o.bc ?? o.wall,o.bk ?? 0,grey,0);
   k.at(...ring[0],0,y0).poly([ring],H-y1+.9,y0+y1-(o.open ? .3 : 0),o.wall,S,o.roof ?? 0x97989a,0);
@@ -86,7 +86,7 @@ function body(k,T,o) {
     front(k,o,l,face(o,l,i),false);
   });
 }
-function trimmings(k,T,o) {
+export function trimmings(k,T,o) {
   settle(T,o); const {ring,y0,y1,H}=o, n=ring.length, s=turning(ring);
   k.edges(ring,(x,z,l,a,i)=>{
     if(o.shared?.[i]!==undefined) return; k.at(x,z,a,y0); front(k,o,l,face(o,l,i),true);
@@ -109,7 +109,7 @@ function trimmings(k,T,o) {
 const turningSide=(a,m)=>Math.sign(Math.sin(a)*m[0]+Math.cos(a)*m[1]) || 1;
 
 // ---- Rings that are not mapped ----
-const quad=(c,w,l,a)=>[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]].map(([x,z])=>[c[0]+x*Math.cos(a)+z*Math.sin(a),c[1]-x*Math.sin(a)+z*Math.cos(a)]);
+export const quad=(c,w,l,a)=>[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]].map(([x,z])=>[c[0]+x*Math.cos(a)+z*Math.sin(a),c[1]-x*Math.sin(a)+z*Math.cos(a)]);
 const cutX=(ring,x,left)=>{ const out=[]; ring.forEach((p,i)=>{ const q=ring[(i+1)%ring.length], a=left ? p[0]<=x : p[0]>=x, b=left ? q[0]<=x : q[0]>=x; if(a) out.push(p); if(a!==b) out.push(mix(p,q,(x-p[0])/(q[0]-p[0]))); }); return out; };
 const sharedAt=(ring,...xs)=>Object.fromEntries(ring.flatMap((p,i)=>{ const q=ring[(i+1)%ring.length]; return xs.some(x=>Math.abs(p[0]-x)<.02 && Math.abs(q[0]-x)<.02) ? [[i,1]] : []; }));
 // Tower on the corner of the L-shaped building at 25 Kazbegi Avenue.
@@ -207,32 +207,42 @@ export const complexes=[
     benches:[[...G(580,345),.7]], lamps:[G(460,300),G(690,390),G(700,592),G(860,596)], cars:[[...G(700,270),...G(700,360)],[...G(740,270),...G(740,360)]],
     trees:[[...G(690,415),...G(738,480),5,.8],[...G(690,510),...G(690,580),4,.8],[...G(908,170),...G(908,580),14,.8],[...G(455,350),...G(640,352),6,.6],[...G(262,130),...G(262,330),7,.7]]}
 ];
-const within=(r,x,z)=>r.reduce((c,p,i)=>{ const q=r[(i+r.length-1)%r.length]; return (p[1]>z)!==(q[1]>z) && x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0] ? !c : c; },false);
-for(const c of complexes) for(const o of c.towers ?? []) { // Walls against a taller neighbour are left out, those above a lower one stay plain.
+export const within=(r,x,z)=>r.reduce((c,p,i)=>{ const q=r[(i+r.length-1)%r.length]; return (p[1]>z)!==(q[1]>z) && x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0] ? !c : c; },false);
+export function link(list) {
+for(const c of list) for(const o of c.towers ?? []) { // Walls against a taller neighbour are left out, those above a lower one stay plain.
   const s=turning(o.ring); o.faces={...o.faces}; o.shared={...o.shared};
   o.ring.forEach((p,i)=>{ const q=o.ring[(i+1)%o.ring.length], l=Math.hypot(q[0]-p[0],q[1]-p[1]), m=mix(p,q,.5), x=m[0]+(q[1]-p[1])/l*s*.7, z=m[1]-(q[0]-p[0])/l*s*.7;
     for(const t of c.towers) if(t!==o && t.from===undefined && o.from===undefined && within(t.ring,x,z)) { if(t.floors>=o.floors) o.shared[i]=1; else o.faces[i]??='.'; } });
 }
-for(const c of complexes) { c.towers??=[]; for(const l of c.pitches ?? []) l.ring??=quad(l.c0,l.w,l.l,l.a); }
+for(const c of list) { c.towers??=[]; for(const l of c.pitches ?? []) l.ring??=quad(l.c0,l.w,l.l,l.a); }
+return list;
+}
+link(complexes);
 
-const everything=f=>complexes.flatMap(f);
 export const m2Shells=shells;
-// Buildings with a passage keep their packed walls, so walkers are stopped there already.
-export const m2Walls=everything(c=>[...c.towers.filter(o=>!o.open && o.from===undefined).map(o=>o.ring),...(c.walls ?? []),...(c.extra ?? [])]);
-export const m2Yards=everything(c=>[...(c.lawns ?? []).map(r=>[8,r]),...(c.paths ?? []).map(([a,b,w])=>[9,strip(a,b,w)])]);
-// The mapped pitches that the models draw again with lines, goals and a fence.
-export const m2Pitch=(x,z)=>pitched.some(r=>within(r,x,z));
-const pitched=everything(c=>(c.pitches ?? []).map(p=>p.ring));
-export const m2Clear=[...everything(c=>[...c.towers.map(o=>o.ring),...(c.walls ?? []),...(c.extra ?? []),...(c.pitches ?? []).map(p=>p.ring),...(c.plays ?? []).map(([x,z,r])=>quad([x,z],r*2,r*2,0))])];
-export const m2Places=complexes.map(({x,z,place:[name,names,far,text,up,yaw]})=>[name,names,x,z,far,text,up,yaw,1500]);
-export const m2Trees=everything(c=>c.trees ?? []).filter(t=>t[4]);
-export const m2Cars=everything(c=>(c.cars ?? []).flatMap(([x0,z0,x1,z1])=>{
-  const l=Math.hypot(x1-x0,z1-z0), n=Math.floor(l/2.8), a=Math.atan2(-(z1-z0),x1-x0);
-  return Array.from({length:n},(_,i)=>[x0+(x1-x0)*(i+.5)/n,z0+(z1-z0)*(i+.5)/n,a+(i%3===1 ? PI : 0),i]).filter(p=>(Math.abs(Math.floor(p[0]*7.3))+p[3]*5)%4).map(p=>p.slice(0,3));
-}));
+// What the rest of the city needs to know about a list of complexes.
+export function lists(complexes) {
+  const everything=f=>complexes.flatMap(f), pitched=everything(c=>(c.pitches ?? []).map(p=>p.ring));
+  return {
+    // Buildings with a passage keep their packed walls, so walkers are stopped there already.
+    walls:everything(c=>[...c.towers.filter(o=>!o.open && o.from===undefined).map(o=>o.ring),...(c.walls ?? []),...(c.extra ?? [])]),
+    yards:everything(c=>[...(c.lawns ?? []).map(r=>[8,r]),...(c.paving ?? []).map(r=>[9,r]),...(c.paths ?? []).map(([a,b,w])=>[9,strip(a,b,w)])]),
+    // The mapped pitches that the models draw again with lines, goals and a fence.
+    pitch:(x,z)=>pitched.some(r=>within(r,x,z)),
+    clear:everything(c=>[...c.towers.map(o=>o.ring),...(c.walls ?? []),...(c.extra ?? []),...(c.pitches ?? []).map(p=>p.ring),...(c.plays ?? []).map(([x,z,r])=>quad([x,z],r*2,r*2,0))]),
+    places:complexes.filter(c=>c.place).map(({x,z,place:[name,names,far,text,up,yaw]})=>[name,names,x,z,far,text,up,yaw,1500]),
+    trees:everything(c=>c.trees ?? []).filter(t=>t[4]),
+    cars:everything(c=>(c.cars ?? []).flatMap(([x0,z0,x1,z1])=>{
+      const l=Math.hypot(x1-x0,z1-z0), n=Math.floor(l/2.8), a=Math.atan2(-(z1-z0),x1-x0);
+      return Array.from({length:n},(_,i)=>[x0+(x1-x0)*(i+.5)/n,z0+(z1-z0)*(i+.5)/n,a+(i%3===1 ? PI : 0),i]).filter(p=>(Math.abs(Math.floor(p[0]*7.3))+p[3]*5)%4).map(p=>p.slice(0,3));
+    })),
+    parts:everything(c=>[...c.towers.map((o,i)=>[c.id+i,o.ring[0][0],o.ring[0][1],o,null]),[c.id,c.x,c.z,null,c]])
+  };
+}
+export const {walls:m2Walls,yards:m2Yards,pitch:m2Pitch,clear:m2Clear,places:m2Places,trees:m2Trees,cars:m2Cars,parts:m2Parts}=lists(complexes);
 
 // ---- Buildings with their own shapes ----
-const high=(T,ring)=>Math.max(...ring.map(p=>T.at(...p))), low=(T,ring)=>Math.min(...ring.map(p=>T.at(...p)));
+export const high=(T,ring)=>Math.max(...ring.map(p=>T.at(...p))), low=(T,ring)=>Math.min(...ring.map(p=>T.at(...p)));
 const own={
   // Three stone frames of two storeys, shifted sideways one above another, over dark glass.
   chav(k,T,fine) {
@@ -320,7 +330,7 @@ const own={
 };
 const skyFront=()=>{ let best=null; rings.sky.forEach((p,i)=>{ const q=rings.sky[(i+1)%rings.sky.length], l=Math.hypot(q[0]-p[0],q[1]-p[1]); if(!best || l>best[2]) best=[p,q,l]; }); return best; };
 // White band round a tower, seen from outside and from above.
-function skirt(k,ring,y,h,out,c) {
+export function skirt(k,ring,y,h,out,c) {
   const s=turning(ring), n=ring.length, o=ring.map((p,i)=>{ const a=ring[(i+n-1)%n], b=ring[(i+1)%n], l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [p[0]+(b[1]-a[1])/l*s*out,p[1]-(b[0]-a[0])/l*s*out]; });
   const row=(r,t)=>[...r,r[0]].map(p=>[p[0],t,p[1]]), order=s>0 ? r=>r.reverse() : r=>r; k.at(0,0,0,0).quads([order(row(ring,y+h)),order(row(o,y+h)),order(row(o,y))],c,0);
 }
@@ -332,7 +342,7 @@ function special(k,T,o) {
 }
 
 // ---- Yards ----
-function grounds(k,T,c) {
+export function grounds(k,T,c) {
   for(const p of c.pitches ?? []) {
     const r=p.ring, hs=r.map(q=>T.at(...q)), y=Math.max(...hs)+.3, b=Math.min(...hs)-.4, m=mix(r[0],r[2],.5), W=Math.hypot(r[1][0]-r[0][0],r[1][1]-r[0][1]), L=Math.hypot(r[2][0]-r[1][0],r[2][1]-r[1][1]), a=Math.atan2(-(r[1][1]-r[0][1]),r[1][0]-r[0][0]);
     k.at(...r[0],0,y).poly([r],y-b,b,kerb,0,p.c,0); k.at(...m,a,y+.06); const line=(w,d,x,z)=>k.box(w,.03,d,x,0,z,0xf0f2ec);
@@ -358,7 +368,5 @@ function grounds(k,T,c) {
 }
 
 // Walls, windows and roofs always stand. Balconies, slats, roof details and yards are built round the camera.
-const parts=everything(c=>[...c.towers.map((o,i)=>[c.id+i,o.ring[0][0],o.ring[0][1],o,null]),[c.id,c.x,c.z,null,c]]);
-export const m2Parts=parts;
-export function buildM2(k,T) { for(const [,,,o,c] of parts) if(o) body(k,T,o); else if(c.custom) own[c.custom](k,T,false); }
+export function buildM2(k,T) { for(const [,,,o,c] of m2Parts) if(o) body(k,T,o); else if(c.custom) own[c.custom](k,T,false); }
 export function detailM2(k,T,rows) { const dim=k.dim; k.dim=true; for(const [,,,o,c] of rows) if(o) { trimmings(k,T,o); special(k,T,o); } else { if(c.custom) own[c.custom](k,T,true); grounds(k,T,c); } k.dim=dim; }

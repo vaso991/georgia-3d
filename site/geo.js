@@ -8,6 +8,7 @@ import {yards as bankYards, branches} from './data/banks.js';
 import {embassyYards,embassyWallAt} from './embassy.js';
 import {mirtskhulavaYards,oldPitch} from './mirtskhulava.js';
 import {m2Yards,m2Pitch} from './m2.js';
+import {residenceYards} from './residences.js';
 import {forecourts as fuelYards} from './data/fuel.js';
 // Turns the packed city data into plain vertex arrays. No rendering code in here.
 import { marketBoundary } from './data/aisles.js';
@@ -20,7 +21,7 @@ import { corners, tapers, joins } from './data/roadfixes.js';
 import { tight } from './data/kerbcorners.js';
 import { ShapeUtils, Vector2 } from 'three';
 
-const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards,...m2Yards];
+const yards=[...forecourts,...parkPaving,...stationYards,...venueYards,...bankYards,...fuelYards,...embassyYards,...mirtskhulavaYards,...m2Yards,...residenceYards];
 // Paving in the station yards needs a closer fit than open ground, because
 // several nearly level surfaces lie on top of one another there.
 const yardBoxes=yards.map(([,ring])=>[0,1].flatMap(i=>[Math.min(...ring.map(p=>p[i])),Math.max(...ring.map(p=>p[i]))]).concat([ring]));

@@ -718,10 +718,8 @@ function isaniMall(k,T) {
 }
 function homemart(k,T) {
   const ring=outlines.homemart, top=block(k,T,ring,14.5,0xd3bd93,0xb5afa3,{m:1,cap:0xe0d0ac});
-  const a=-13*RAD, [cx,cz]=middle(ring), c=offset(cx,cz,a,2,-22), f=[[-24,-10],[24,-10],[24,10],[-24,10]].map(p=>offset(...c,a,...p));
-  // Residential slab behind the shopping centre.
-  k.at(...c,a,top).poly([f],58,top,0xd9d3c6,0,0x9d9a92,0);
-  k.edges(f,(x,z,l,b)=>{ k.at(x,z,b,top); for(let q=0;q<18;q++) bays(l,4,(u,w,j)=>{ k.box(w-1.4,1.7,.1,u,q*3.2+.9,.03,glass,5); if(l>30&&j%3!==1) k.box(w-.5,1,1.1,u,q*3.2,.5,0xe6e0d3); }); });
+  // Archi Tower (residences.js) stands on the back half of the roof.
+  const a=-13*RAD, [cx,cz]=middle(ring), c=[-5197,2022.5], f=[[-29,-12],[29,-12],[29,12],[-29,12]].map(p=>offset(...c,a,...p));
   walls(k,T,ring,top,5,(l,h,b,i,x,z,j,n)=>{
     if(turn(b,-13)<12 && l>30) { // Avenue front with a broad arch.
       k.box(l,h-1,.1,0,0,.02,0xd3bd93,1);

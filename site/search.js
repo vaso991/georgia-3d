@@ -10,6 +10,7 @@
 // 5. Spelling mistakes and other keyboard layouts are tried only when 1 to 4 find no street and no full name.
 // Among streets: whole words before beginnings of words, surname before first name, the asked type of
 // street first, main streets before lanes and dead ends, then the longer, wider and more central street.
+import {residenceList} from './residences.js';
 import {PLACES} from './landmarks.js';
 import {educationList,superseded} from './education.js';
 import {marketList} from './markets.js';
@@ -114,12 +115,12 @@ const FORMER=[
   ['Amaghleba Street',-1800,4400,'Davitashvili Street','დავითაშვილის ქუჩა']
 ];
 // Names of chains and kinds of places that open a full list, for other spellings and small mistakes.
-const CHAINS='university;universities;school;schools;public school;private school;college;უნივერსიტეტი;სკოლა;საჯარო სკოლა;კერძო სკოლა;კოლეჯი;spar;2 nabiji;ori nabiji;nikora;nikora xl;libre;pharmacy;pharmadepot;psp;aversi;gpc;impex;clean house;sufta sakhli;gvirila;magniti;carrefour;carrefour city;carrefour market;europroduct;subway;dunkin;dunkin donuts;smart;petrol station;gas station;gulf;wissol;socar;rompetrol;lukoil;portal;connect;neogas;frego;eco energy;ekopetrol;galoni;wigo;bp;goodwill;agrohub;mcdonalds;mcdonald;kfc;wendys;mall;shopping mall;bank;bank of georgia;tbc;tbc bank;solo;valuto;metro;metro stations;აფთიაქი;ბანკი;მოლი;მეტრო;ბენზინგასამართი;ორი ნაბიჯი;სუფთა სახლი;მაკდონალდსი;სავაჭრო ცენტრი;ჯიპისი;პსპ;კარფური;ევროპროდუქტი;საქართველოს ბანკი;თიბისი;სპარი;ნიკორა;ლიბრე;ავერსი;გუდვილი;აგროჰაბი;საბვეი;დანკინი;გალფი;ვისოლი;სოკარი;რომპეტროლი;ლუკოილი'.split(';').map(name=>({name,key:parse(name).words.join('')}));
+const CHAINS='archi;არქი;domus;domus development;დომუსი;anagi;anagi development;ანაგი;lisi development;ლისი დეველოპმენტი;university;universities;school;schools;public school;private school;college;უნივერსიტეტი;სკოლა;საჯარო სკოლა;კერძო სკოლა;კოლეჯი;spar;2 nabiji;ori nabiji;nikora;nikora xl;libre;pharmacy;pharmadepot;psp;aversi;gpc;impex;clean house;sufta sakhli;gvirila;magniti;carrefour;carrefour city;carrefour market;europroduct;subway;dunkin;dunkin donuts;smart;petrol station;gas station;gulf;wissol;socar;rompetrol;lukoil;portal;connect;neogas;frego;eco energy;ekopetrol;galoni;wigo;bp;goodwill;agrohub;mcdonalds;mcdonald;kfc;wendys;mall;shopping mall;bank;bank of georgia;tbc;tbc bank;solo;valuto;metro;metro stations;აფთიაქი;ბანკი;მოლი;მეტრო;ბენზინგასამართი;ორი ნაბიჯი;სუფთა სახლი;მაკდონალდსი;სავაჭრო ცენტრი;ჯიპისი;პსპ;კარფური;ევროპროდუქტი;საქართველოს ბანკი;თიბისი;სპარი;ნიკორა;ლიბრე;ავერსი;გუდვილი;აგროჰაბი;საბვეი;დანკინი;გალფი;ვისოლი;სოკარი;რომპეტროლი;ლუკოილი'.split(';').map(name=>({name,key:parse(name).words.join('')}));
 const chainKey=new Map(CHAINS.map(c=>[c.key,c.name]));
 export function fullList(q) {
   if(['metro','metro stations','subway','მეტრო'].includes(q)) // the word also names the sandwich restaurants, which come first
     return [...(q==='subway'?[...fastfoodList(q),...venueList(q)]:[]),...metroPlaces];
-  return [...marketList(q),...pharmacyList(q),...supermarketList(q),...fastfoodList(q),...fuelList(q),...venueList(q),...bankList(q,PLACES),...educationList(q)];
+  return [...marketList(q),...pharmacyList(q),...supermarketList(q),...fastfoodList(q),...fuelList(q),...venueList(q),...bankList(q,PLACES),...educationList(q),...residenceList(q)];
 }
 
 const ALSO={'Freedom Square and City Hall':'|Liberty Square'};
