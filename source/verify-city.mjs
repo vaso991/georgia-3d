@@ -9,7 +9,7 @@ const resolve = `export function resolve(s,c,next) {
   return s==='three' ? {url:${JSON.stringify(three.href)},shortCircuit:true} : next(s,c);
 }`;
 register('data:text/javascript,'+encodeURIComponent(resolve));
-const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk,inPassage,inside,settle,settleRoads} = await import('../site/geo.js');
+const {unpack,Terrain,readChunks,readRoads,buildRoads,buildSquares,buildFlat,buildChunk,eaveDrop,inPassage,inside,settle,settleRoads} = await import('../site/geo.js');
 const {buildLandmarks,HIDE,PLACES} = await import('../site/landmarks.js');
 const {metroWall,metroStep,cuts,nearestCuts,buildMetro}=await import('../site/metro.js');
 const {stations,links,replace}=await import('../site/data/metro.js');
@@ -28,6 +28,7 @@ const {passages,passageLinks} = await import('../site/data/passages.js');
 const {oneways}=await import('../site/data/oneways.js');
 const {replaced:oldInterchange,carriageways}=await import('../site/data/heroes.js');
 const {inCutting}=await import('../site/heroes.js');
+const {underpasses,inUnderpass,joinedRails,CLEAR:HEADROOM}=await import('../site/underpass.js');
 const {models:schools,replaced:schoolShells,sites:schoolSites}=await import('../site/data/education.js');
 const read = f => readFileSync(new URL('../site/data/'+f,import.meta.url),'utf8');
 const meta = JSON.parse(read('meta.json'));
@@ -54,6 +55,7 @@ for(const [i,n] of meta.files.entries()){
     settle(T,c); count+=c.b.length;
     for(const b of c.b){
       if(b.color || b.shape) matches++;
+      if(!b.mh && !T.wet(b.cx,b.cz)) for(let j=0,r=b.rings[0];j<r.length;j+=2) assert(b.h>=16 || b.gd+b.h-eaveDrop(b)-T.at(c.ox+r[j]/10,c.oz+r[j+1]/10)>0,'A roof below the ground at '+[b.cx,b.cz]);
       for(const spot of swapsAt(b.cx,b.cz)) {
         if(Math.abs(spot[0]-b.cx)<spot[2] && Math.hypot(spot[0]-b.cx,spot[1]-b.cz)<spot[2]) {
           assert(hidden(b) && !replacements.has(spot));
@@ -93,7 +95,7 @@ const roads=settleRoads(T,readRoads(await unpack(read('roads.txt'))));
 for(const r of roads) { const b=r.box=[1e9,1e9,-1e9,-1e9]; for(let i=0;i<r.m;i++) { const x=r.c[i*3], z=r.c[i*3+2]; if(x<b[0]) b[0]=x; if(z<b[1]) b[1]=z; if(x>b[2]) b[2]=x; if(z>b[3]) b[3]=z; } }
 const reach=(r,x,z,far)=>x>=r.box[0]-far && x<=r.box[2]+far && z>=r.box[1]-far && z<=r.box[3]+far;
 const divided=oneways.reduce((n,r)=>n+r.length-2,0);
-assert.equal(roads.length,meta.roads+divided-oldInterchange.length+carriageways.length+links.length+passageLinks.length);
+assert.equal(roads.length,meta.roads+divided-oldInterchange.length+carriageways.length+links.length+passageLinks.length+joinedRails);
 // Heroes' Square: every carriageway runs on from another or ends at a street, nothing crosses the open
 // cuttings, the street above a tunnel hides its roof, and decks clear the traffic below.
 {
@@ -113,6 +115,14 @@ assert.equal(roads.length,meta.roads+divided-oldInterchange.length+carriageways.
     assert(!inCutting(x,z) || r.surveyed && [r.br[i-2],r.br[i+1]].includes(2),'A road crosses an open cutting at '+[x,z]);
   }
 }
+// Railways below a street: nothing crosses the open cuttings, trains have room, and the rails meet the ground outside.
+for(const r of roads) if(r.k<5) for(let i=1;i<r.m;i++) if(reach(r,4752,6060,90) || reach(r,3803,5341,100)) for(let t=0;t<=1;t+=.1) {
+  const [x,z]=[0,2].map(k=>r.c[i*3-3+k]*(1-t)+r.c[i*3+k]*t); assert(!inUnderpass(x,z),'A road crosses a railway cutting at '+[x,z]);
+}
+for(const o of underpasses) {
+  const [a,b]=o.mouths; for(let t=.12;t<=.88;t+=.04) { const x=a[0]+(b[0]-a[0])*t, z=a[1]+(b[1]-a[1])*t, y=o.y[0]+(o.y[1]-o.y[0])*t; assert(T.at(x,z)-y>HEADROOM+.1,'Low passage at '+[x,z,T.at(x,z)-y]); }
+}
+for(const r of roads) if(r.k===5) for(let i=1;i<r.m;i++) if((r.br[i]===2)!==(r.br[i-1]===2)) assert(Math.abs(r.c[i*3+1]-r.c[i*3-2])<1.2,'Rails step at '+[r.c[i*3],r.c[i*3+2]]);
 // Every street that runs through a building keeps a full opening over its middle.
 for(const r of roads) if(r.passage) for(let i=0;i<=20;i++) {
   const n=(r.m-1)*3, x=r.c[0]+(r.c[n]-r.c[0])*i/20, z=r.c[2]+(r.c[n+2]-r.c[2])*i/20;
@@ -514,7 +524,7 @@ assert(buildSquares(T).pos.every(Number.isFinite));
 }
 { // Archi, Lisi Development, Anagi Development and Domus.
   for(const [x,z] of residenceShells) assert(hidden({cx:x,cz:z}),'Residence shell '+[x,z]);
-  assert.equal(residences.length,72); assert.equal(residencePlaces.length,72); assert.equal(new Set(residencePlaces.map(p=>p[0])).size,72);
+  assert.equal(residences.length,73); assert.equal(residencePlaces.length,73); assert.equal(new Set(residencePlaces.map(p=>p[0])).size,73);
   for(const p of residencePlaces) assert(PLACES.includes(p) && p.slice(2,5).every(Number.isFinite),p[0]);
   for(const c of residences) for(const o of c.towers) assert(o.ring?.length>3 && o.ring.flat().every(Number.isFinite),c.id);
   for(const ring of residenceWalls) assert(ring.length>3 && ring.flat().every(Number.isFinite));

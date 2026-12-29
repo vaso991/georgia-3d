@@ -94,6 +94,9 @@ for i, r in enumerate(roads):
             p = r["p"][-e]
             ends[round(p[0] * 4), round(p[1] * 4)].append((i, e))
 tapers = collections.defaultdict(dict)
+# Footpaths that squeeze past the corner of a house: width in eighths of a metre at these points.
+tapers[2215].update({6: 12, 7: 7, 8: 7, 9: 7, 10: 10})
+tapers[11392].update({25: 4, 26: 4})
 
 
 def taper(i, start, step, w):

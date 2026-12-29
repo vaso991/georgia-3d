@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { grassPatch } from './grass.js';
 import { SURF, SURF_GLSL, SURF_NORMAL, loadSurfaces, treeMaterials, treeShapes } from './surfaces.js';
 import { CUTTING_ARRAYS, CUTTING_TEST, inCutting } from './heroes.js';
+import { UNDERPASS_TEST, inUnderpass } from './underpass.js';
 import { carShape, fitCar, recordSurface, crossingSampler, seatCar } from './vehicles.js';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { unpack, Terrain, BLOCK_CELLS, readChunks, buildChunk, readRoads, buildRoads, buildSquares, buildFlat, buildUpright, buildPaint, uprightCells, roadCells, inside, inPassage, settle, settleRoads } from './geo.js';
@@ -42,7 +43,7 @@ sunL.castShadow = true; sunL.shadow.mapSize.setScalar(small ? 2048 : 4096); sunL
 const U = { night: { value: 0 }, time: { value: 0 }, sunDir: { value: new V3(0, 1, 0) }, sky: { value: new THREE.Color() }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, cover: { value: null }, green: { value: null }, urb: { value: null }, ext: { value: new THREE.Vector4() },
   cutA: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, cutB: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, cuts: { value: 0 } };
 // Metro stairwells: ground and paving fragments inside the nearest openings are dropped.
-const CUT = CUTTING_TEST + `for(int i=0;i<uCuts;i++){vec2 d=vG.xz-uCutA[i].xy;vec3 r=uCutB[i];if(r.y>r.z){if(dot(d,d)<r.x*r.x)discard;}else{float v=dot(d,uCutA[i].zw);if(abs(d.x*uCutA[i].w-d.y*uCutA[i].z)<r.x&&v>r.y&&v<r.z)discard;}}\n`;
+const CUT = floor => CUTTING_TEST + UNDERPASS_TEST(floor) + `for(int i=0;i<uCuts;i++){vec2 d=vG.xz-uCutA[i].xy;vec3 r=uCutB[i];if(r.y>r.z){if(dot(d,d)<r.x*r.x)discard;}else{float v=dot(d,uCutA[i].zw);if(abs(d.x*uCutA[i].w-d.y*uCutA[i].z)<r.x&&v>r.y&&v<r.z)discard;}}\n`;
 let cutX = 1e9, cutZ = 1e9;
 function updateCuts(x, z) {
   if (Math.hypot(x - cutX, z - cutZ) < 3) return; cutX = x; cutZ = z;
@@ -57,7 +58,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 function patch(m, o) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, SURF, o.uniforms, { uBallast: ballast, uNight: U.night, uTime: U.time, uSun: U.sunDir, uSky: U.sky, uTop: U.top, uHor: U.hor, uSunC: U.sunC, uCover: U.cover, uGreen: U.green, uUrb: U.urb, uExt: U.ext });
-    if (o.cut) { Object.assign(s.uniforms, { uCutA: U.cutA, uCutB: U.cutB, uCuts: U.cuts }); o = { ...o, vh: 'varying vec3 vG;' + (o.vh || ''), vb: 'vG=(modelMatrix*vec4(position,1.)).xyz;' + (o.vb || ''), fh: 'varying vec3 vG;uniform vec4 uCutA[8];uniform vec3 uCutB[8];uniform int uCuts;' + CUTTING_ARRAYS + (o.fh || ''), fb: CUT + o.fb, cut: 0 }; }
+    if (o.cut) { Object.assign(s.uniforms, { uCutA: U.cutA, uCutB: U.cutB, uCuts: U.cuts }); o = { ...o, vh: 'varying vec3 vG;' + (o.vh || ''), vb: 'vG=(modelMatrix*vec4(position,1.)).xyz;' + (o.vb || ''), fh: 'varying vec3 vG;uniform vec4 uCutA[8];uniform vec3 uCutB[8];uniform int uCuts;' + CUTTING_ARRAYS + (o.fh || ''), fb: CUT(o.key === 'ground') + o.fb, cut: 0 }; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;' + (o.vh || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;' + (o.vb || ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;uniform float uNight,uTime;uniform vec3 uSun,uSky,uTop,uHor,uSunC;uniform sampler2D uCover,uGreen,uUrb;uniform vec4 uExt;\n' + NOISE + SURF_GLSL + (o.fh || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 glow=vec3(0.);' + o.fb).replace('#include <normal_fragment_maps>', SURF_NORMAL).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=glow;');
@@ -317,7 +318,7 @@ function buildingAt(x, z) { for (const [a, b] of [[0, 0], [60, 0], [-60, 0], [0,
 const covers = new Map(); for (const h of HIDE) for (let i = Math.floor((h[0] - h[2]) / 50); i <= Math.floor((h[0] + h[2]) / 50); i++) for (let j = Math.floor((h[1] - h[2]) / 50); j <= Math.floor((h[1] + h[2]) / 50); j++) { const k = i * 10000 + j; if (!covers.has(k)) covers.set(k, []); covers.get(k).push(h); }
 const hidden = b => (covers.get(Math.floor(b.cx / 50) * 10000 + Math.floor(b.cz / 50)) || none).some(h => (b.cx - h[0]) ** 2 + (b.cz - h[1]) ** 2 < h[2] ** 2), blocked = (x, z) => { // The generated shell is hidden, but the Dighomi monument base remains solid.
   if (Math.abs(x+4272.05)<1.95 && Math.abs(z+3506.2)<3.25 || tigerWall(x,z)) return true;
-  if(inCutting(x,z) || roomWall(x,z) || metroWall(x,z) || fuelWall(x,z) || T.wet(x,z) && !(deck(x,z,-1e8)>-1e7)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
+  if(inCutting(x,z) || inUnderpass(x,z) || roomWall(x,z) || metroWall(x,z) || fuelWall(x,z) || T.wet(x,z) && !(deck(x,z,-1e8)>-1e7)) return true; const b = buildingAt(x, z); if (!b || b.mh >= 2.5 || hidden(b)) return false; if (!b.open) return true; const c = cellOf(b.cx, b.cz); return !inPassage(b, (x - c.ox) * 10, (z - c.oz) * 10); };
 
 // ---------- names ----------
 const pool = [...Array(small ? 22 : 42)].map(() => { const s = document.createElement('span'); s.hidden = true; $('labels').append(s); return s; }); let labelsOn = true, hoods = [], streets = [];

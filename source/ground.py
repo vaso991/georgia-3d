@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["node", str(Path(__file__).with_name("ground-dump.mjs")), tmp], check=True)
     H = np.fromfile(tmp + "/terrain.f32", np.float32).reshape(NZ, NX).astype(float)
     R = json.loads(Path(tmp, "roads.json").read_text())
+    CUTS = json.loads(Path(tmp, "cuttings.json").read_text())
 
 
 def base(x, z):
@@ -300,10 +301,21 @@ def beside_wall(q):
 stones = np.concatenate([np.c_[r["line"], r["top"], np.full(len(r["line"]), 1.), np.full(len(r["line"]), 4), np.ones(len(r["line"]))] for r in runs])
 P = np.concatenate([roads, stones])
 
+# ---- railways that come out from under a street (site/underpass.js): a cutting that rises to the natural ground
+GRADE, REACH = .022, 330.  # metres per metre, metres of track
+rails = []
+for m, c in enumerate(CUTS):
+    for line in c["lines"]:
+        p = np.array(line)
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+        q = np.arange(0, min(REACH, s[-1]), 2.5)
+        rails.append(np.c_[np.interp(q, s, p[:, 0]), np.interp(q, s, p[:, 1]), c["y"] + np.maximum(0, q - c["open"]) * GRADE, np.full(len(q), m)])
+rails = np.concatenate(rails)
+
 # ---- the fine field
 nx, nz = (NX - 1) * F + 1, (NZ - 1) * F + 1
 want = np.zeros((nz, nx), bool)
-for reach, pts in ((4, P[P[:, 5] > .02][:, :2]), (8, stones[:, :2]), (6, np.concatenate(banks))):
+for reach, pts in ((4, P[P[:, 5] > .02][:, :2]), (8, stones[:, :2]), (6, np.concatenate(banks)), (4, rails[:, :2])):
     i, j = np.round((pts[:, 0] - X0) / D).astype(int), np.round((pts[:, 1] - Z0) / D).astype(int)
     for a in range(-reach, reach + 1):
         for b in range(-reach, reach + 1):
@@ -357,6 +369,23 @@ water = (drawn & ~((s > 0) & (s < 60)) | (s < 0)) & ~((s == 99) & (gap.min(1) < 
 fine = np.where(water & ~((s < 0) & (s > -12)), L - np.clip(.4 + .2 * np.where(drawn, bank, 6), .4, 2.2), fine)
 fine = np.where(~water & (drawn | (bank < 50)), np.maximum(fine, L + .3 + np.minimum(bank, 25) * .02), fine)
 zone = drawn | (bank < 14) | (s < 12)
+
+# The railway cuttings: level under the tracks, then a grass bank that stops short of any street.
+rd, rj = cKDTree(rails[:, :2]).query(Q, k=8)
+floor = (rails[rj, 2] + np.maximum(0, rd - 8.5) * .85).min(1)
+main_gap, mj = road_tree.query(Q)
+floor = np.maximum(floor, fine - np.maximum(0, main_gap - roads[roads[:, 4] > 2][mj, 3] - 8.5) * 2)
+lift = np.full(len(Q), -np.inf)
+for m, c in enumerate(CUTS):  # solid ground above the covered part
+    v = (Q - c["mouth"]) @ c["out"]
+    u = (Q - c["mouth"]) @ [-c["out"][1], c["out"][0]]
+    u *= -1 if m % 2 == 0 else 1  # sideways is measured the same way at both ends
+    v -= c["skew"] * u * (-1 if m % 2 == 0 else 1)
+    floor = np.where((v < min(5.5, c["open"] - 7)) & (v > -40) & (np.hypot(*(Q - c["mouth"]).T) < 60), np.inf, floor)
+    top = c["cover"] - np.maximum(0, abs(u) - c["half"] - 8) * .8 - np.maximum(0, v - 1) * .8
+    lift = np.where((v > -c["length"] / 2 - 4) & (v < 5.5) & (abs(u) < c["half"] + 16), np.maximum(lift, top), lift)
+print("railway cuttings", int((floor < fine - .05).sum()), "points, deepest", round(float((fine - np.minimum(fine, floor)).max()), 1))
+fine = np.maximum(np.minimum(fine, floor), lift)
 
 delta = np.zeros((nz, nx), np.int32)
 delta[jj, ii] = np.round((fine - ground) * 25).astype(int)

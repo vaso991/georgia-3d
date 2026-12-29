@@ -17,6 +17,7 @@ import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { surfaces as interchange, noCrossing } from './heroes.js';
 import { replaced, shortened, carriageways } from './data/heroes.js';
+import { groundStreets, joinRails, underpassWall } from './underpass.js';
 import { oneways } from './data/oneways.js';
 import { passages, passageLinks, passageWidths } from './data/passages.js';
 import { corners, tapers, joins } from './data/roadfixes.js';
@@ -270,8 +271,28 @@ export function settle(T,c) {
     if(b.mh>0) d=most; // stays clear of what passes under it
     else if(b.h<5) d=low; // sheds stand on their lower side
     if(Math.abs(d)>.05) b.gd+=d; b.lo+=Math.min(least,d);
+    if(b.h<16 && !b.mh) clearRoof(T,c,b);
   }
   return c;
+}
+
+// The mapped height starts at the middle of the footprint. On a slope a low building would end up below
+// the ground on its upper side, so there its roof is raised to stand clear: a storey more on the lower side.
+export const ROOF=2.7;
+// How far the edge of a pitched roof can lie below its ridge (see buildChunk).
+export function eaveDrop(b) {
+  const r=b.rings[0]; if(b.rings.length>1) return 0;
+  if(r.length!==8) return Math.min(3.2,Math.sqrt(b.area)*.2)*.23;
+  const side=i=>Math.hypot(r[(i*2+2)%8]-r[i*2],r[(i*2+3)%8]-r[i*2+1])/10, [a,c,d,e]=[0,1,2,3].map(side);
+  return Math.min(2.8,Math.min(...(a+d>=c+e ? [c,e] : [a,d]))*.21)*.6;
+}
+function clearRoof(T,c,b) {
+  const r=b.rings[0], n=r.length; let high=T.at(b.cx,b.cz);
+  for(let i=0;i<n;i+=2) {
+    const j=(i+2)%n, m=Math.max(1,Math.ceil(Math.hypot(r[j]-r[i],r[j+1]-r[i+1])/150));
+    for(let k=0;k<m;k++) high=Math.max(high,T.at(c.ox+(r[i]+(r[j]-r[i])*k/m)/10,c.oz+(r[i+1]+(r[j+1]-r[i+1])*k/m)/10));
+  }
+  b.h=Math.max(b.h,high+Math.min(ROOF,b.h)+eaveDrop(b)-b.gd);
 }
 
 export function readChunks(buf, meta, open = true) {
@@ -491,6 +512,7 @@ export function readRoads(buf, open = true) {
   setDirections(out);
   if(open==='directed') return out;
   heroesSquare(out);
+  groundStreets(out);
   // Mapped surface approaches missing from the packed network. Use the
   // same draping, junction, occupancy and clearance logic as other streets.
   for(const [osm,k,w,points] of links) {
@@ -505,6 +527,7 @@ export function readRoads(buf, open = true) {
   if(open) joinPassages(out);
   if(open && open!=='narrow') widen(out);
   if(open && open!=='rough' && open!=='narrow') { tidyRoads(out); kerbs(out); roundCorners(out); }
+  joinRails(out);
   return out;
 }
 
@@ -996,7 +1019,7 @@ export function buildUpright(T, X) {
   const P = [], C = [], M = []; const quad = (a, b, c, d, col, mat, l) => { for (const [p, u, h] of [[a, 0, 0], [b, l, 0], [c, l, 2], [a, 0, 0], [c, l, 2], [d, 0, 2]]) { P.push(...p); C.push(...col); M.push(mat, u, h); } };
   const K = [[2.1, .13, [.52, .47, .4], 1], [1.6, .03, [.16, .19, .17], 0], [1.7, .2, [.5, .47, .42], 1], [1.3, .35, [.09, .16, .05], 0], [7, .9, [.5, .4, .28], 1]];
   for (const [k, hh, p, from = 2, to = p.length] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = from; i < to; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 5), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B);
-      if(embassyWallAt(p,(A[1]+B[1])/2) || acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
+      if(underpassWall((A[0]+B[0])/2,(A[1]+B[1])/2) || embassyWallAt(p,(A[1]+B[1])/2) || acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
       for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
   const g = [.42, .44, .45], bar = (a, b, w) => { quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], g, 0, 1); quad([a[0], a[1], a[2] - w], [a[0], a[1], a[2] + w], [b[0], b[1], b[2] + w], [b[0], b[1], b[2] - w], g, 0, 1); };
   for (const [x, z] of X.towers) { const y = T.at(x, z), c = (e, f, r, h) => [x + e * r, y + h, z + f * r]; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { bar(c(e, f, 3, T.at(x+3*e,z+3*f)-y-.5), c(e, f, .7, 22), .11); bar(c(e, f, .7, 22), c(0, 0, 0, 30), .09); bar(c(e, f, 3, 0), c(-f, e, 1.7, 12), .06); bar(c(e, f, 1.7, 12), c(-f, e, .7, 22), .05); } for (const h of [18, 22.5, 26]) bar(c(-5, 0, 1, h), c(5, 0, 1, h + .01), .12); }

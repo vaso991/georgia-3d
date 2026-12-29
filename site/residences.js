@@ -68,7 +68,15 @@ const grid={wall:0xb9b5ae,long:'BBBB',short:'BB',fins:white,gaps:1,beams:4,balco
 const veranda=(ring,floors,more)=>t(ring,floors,0xb9a78c,'1bBB2w1Bb','2wn',{storey:3.3,base:3.5,tints:{1:wood,2:0xc9b795},balcony:bright,rail:0x44484a,trim:bright,bc:0xa79a86,...more});
 const town=(ring,more)=>t(ring,3,0xc3b397,'1Wb2Wn','1w',{base:3.4,storey:3.2,tints:{1:wood,2:0xe2ddd2},rail:0x44484a,trim:bright,...more});
 const tilt=(ring,c)=>t(ring,3,c,'B','n',{base:3.2,storey:3.2,hood:c,cut:9,plain:1,rail:clear,bc:0x9b9994});
+// Three concrete frames on Moscow Avenue, as they stood on the 2026 satellite picture: outline, storeys above the
+// two-level base, storeys already closed with windows, level of the street in front. The base fills the gaps between them.
+const frames=[
+  {ring:[[4709.6,6067.7],[4690,6090.2],[4666.5,6070.1],[4686.2,6047.4]],floors:18,closed:9,y:411.7},
+  {ring:[[4658.3,6026.5],[4637.1,6051.9],[4616.8,6035.2],[4638,6009.8]],floors:14,closed:7,y:412.9},
+  {ring:[[4604.3,5985.5],[4583.1,6010.9],[4562.8,5994.2],[4584,5968.8]],floors:8,closed:0,y:415}];
+const bases=[[1,0],[2,1]].map(([a,b])=>{ const p=frames[a].ring[0], q=frames[b].ring[3], d=[-13.8,15.9]; return {ring:[p,[p[0]+d[0],p[1]+d[1]],[q[0]+d[0],q[1]+d[1]],q],y:frames[a].y}; });
 export const residences=link([
+  {id:'m334', place:place('Towers at 334 Moscow Avenue','მოსკოვის გამზირი 334','334 336a Moscow Avenue new building construction მოსკოვის გამზირი 336ა მშენებარე კორპუსები','Three apartment towers under construction on one long base. Shown as they stood on satellite pictures: 18, 14 and 8 storeys of bare concrete above the base. Storeys are counted from the pictures.'), towers:[], custom:'frames', walls:[...frames,...bases].map(o=>o.ring)},
   // Archi
   {id:'bagebi', place:place('Archi Bagebi','არქი ბაგები','Archi Bagebi tskneti highway წყნეთის გზატკეცილი 7','Twelve-storey building in white and brick red, 7 Tskneti Highway.'),
     towers:[t('bagebi',12,white,'1Bw.1Bw','w1Bw',{tints:{1:rust},shop:1,bc:rust})]},
@@ -221,13 +229,14 @@ export const residences=link([
   const all=[...(c.towers ?? []).map(o=>o.ring),...(c.walls ?? []),...(c.extra ?? [])], xs=all.flat().map(p=>p[0]), zs=all.flat().map(p=>p[1]);
   if(all.length) { c.x=(Math.min(...xs)+Math.max(...xs))/2; c.z=(Math.min(...zs)+Math.max(...zs))/2; }
   const size=all.length ? Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs)) : 60;
-  const H=c.id==='trump' ? 280 : c.id==='green' ? 40 : c.id==='tower' ? 80 : c.id==='sabP' ? 74 : h;
+  const H=c.id==='trump' ? 280 : c.id==='m334' ? 64 : c.id==='green' ? 40 : c.id==='tower' ? 80 : c.id==='sabP' ? 74 : h;
   c.place[2]=Math.round(Math.min(620,H*1.75+size*.95+20)); c.place[4]=Math.round(H); c.place[5]=views[c.id];
   if(y.play) c.plays=[[...y.play,[soft(0xb0543f),0x4f8a5a,0x3f7f92][all.length%3]]]; c.benches=y.benches; c.lamps=y.lamps; c.paving=y.paving;
   if(y.pitch) { const [x,z,w,l,a]=y.pitch; c.pitches=[{c0:[x,z],w,l,a,c:soft(all.length%2 ? 0x4c9a58 : 0x3f8a52)}]; }
   c.trees=(y.trees ?? []).map(([x,z],i)=>[x,z,x,z,1,.7+(i*7%5)*.09]); return c;
 }));
-export const residenceShells=shells;
+// The low houses that the map still has there: two of them are the outlines of the towers, without a height.
+export const residenceShells=[...shells,[4688.05,6068.8],[4637.55,6030.85],[4604.7,5992.7],[4591.65,5989.95],[4652,6041.35],[4656.5,6035.4],[4605.25,6017.55],[4724.9,6102.5],[4721.35,6095.85],[4707.9,6095.65],[4718.2,6089.5],[4715.1,6102.6]];
 export const {walls:residenceWalls,yards:residenceYards,clear:residenceClear,places:residencePlaces,trees:residenceTrees,parts:residenceParts,pitch:residencePitch}=lists(residences);
 
 // The full list of one developer.
@@ -237,6 +246,35 @@ export const residenceList=q=>{ const d=developers.find(d=>d[0].test(q)), one=re
 // ---- Buildings with their own shapes ----
 const sabTowers=[[[-6498,76],23],[[-6512,106],18]];
 const own={
+  // Concrete frames: slabs on columns round a core of grey block, the lower storeys closed with windows and railings.
+  frames(k,T,fine) {
+    const conc=0xb9b4a9, block=0x8d8880, glass=0x3a4954, B=3.5, F=3.1, S=.28;
+    const inset=(r,d)=>{ const c=[0,1].map(i=>r.reduce((s,p)=>s+p[i],0)/r.length); return r.map(p=>{ const l=Math.hypot(p[0]-c[0],p[1]-c[1]); return [c[0]+(p[0]-c[0])*(1-d/l),c[1]+(p[1]-c[1])*(1-d/l)]; }); };
+    for(const o of [...frames,...bases]) {
+      const {ring,y,floors=0,closed=0}=o, g=low(T,ring)-1, core=inset(ring,2.6), H=2*B+floors*F, level=f=>f<2 ? f*B : 2*B+(f-2)*F;
+      if(!fine) {
+        k.at(...ring[0],0,g).poly([inset(ring,.5)],y-g-.1,g,conc,0,conc,0);
+        k.at(...ring[0],0,y).poly([core],H-.1,y,block,0,conc,0);
+        for(let f=0;f<=floors+2;f++) k.at(...ring[0],0,y).poly([ring],S,y+level(f)-S,conc,0,conc,0);
+        if(floors===18) k.at(...ring[0],0,y).poly([inset(ring,10.5)],4,y+H,conc,0,conc,0);
+        continue;
+      }
+      k.edges(ring,(x,z,l,a,i)=>{
+        k.at(x,z,a,y); const n=Math.max(2,Math.round(l/7)), s=(l-.7)/n;
+        for(let j=0;j<=n;j++) k.box(.7,H,.5,-l/2+.35+j*s,0,-.35,conc);
+        if(floors) for(let j=0;j<=n;j++) for(const e of [-.25,.25]) k.box(.04,1.1,.04,-l/2+.35+j*s+e,H,-.35,rust);
+        for(let f=2;f<floors+2;f++) for(let j=0;j<n;j++) {
+          const u=-l/2+.35+(j+.5)*s, v=level(f);
+          if(f-2<closed) { k.box(s-.7,.06,.05,u,v+1.02,-.12,black); for(let m=0;m<8;m++) k.box(.04,1,.04,u+(m/7-.5)*(s-.8),v,-.12,black); }
+        }
+      });
+      if(closed) k.edges(core,(x,z,l,a,i)=>{ k.at(x,z,a,y); const n=Math.round(l/3.4), s=l/n; for(let f=2;f<closed+2;f++) for(let j=0;j<n;j++) pane(k,s*.62,2.1,(j+.5-n/2)*s,level(f)+.3,.05,glass); });
+    }
+    if(!fine) return;
+    // Fence with the developer's pictures along the avenue.
+    const [p,q]=[frames[2].ring[3],frames[0].ring[0]], l=Math.hypot(q[0]-p[0],q[1]-p[1]), n=Math.round(l/5), e=[(q[0]-p[0])/l,(q[1]-p[1])/l];
+    for(let j=0;j<n;j++) { const t=(j+.5)*l/n, x=p[0]+e[0]*t+e[1]*3.4, z=p[1]+e[1]*t-e[0]*3.4; k.at(x,z,Math.atan2(e[1],-e[0]),T.at(x,z)-.2).box(l/n,2.9,.12,0,0,0,j%4===1 ? 0x55809f : j%4===3 ? 0x4c5358 : 0xd9d6cd).box(l/n+.1,.1,1.5,0,2.95,.3,0x7a4a35); }
+  },
   // Slab with a steep pointed front: the left shoulder is lower than the right one.
   tower(k,T,fine) {
     const c=[-5197,2022.5], a=-13*PI/180, W=58, D=24, y=T.at(-5200,2050)+.2, F=3.15, lilac=0xe6dcda, P=[[-29,41],[6,81],[29,53]], H=u=>u<6 ? 41+(u+29)/35*40 : 81-(u-6)/23*28;
