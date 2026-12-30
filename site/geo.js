@@ -17,6 +17,7 @@ import { marketBoundary } from './data/aisles.js';
 import { attributes } from './data/mapped.js';
 import { surfaces as interchange, noCrossing } from './heroes.js';
 import { replaced, shortened, carriageways } from './data/heroes.js';
+import { beds } from './data/railbeds.js';
 import { groundStreets, joinRails, underpassWall } from './underpass.js';
 import { oneways } from './data/oneways.js';
 import { passages, passageLinks, passageWidths } from './data/passages.js';
@@ -259,7 +260,41 @@ export const inOld = (x, z) => OLD.some(o => (x - o[0]) ** 2 + (z - o[1]) ** 2 <
 // Streets on the ground take its height.
 export function settleRoads(T,roads) {
   for(const r of roads) for(let i=0;i<r.m;i++) if(!r.br[i]) r.c[i*3+1]=T.at(r.c[i*3],r.c[i*3+2]);
+  if(T.cell) layBeds(T,roads);
   return roads;
+}
+// Tracks and streets that cross on two levels have heights of their own (source/railbeds.py): bridges with
+// piers beside whatever runs below, banks that stand between walls where there is no room, and open cuttings.
+function layBeds(T,roads) {
+  const below=[];
+  for(const [n,[from,state,y]] of Object.entries(beds)) {
+    const r=roads[n]; if(!r || from+state.length>r.m) throw new Error('No road for the heights of '+n);
+    r.solid=new Uint8Array(r.m);
+    for(let i=0;i<state.length;i++) if(+state[i]) {
+      const p=from+i, s=+state[i], x=r.c[p*3], z=r.c[p*3+2];
+      if(s===4 && y[i]/10-T.at(x,z)<.35) continue; // as good as on the ground
+      r.c[p*3+1]=Math.max(y[i]/10,T.at(x,z)); // never inside the ground
+      r.br[p]=s===2 ? 2 : 1; r.solid[p]=s===4; r.pier[p]=0;
+    }
+  }
+  const at=new Map, cell=v=>Math.floor(v/30);
+  for(const n of Object.keys(beds)) for(let i=0;i<roads[n].m;i++) if(roads[n].br[i]) at.set(cell(roads[n].c[i*3])+','+cell(roads[n].c[i*3+2]),[]);
+  for(const r of roads) if(r.k<6) for(let i=1;i<r.m;i++) if(!r.br[i] || !r.br[i-1] || r.br[i]===2) {
+    const [ax,az,bx,bz]=[r.c[i*3-3],r.c[i*3-1],r.c[i*3],r.c[i*3+2]];
+    for(let u=cell(Math.min(ax,bx)-9);u<=cell(Math.max(ax,bx)+9);u++) for(let v=cell(Math.min(az,bz)-9);v<=cell(Math.max(az,bz)+9);v++)
+      at.get(u+','+v)?.push([ax,az,bx-ax,bz-az,Math.max(r.wv[i],r.wv[i-1])/16+1.3,r]);
+  }
+  T.spans=[];
+  for(const n of Object.keys(beds)) {
+    const r=roads[n]; let last=-99;
+    if(r.k<4) for(let i=0;i<r.m;i++) if(r.br[i]===1 && r.c[i*3+1]-T.at(r.c[i*3],r.c[i*3+2])>2) T.spans.push([r.c[i*3],r.c[i*3+2],r.wv[i]/16+5]);
+    for(let i=1;i<r.m-1;i++) if(r.br[i]===1 && !r.solid[i] && r.br[i-1]===1 && r.br[i+1]===1) {
+      const x=r.c[i*3], z=r.c[i*3+2];
+      if(r.c[i*3+1]-T.at(x,z)<3.4 || r.s[i]-last<14) continue;
+      if(at.get(cell(x)+','+cell(z)).some(([ax,az,dx,dz,w,o])=>{ if(o===r) return; const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))); return Math.hypot(ax+dx*t-x,az+dz*t-z)<w; })) continue;
+      r.pier[i]=1; last=r.s[i];
+    }
+  }
 }
 // Buildings keep their place on the regraded ground.
 export function settle(T,c) {
@@ -865,12 +900,17 @@ export function buildRoads(list, T, ox, oz, record) {
       for (const [e, m, n] of [[0, A, C], [1, B, D]]) {
         // No parapet across another carriageway that joins at this level.
         const joined = r.kerb && Math.min(r.kerb[i * 2 + e], r.kerb[i * 2 + 2 + e]) < .35, up = Math.min(above(m), above(n));
-        const free = joined ? -.08 : r.surveyed ? (up > .9 ? .95 : 0) : open ? (r.k === 4 ? 1 : .95) : 0;
-        const dep = h => r.surveyed && up < 3.4 ? Math.max(1.5, h + .5) : r.k < 3 ? 1.5 : .7; // ramps stand on solid walls
+        const solid = r.solid && [i, i + 1].every(j => r.solid[j] || r.br[j] !== 1) && (r.solid[i] || r.solid[i + 1]);
+        const free = joined ? -.08 : solid && r.k === 5 ? 0 : r.surveyed ? (up > .9 ? .95 : 0) : open ? (r.k === 4 ? 1 : .95) : 0;
+        const dep = h => solid ? Math.max(.7, h + 1) : r.surveyed && up < 3.4 ? Math.max(1.5, h + .5) : r.k < 3 ? 1.5 : .7; // ramps stand on solid walls
         const a0 = q(m, free), a1 = q(m, -dep(above(m))), b0 = q(n, free), b1 = q(n, -dep(above(n)));
         X.push(a0, a1, b0, b0, a1, b1);
       }
-      const under = r.surveyed && [A, B, C, D].map(n => q(n, -1.5)); if (under) X.push(under[0], under[1], under[2], under[1], under[3], under[2]);
+      if (r.solid) for (const [j, on] of [[i, r.solid[i] && !r.solid[i + 1] || r.solid[i] && !i], [i + 1, r.solid[i + 1] && !r.solid[i]]]) if (on) { // the wall a bridge rests on
+        const [m, n] = j === i ? [A, B] : [C, D], deep = -Math.max(.7, above(m) + 1, above(n) + 1), w0 = q(m, 0), w1 = q(m, deep), w2 = q(n, 0), w3 = q(n, deep);
+        X.push(w0, w1, w2, w2, w1, w3, w0, w2, w1, w2, w3, w1);
+      }
+      const under = (r.surveyed || r.solid && !(r.solid[i] && r.solid[i + 1])) && [A, B, C, D].map(n => q(n, -1.5)); if (under) X.push(under[0], under[1], under[2], under[1], under[3], under[2]);
     }
     for (let i = a; i < b; i++) if (r.pier[i]) { const w = r.w / 2, W = r.w, x = c[i * 3], z = c[i * 3 + 2], g = T.at(x, z) - 1, t = c[i * 3 + 1] - 1.2, j = Math.min(i + 1, r.m - 1), h = Math.max(j - 1, 0); let dx = c[j * 3] - c[h * 3], dz = c[j * 3 + 2] - c[h * 3 + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const pw = Math.min(w * .55, 3), pt = .6, f = nv; for (const [m, n] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const y of [g, t]) v(x - dz * pw * m + dx * pt * n, y, z + dx * pw * m + dz * pt * n, 0, 6, 0, 0, W, 0); for (let e = 0; e < 4; e++) { const p = f + e * 2, q = f + (e + 1) % 4 * 2; X.push(p, p + 1, q, q, p + 1, q + 1); } }
   }
@@ -1019,6 +1059,7 @@ export function buildUpright(T, X) {
   const P = [], C = [], M = []; const quad = (a, b, c, d, col, mat, l) => { for (const [p, u, h] of [[a, 0, 0], [b, l, 0], [c, l, 2], [a, 0, 0], [c, l, 2], [d, 0, 2]]) { P.push(...p); C.push(...col); M.push(mat, u, h); } };
   const K = [[2.1, .13, [.52, .47, .4], 1], [1.6, .03, [.16, .19, .17], 0], [1.7, .2, [.5, .47, .42], 1], [1.3, .35, [.09, .16, .05], 0], [7, .9, [.5, .4, .28], 1]];
   for (const [k, hh, p, from = 2, to = p.length] of X.walls) { if (Math.hypot(p[0] + 950, p[1] - 4680) < 230) continue; const [h0, t, col, m] = K[k], h = Math.min(9, hh || h0); for (let i = from; i < to; i += 2) { const x0 = p[i - 2], z0 = p[i - 1], L = Math.hypot(p[i] - x0, p[i + 1] - z0); if (L < .2) continue; const n = Math.ceil(L / 5), dx = (p[i] - x0) / L, dz = (p[i + 1] - z0) / L, nx = -dz * t, nz = dx * t; for (let j = 0; j < n; j++) { const a = L * j / n, b = L * (j + 1) / n, A = [x0 + dx * a, z0 + dz * a], B = [x0 + dx * b, z0 + dz * b], ya = T.at(...A), yb = T.at(...B);
+      if(T.spans?.some(([x,z,w])=>Math.hypot((A[0]+B[0])/2-x,(A[1]+B[1])/2-z)<w)) continue; // hedges end where a street bridge begins
       if(underpassWall((A[0]+B[0])/2,(A[1]+B[1])/2) || embassyWallAt(p,(A[1]+B[1])/2) || acrossEntrance((A[0]+B[0])/2,(A[1]+B[1])/2) || inYard((A[0]+B[0])/2,(A[1]+B[1])/2)) continue;
       for (const e of [-1, 1]) quad([A[0] + nx * e, ya - .4, A[1] + nz * e], [B[0] + nx * e, yb - .4, B[1] + nz * e], [B[0] + nx * e, yb + h, B[1] + nz * e], [A[0] + nx * e, ya + h, A[1] + nz * e], col, m, b - a); quad([A[0] - nx, ya + h, A[1] - nz], [B[0] - nx, yb + h, B[1] - nz], [B[0] + nx, yb + h, B[1] + nz], [A[0] + nx, ya + h, A[1] + nz], col, 0, b - a); } } }
   const g = [.42, .44, .45], bar = (a, b, w) => { quad([a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]], g, 0, 1); quad([a[0], a[1], a[2] - w], [a[0], a[1], a[2] + w], [b[0], b[1], b[2] + w], [b[0], b[1], b[2] - w], g, 0, 1); };

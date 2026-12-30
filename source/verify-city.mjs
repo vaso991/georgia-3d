@@ -123,6 +123,22 @@ for(const o of underpasses) {
   const [a,b]=o.mouths; for(let t=.12;t<=.88;t+=.04) { const x=a[0]+(b[0]-a[0])*t, z=a[1]+(b[1]-a[1])*t, y=o.y[0]+(o.y[1]-o.y[0])*t; assert(T.at(x,z)-y>HEADROOM+.1,'Low passage at '+[x,z,T.at(x,z)-y]); }
 }
 for(const r of roads) if(r.k===5) for(let i=1;i<r.m;i++) if((r.br[i]===2)!==(r.br[i-1]===2)) assert(Math.abs(r.c[i*3+1]-r.c[i*3-2])<1.2,'Rails step at '+[r.c[i*3],r.c[i*3+2]]);
+// Tracks and streets that cross on two levels leave room for whatever passes below, and no track runs inside the ground.
+{
+  const cells=new Map, G=40, cell=v=>Math.floor(v/G); let two=0;
+  roads.forEach(r=>{ if(r.k<4) for(let j=1;j<r.m;j++) for(let u=cell(Math.min(r.c[j*3-3],r.c[j*3]));u<=cell(Math.max(r.c[j*3-3],r.c[j*3]));u++) for(let v=cell(Math.min(r.c[j*3-1],r.c[j*3+2]));v<=cell(Math.max(r.c[j*3-1],r.c[j*3+2]));v++) { const k=u+','+v; (cells.get(k) ?? cells.set(k,[]).get(k)).push([r,j]); } });
+  for(const q of roads) if(q.k===5) for(let i=1;i<q.m;i++) {
+    const [ax,az]=[q.c[i*3-3],q.c[i*3-1]], [dx,dz]=[q.c[i*3]-ax,q.c[i*3+2]-az];
+    if(q.solid) assert(q.c[i*3+1]>T.at(q.c[i*3],q.c[i*3+2])-.05 || q.br[i]===2 && inUnderpass(q.c[i*3],q.c[i*3+2],30),'A track inside the ground at '+[q.c[i*3],q.c[i*3+2]]);
+    for(let u=cell(Math.min(ax,ax+dx));u<=cell(Math.max(ax,ax+dx));u++) for(let v=cell(Math.min(az,az+dz));v<=cell(Math.max(az,az+dz));v++) for(const [r,j] of cells.get(u+','+v) ?? []) {
+      const bx=r.c[j*3-3], bz=r.c[j*3-1], ex=r.c[j*3]-bx, ez=r.c[j*3+2]-bz, D=dx*ez-dz*ex, t=((bx-ax)*ez-(bz-az)*ex)/D, s=((bx-ax)*dz-(bz-az)*dx)/D;
+      if(!(t>=0 && t<=1 && s>=0 && s<=1)) continue;
+      const gap=q.c[i*3-2]*(1-t)+q.c[i*3+1]*t-r.c[j*3-2]*(1-s)-r.c[j*3+1]*s, at=[ax+dx*t,az+dz*t].map(Math.round);
+      assert(Math.abs(gap)<.6 || gap>4.9 || gap<-5.4,'A street and a track '+gap.toFixed(1)+' m apart at '+at); if(Math.abs(gap)>4) two++;
+    }
+  }
+  assert(two>=90,'Only '+two+' tracks cross a street on two levels');
+}
 // Every street that runs through a building keeps a full opening over its middle.
 for(const r of roads) if(r.passage) for(let i=0;i<=20;i++) {
   const n=(r.m-1)*3, x=r.c[0]+(r.c[n]-r.c[0])*i/20, z=r.c[2]+(r.c[n+2]-r.c[2])*i/20;

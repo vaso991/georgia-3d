@@ -114,17 +114,87 @@ def station(x, z, shared=True):
     return len(X) - 1
 
 
+# ---- where a street and a railway cross on two levels; which one is on top comes from the map and satellite images
+OVER_ROAD, OVER_RAIL, DIP = 5.35, 6.4, 1.  # metres from surface to surface, and how far a street dips below a railway bridge
+BRIDGES = [(14047, 4264, 42, 52731), (8226, 7287, 26, 36601), (-13413, -12183, 21, 55815), (10957, 10040, 34, 36601), (13214, 4594, 13, 52731)]  # railway bridges the map lacks: x, z, half length, track
+SUNK = [(-2957, -4346, 3.), (11080, 4788, 3.5), (9565, 4708, .5), (-4315, -10802, 4.), (-1242, 1809, 3.)]  # how deep a track lies below a street bridge; elsewhere:
+CUTTING = 5.4
+for x, z, reach, n in BRIDGES:
+    q = np.array(R[n]["c"]).reshape(-1, 3)
+    for j in np.where(np.hypot(q[:, 0] - x, q[:, 2] - z) < reach)[0]:
+        R[n]["br"][j] = 1
+
+
+def crossings():
+    """Every place where the middle line of a track crosses a street or path: track, its point, street, its point and how far along both."""
+    cells = collections.defaultdict(list)
+    for i, r in enumerate(R):
+        if r["k"] < 5:
+            q = np.array(r["c"]).reshape(-1, 3)[:, [0, 2]]
+            for j in range(1, len(q)):
+                a, b = np.floor(np.minimum(q[j - 1], q[j]) / 40).astype(int), np.floor(np.maximum(q[j - 1], q[j]) / 40).astype(int)
+                for u in range(a[0], b[0] + 1):
+                    for v in range(a[1], b[1] + 1):
+                        cells[u, v].append((i, j, q[j - 1], q[j]))
+    out = {}
+    for n, r in enumerate(R):
+        if r["k"] != 5:
+            continue
+        q = np.array(r["c"]).reshape(-1, 3)[:, [0, 2]]
+        for m in range(1, len(q)):
+            a, d = q[m - 1], q[m] - q[m - 1]
+            lo, hi = np.floor(np.minimum(a, q[m]) / 40).astype(int), np.floor(np.maximum(a, q[m]) / 40).astype(int)
+            for u in range(lo[0], hi[0] + 1):
+                for v in range(lo[1], hi[1] + 1):
+                    for i, j, b, c in cells[u, v]:
+                        e = c - b
+                        D = d[0] * e[1] - d[1] * e[0]
+                        if not D:
+                            continue
+                        f, g = ((b - a)[0] * e[1] - (b - a)[1] * e[0]) / D, ((b - a)[0] * d[1] - (b - a)[1] * d[0]) / D
+                        if 0 <= f <= 1 and 0 <= g <= 1:
+                            out[n, m, i, j] = (n, m, f, i, j, g, *(a + d * f))
+    return list(out.values())
+
+
+over_road, over_rail, foot, level_ = [], [], [], []
+for c in crossings():
+    n, m, f, i, j, g, x, z = c
+    rb, sb = max(R[n]["br"][m - 1:m + 1]) == 1, max(R[i]["br"][j - 1:j + 1]) == 1
+    if not rb and not sb and R[i]["k"] < 4 and not any(R[i]["br"][j - 1:j + 1]):
+        level_.append(c)
+    if rb == sb or 2 in R[n]["br"][m - 1:m + 1] or 2 in R[i]["br"][j - 1:j + 1] or 3 in R[i]["br"][j - 1:j + 1]:
+        continue
+    y = lambda r, j, f: R[r]["c"][j * 3 - 2] * (1 - f) + R[r]["c"][j * 3 + 1] * f
+    gap = max(y(n, m, f), float(base(x, z))) - float(base(x, z)) if rb else y(i, j, g) - float(base(x, z))
+    if gap >= 5.2:
+        continue
+    if rb:
+        if R[i]["k"] < 4:
+            over_road.append(c)
+    else:
+        if R[i]["k"] == 4:
+            foot.append(c)
+        cut = next((d for X_, Z_, d in SUNK if math.hypot(X_ - x, Z_ - z) < 40), CUTTING if R[i]["k"] < 4 else 0)
+        if cut:
+            over_rail.append((*c, cut))
+print(len(over_road), "tracks over a street,", len(over_rail), "streets over a track,", len(foot), "footbridges")
+
+points, decks = {}, collections.defaultdict(set)  # station of every mapped point; bridge stations and their neighbours
 for i, r in enumerate(R):
     if r["k"] > 3 or len(r["br"]) < 2:
         continue
     p, br, wv, ns, ww = np.array(r["c"]).reshape(-1, 3), r["br"], np.array(r["wv"]) / 8, [], []
+    points[i] = []
     for j in range(len(p)):
         if j and not (br[j] or br[j - 1]):
             for u in np.linspace(0, 1, int(math.dist(p[j, [0, 2]], p[j - 1, [0, 2]]) // 8) + 2)[1:-1]:
                 ns.append(station(*(p[j - 1, [0, 2]] * (1 - u) + p[j, [0, 2]] * u), shared=False))
                 ww.append(wv[j - 1] * (1 - u) + wv[j] * u)
         a = station(p[j, 0], p[j, 2])
-        ns.append(a), ww.append(wv[j])
+        ns.append(a), ww.append(wv[j]), points[i].append(a)
+        if j and br[j] == br[j - 1] == 1:
+            decks[a].add(points[i][-2]), decks[points[i][-2]].add(a)
         if br[j]:
             fixed[a] = max(p[j, 1], float(base(p[j, 0], p[j, 2]))) if br[j] == 1 else p[j, 1]
         elif within(p[j, 0], p[j, 2], HEROES):
@@ -132,8 +202,33 @@ for i, r in enumerate(R):
     seq[i] = np.array(ns), np.array(ww)
 X, Z, fixed = np.array(X), np.array(Z), np.array(fixed)
 held = ~np.isnan(fixed)
+bridge = held.copy()
 raw = np.where(held, fixed, base(X, Z))
 N = len(X)
+pull, risen = np.zeros(N), set()
+for n, m, f, i, j, g, x, z, *cut in over_rail:  # a street bridge climbs until trains fit below
+    if i not in points:
+        continue
+    todo = [a for a in points[i][j - 1:j + 1] if bridge[a]]
+    while todo:
+        a = todo.pop()
+        if a not in risen:
+            risen.add(a)
+            todo += decks[a]
+released = np.array(sorted(risen), int)
+held[released] = False
+print(len(released), "bridge stations released, span", np.ptp(X[released]).round(), np.ptp(Z[released]).round())
+for rise, group in ((0, over_road), (1, over_rail)):
+    for n, m, f, i, j, g, x, z, *cut in group:
+        if i not in points:
+            continue
+        near_ = np.array(sorted({a for a in seq[i][0]}))
+        d = np.hypot(X[near_] - x, Z[near_] - z)
+        near_ = near_[(d < 11) | (d == d.min())]
+        near_ = near_[~held[near_]]
+        goal = float(base(x, z)) + (OVER_RAIL - cut[0] if rise else -DIP)
+        raw[near_] = np.where(pull[near_] > 0, np.maximum(raw[near_], goal) if rise else np.minimum(raw[near_], goal), goal)
+        pull[near_] = 40
 
 # ---- join pieces end to end along the straightest continuation
 tips = collections.defaultdict(list)
@@ -208,13 +303,15 @@ a, b, d = a[ok], b[ok], d[ok]
 tie, q = 6 / np.maximum(d, 3), np.arange(len(a))
 A = vstack([A, coo_matrix((np.r_[tie, -tie], (np.r_[q, q], np.r_[a, b])), shape=(len(a), N))]).tocsr()
 w = np.where(held, 1e4, np.maximum(near, .5) / 8)
+w[released] = .02
+w = np.maximum(w, pull)
 M = (A.T @ A + diags(w)).tocsr()
 Y, info = cg(M, w * raw, x0=raw, rtol=1e-6, maxiter=4000, M=diags(1 / M.diagonal()))
 print(N, "stations, solver", info, "moved p50/90/99/max", np.percentile(abs(Y - raw)[~held], [50, 90, 99, 100]).round(2))
 
 # ---- points that shape the ground: every 3 m of street and wall with its height, half width, weight and strength
 P = []
-main = cKDTree(np.c_[X, Z][(rank < 2) & ~held])
+main = cKDTree(np.c_[X, Z][(rank < 2) & ~bridge])
 for i, (ns, ww) in seq.items():
     k = R[i]["k"]
     if len(ns) < 2:
@@ -224,7 +321,7 @@ for i, (ns, ww) in seq.items():
     q = np.arange(0, s[-1] + 1.5, 3)
     x, z, y, h = (np.interp(q, s, v) for v in (X[ns], Z[ns], Y[ns], ww / 2))
     j = np.clip(np.searchsorted(s, q, side="right") - 1, 0, len(ns) - 2)
-    free = ~(held[ns[j]] | held[ns[j + 1]])
+    free = ~(bridge[ns[j]] | bridge[ns[j + 1]])
     if k < 2:
         force = np.ones(len(q))
     else:  # quiet streets only where they lean or buckle, and beside main roads
@@ -315,7 +412,10 @@ rails = np.concatenate(rails)
 # ---- the fine field
 nx, nz = (NX - 1) * F + 1, (NZ - 1) * F + 1
 want = np.zeros((nz, nx), bool)
-for reach, pts in ((4, P[P[:, 5] > .02][:, :2]), (8, stones[:, :2]), (6, np.concatenate(banks)), (4, rails[:, :2])):
+tracks = np.concatenate([np.c_[np.interp(np.arange(0, s[-1] + 2.5, 5), s, q[:, 0]), np.interp(np.arange(0, s[-1] + 2.5, 5), s, q[:, 2])]
+                         for r in R if r["k"] == 5 and len(r["br"]) > 1 for q in [np.array(r["c"]).reshape(-1, 3)] for s in [np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, [0, 2]], axis=0).T))]]])
+tracks = tracks[cKDTree(np.array([c[6:8] for c in over_road + over_rail])).query(tracks)[0] < 490]  # room for banks and cuttings
+for reach, pts in ((4, P[P[:, 5] > .02][:, :2]), (8, stones[:, :2]), (6, np.concatenate(banks)), (4, rails[:, :2]), (4, tracks)):
     i, j = np.round((pts[:, 0] - X0) / D).astype(int), np.round((pts[:, 1] - Z0) / D).astype(int)
     for a in range(-reach, reach + 1):
         for b in range(-reach, reach + 1):
@@ -386,6 +486,9 @@ for m, c in enumerate(CUTS):  # solid ground above the covered part
     lift = np.where((v > -c["length"] / 2 - 4) & (v < 5.5) & (abs(u) < c["half"] + 16), np.maximum(lift, top), lift)
 print("railway cuttings", int((floor < fine - .05).sum()), "points, deepest", round(float((fine - np.minimum(fine, floor)).max()), 1))
 fine = np.maximum(np.minimum(fine, floor), lift)
+scope = dict(globals())  # names of its own
+exec(compile(Path(__file__).with_name("railbeds.py").read_text(), "railbeds.py", "exec"), scope)
+fine = scope["fine"]
 
 delta = np.zeros((nz, nx), np.int32)
 delta[jj, ii] = np.round((fine - ground) * 25).astype(int)

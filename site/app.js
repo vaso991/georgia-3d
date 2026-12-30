@@ -69,7 +69,7 @@ const ballast = { value:null };
 function railMask(roads) {
   const w=4096, h=3072, data=new Uint8Array(w*h);
   for(const r of roads) if(r.k===5) for(let i=1;i<r.m;i++) {
-    if(r.br[i] || r.br[i-1]) continue;
+    if(r.br[i] && !r.solid?.[i] || r.br[i-1] && !r.solid?.[i-1]) continue;
     const n=Math.max(1,Math.ceil((r.s[i]-r.s[i-1])/4));
     for(let j=0;j<=n;j++) {
       const t=j/n, lerp=k=>r.c[3*i+k-3]*(1-t)+r.c[3*i+k]*t;
